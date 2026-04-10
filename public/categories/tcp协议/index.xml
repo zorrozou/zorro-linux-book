@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?><rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>TCP协议 on Zorro's Linux Book</title><link>/categories/tcp%E5%8D%8F%E8%AE%AE/</link><description>Recent content in TCP协议 on Zorro's Linux Book</description><generator>Hugo -- gohugo.io</generator><language>zh-cn</language><lastBuildDate>Sat, 01 Jun 2024 00:00:00 +0800</lastBuildDate><atom:link href="/categories/tcp%E5%8D%8F%E8%AE%AE/index.xml" rel="self" type="application/rss+xml"/><item><title>Linux的TCP实现之：慢启动</title><link>/posts/037-tcp_slowstart/</link><pubDate>Sat, 01 Jun 2024 00:00:00 +0800</pubDate><guid>/posts/037-tcp_slowstart/</guid><description>Linux的TCP实现之：慢启动 版权声明：
+本文章内容在非商业使用前提下可无需授权任意转载、发布。
+转载、发布请务必注明作者和其微博、微信公众号地址，以便读者询问问题和甄误反馈，共同进步。
+微博： https://weibo.com/orroz/
+博客： https://zorrozou.github.io/
+微信公众号：Linux系统技术
+前言 TCP的慢启动过程在不少场景下会严重影响性能，这也是TCP性能饱受病垢的原因之一。我们在本文中将尽量详细的描述慢启动过程和其在不同场景下的性能影响。
+什么是慢启动？ 很抱歉，本文不打算从理论上描述什么是慢启动，以及为什么要慢启动？相信这些最基础的知识大家都能很方便的找到答案，如果你真的找不到的话，那我推荐《TCP/IP详解：卷一》来参考。在补充了这些基础之后，我们不如直接来看一个慢启动的例子，然后通过实际情况来看一下慢启动的过程。
+实验环境是我本地跑的两个虚拟机，它们分别是fedora31和centos8，内核版本分别为5.5和4.18。为了能更体现出慢启动的效果，我们分别在两个服务器上人为添加了一点延时：
+[root@localhost zorro]# tc qd add dev ens33 root netem delay 3ms [root@localhost zorro]# uname -r 5.5.15-200.fc31.x86_64 [root@localhost zorro]# tc qd add dev ens33 root netem delay 3ms [root@localhost zorro]# uname -r 4.18.0-147.8.1.el8_1.x86_64 两台服务器都加了3ms的发包延时，这将导致两台服务器之间的rtt时间达到6-7ms左右，我们来验证一下：
+[root@localhost zorro]# ping -c 1000 -f 192.168.247.129 PING 192.168.247.129 (192.168.247.129) 56(84) bytes of data. --- 192.168.247.129 ping statistics --- 1000 packets transmitted, 1000 received, 0% packet loss, time 7198ms rtt min/avg/max/mdev = 6.</description></item><item><title>Linux的TCP实现之：三次握手</title><link>/posts/036-tcp_three_way_handshake/</link><pubDate>Sat, 01 Jun 2024 00:00:00 +0800</pubDate><guid>/posts/036-tcp_three_way_handshake/</guid><description>Linux的TCP实现之：三次握手 版权声明：
+本文章内容在非商业使用前提下可无需授权任意转载、发布。
+转载、发布请务必注明作者和其微博、微信公众号地址，以便读者询问问题和甄误反馈，共同进步。
+微博： https://weibo.com/orroz/
+博客： https://zorrozou.github.io/
+微信公众号：Linux系统技术
+前言 TCP协议是一个大家好像都熟悉，又好像都不熟悉的协议。说熟悉，是因为我们基本每天都要用到它，所有人似乎对三次握手、四次挥手、滑动窗口、慢启动、拥塞避免、拥塞控制等概念好像都有些了解。说不熟悉，是因为TCP协议相当的复杂，而且在运行过程中网络环境会变化，TCP的相关机制也会因为不同的变化而产生相关的适应行为，真的要说清楚其相关概念和运行过程又真的很不容易。
+本系列文章希望从另一个角度交代清楚Linux上TCP实现的部分细节，当然能力有限，有些交代不清楚的地方还希望大家海涵。本文就从TCP建立连接的三次握手开始，希望对你有所帮助。本文内核代码版本基于linux-5.3。
+什么是可靠和面向连接？ 说到TCP，不可不说的就是其是一个面向连接和可靠的传输层协议。相对的就是UDP，不可靠且非面向连接。其实IP的交付就是面向无连接和不可靠的协议，而UDP只是简单的在IP层协议上加了个传输层的端口封装，所以自然继承了IP的交付质量。TCP之所以复杂，就是因为它的设计需要在一个面向无连接、不可靠的IP上实现一个面向连接、可靠的传输层协议。所以，我们需要先从工程角度理解清楚到底什么是面向连接？什么是可靠？才能理解TCP为啥要这么复杂。
+我们先来概述一下这几个问题：
+什么是面向连接：
+连接：在一个连接中传输的数据是有关系状态的，比如需要确定传输的对端正处在等待发送或接收的状态上。需要维护传输数据的关系，比如数据流的顺序。典型的例子就是打电话。
+无连接：不用关心对端是否在线。每一个数据段的发送都是独立的一个数据个体，数据和数据之间没有关系，无需维护其之间的关系。典型的例子就是发短信。
+什么是可靠：
+主要是指数据在传输过程中不会被损坏或者丢失，保证数据可以正确到达。而不做以上保证的就是不可靠。
+如何解决面向连接问题：
+使用建立连接，传输数据，断开连接的三步创建一个长期的数据传输机制，在同一个连接中的数据传输是有上下文关系的。所以就要引申出以下概念：
+需要维护seq序列号字段维护数据的顺序关系保证按序交付，和解决数据包重复的问题。
+需要部分特殊的状态标记的包来专门创建、断开和维护一个连接：syn，ack，fin，rst
+如何解决可靠性问题：
+引入数据传输的确认机制，即数据发送之后等待对方确认。于是需要维护确认字段Acknowledgement和ack状态。即：停止等待协议。
+引入数据确认机制（停止等待协议）之后，引发了带宽利用律不高的问题，如何解决？解决方案是引入窗口确认机制和滑动窗口，即不在以每个包发送之后进行确认，而是发送多个包之后一起确认。
+引入窗口之后，如何在不同延时的网络上选择不同窗口大小？解决方法是引入窗口变量，和窗口监测通告：
+发送方维护：
+已发送并确认ack偏移量（窗口左边界）
+已发送未确认ack偏移量（窗口当前发送字节位置）
+即将发送偏移量（窗口右边界）
+接收方维护：
+已接受并确认偏移量（窗口左边界）
+接受后会保存的窗口大小（窗口右边界）
+接收方会给发送方回复ack确认，ack中会有最新窗口通告长度，以便发送方调整窗口长度。此处会引入sack选择确认行为和窗口为0时的坚持定时器行为。
+引入滑动窗口之后，带宽可以充分被利用了，但是网络环境是复杂的，随时可能因为大量的数据传输导致网络上的拥塞。于是要引入拥塞控制机制：当出现拥塞的时候，tcp应该能保证带宽是被每条tcp连接公平分享的。所以在拥塞的情况下，要能将占用带宽较大的连接调整为占用带宽变小，占用小的调大。以达到公平占用资源的目的。
+拥塞控制对带宽占用的调整本质上就是调整滑动窗口的大小来实现的，所以需要在接受端引入一个新的变量叫做cwnd：拥塞窗口，来反应当前网络的传输能力，而之前的通告窗口可以表示为awnd。此时发送端实际可用的窗口为cwnd和awnd的较小者。
+由此引发的各种问题和概念不一而足，比如：如何决定实际的通告窗口大小？慢启动是什么？拥塞避免过程如何工作？拥塞控制是怎么作用的？等等等等&amp;hellip;&amp;hellip;
+TCP之所以复杂，根本原因就是要在工程上解决这些问题。思路概述完了，我们先来看三次握手到底是干嘛的。
+为什么要三次？ 为什么要三次握手，而不是两次，或者四次？或者其他次数？
+首先我们要先理解建立连接的目的，有两个：
+1、确认对端在线，即我请求你的时候你能立即给出响应。（面向连接）
+2、如果传输的数据多的话，要保证包的顺序，所以要确认这个链接中传输数据的起始序列号。因为数据是双向传输的，所以两边都要确认对端的序列号。
+确认了第二个目的之后，我们就能理解，两次握手至少让一段无法确定对端是否了解了你的起始序列号。即，假设我是服务端。对端syn给我发了序列号，我也给对端回了我的序列号，但是如果我给对方发的这个数据包丢了怎么办？于是我没法确认对端是否收到，所以需要对端再跟我确认一下他确实收到了。
+那么非要四次的话也不是不行，只是太啰嗦了，所以三次是最合理的。不能免俗，我们还是用这个经典的图来看一下三次握手的过程。
+我面试别人的时候经常会在这里问一个比较弱智的问题：如果服务端A，在收到客户端B发来的syn之后，并且回复了syn+ack之后，收到了从另一个客户端C发来的ack包，请问此时服务端A会跟C建立后续的ESTABLISHED连接吗？
+画成图的话是这样：
+这个问题之所以说是比较弱智，是因为大多数人都觉得不会，但是如果再追问为什么的话，又很少人能真正答出来。那么为什么呢？其实也很简单，一个新的客户端的ip+port都不一样，直接给我发一个ack的话，根据tcp协议会直接回复rst，自然不会创建连接。这里其实引申出一个问题，内核在这里要能识别出给我发这个ack请求的到底是第一次给我发的，还是之前有发过syn并且我已经回复了syn+ack的。内核会通过四元组进行查询，这个查询会在tcp_v4_rcv()中执行，就是tcp处理的总人口，其中调用__inet_lookup()进行查找。
+static inline struct sock *__inet_lookup(struct net *net, struct inet_hashinfo *hashinfo, struct sk_buff *skb, int doff, const __be32 saddr, const __be16 sport, const __be32 daddr, const __be16 dport, const int dif, const int sdif, bool *refcounted) { u16 hnum = ntohs(dport); struct sock *sk; sk = __inet_lookup_established(net, hashinfo, saddr, sport, daddr, hnum, dif, sdif); *refcounted = true; if (sk) return sk; *refcounted = false; return __inet_lookup_listener(net, hashinfo, skb, doff, saddr, sport, daddr, hnum, dif, sdif); } 查找分两步，先检查established中是否有连接，再检查linstener中是否有连接，如果没有就直接send_reset。确认连接存在后，如果是TCP_ESTABLISHED状态，直接tcp_rcv_established()接收数据，否则进入tcp_rcv_state_process()处理tcp的各种状态。如果是第一次握手，就是TCP_LISTEN状态，进入：</description></item><item><title>Linux的TCP实现之：四次挥手</title><link>/posts/038-tcp_wavehand/</link><pubDate>Sat, 01 Jun 2024 00:00:00 +0800</pubDate><guid>/posts/038-tcp_wavehand/</guid><description>Linux的TCP实现之：四次挥手 版权声明：
+本文章内容在非商业使用前提下可无需授权任意转载、发布。
+转载、发布请务必注明作者和其微博、微信公众号地址，以便读者询问问题和甄误反馈，共同进步。
+微博： https://weibo.com/orroz/
+博客： https://zorrozou.github.io/
+微信公众号：Linux系统技术
+前言 本文分析的内核代码基于Linux 5.3。Linux不同版本的TCP代码细节差异还是比较大的，不能面面俱到还请谅解。通过本文你可以了解到：
+四次挥手是不是可以变成三次，什么时候会变成三次？
+TCP关闭连接的相关状态都有哪些？
+如何解决各种状态驻留过多导致的问题？
+为什么要四次挥手？ 这是一个面试时经常会遇到的问题，其实对于一个全双工连接来说，有四次交互关闭连接是一个比较自然的设计。一方确认自己没数据要发了，给对方发fin，对方收到fin之后恢复ack表示确认。另一方也需要一次交互，才能关闭一个双向连接，这个大家应该都可以理解。对于为什么要四次挥手这个问题，可能更值得探讨的是标准的四次挥手中的中间两个包传输是否可以合并？即下图中的2、3两个数据包是不是可以合并？
+仅仅从这个标准的四次挥手过程中分析，理论上2、3两个数据包是可以合并的，因为中间似乎没有其他交互需求。但我们必须考虑一个问题，就是TCP协议是给应用服务的。就是说，在server A恢复ack之后，是否给对方发送fin并不是TCP本身决定的，而应该由应用层来决定，毕竟是否还有数据要发给对方是应用决定的。所以，这里一般的设计是，Server A收到fin之后，可以立即发出ack，但是却不能立即发出fin，所以这两个包一般来说不能合并。但这行为在Linux上出现了变化，我们先来看看Linux上的抓包过程：
+[root@localhost zorro]# tcpdump -i ens33 -nn tcp and port 80 and host 192.168.247.130 tcpdump: verbose output suppressed, use -v or -vv for full protocol decode listening on ens33, link-type EN10MB (Ethernet), capture size 262144 bytes 11:13:19.912412 IP 192.168.247.130.59252 &amp;gt; 192.168.247.129.80: Flags [S], seq 3077294200, win 64240, options [mss 1460,sackOK,TS val 2964773729 ecr 0,nop,wscale 7], length 0 11:13:19.</description></item><item><title>Socket缓存究竟如何影响TCP的性能</title><link>/posts/033-socket%E7%BC%93%E5%AD%98%E7%A9%B6%E7%AB%9F%E5%A6%82%E4%BD%95%E5%BD%B1%E5%93%8Dtcp%E7%9A%84%E6%80%A7%E8%83%BD/</link><pubDate>Sat, 01 Jun 2024 00:00:00 +0800</pubDate><guid>/posts/033-socket%E7%BC%93%E5%AD%98%E7%A9%B6%E7%AB%9F%E5%A6%82%E4%BD%95%E5%BD%B1%E5%93%8Dtcp%E7%9A%84%E6%80%A7%E8%83%BD/</guid><description>Socket缓存究竟如何影响TCP的性能？ 版权声明：
+本文章内容在非商业使用前提下可无需授权任意转载、发布。
+转载、发布请务必注明作者和其微博、微信公众号地址，以便读者询问问题和甄误反馈，共同进步。
+微博： https://weibo.com/orroz/
+博客： https://zorrozou.github.io/
+微信公众号：Linux系统技术
+前言 一直以来我们都知道socket的缓存会对tcp性能产生影响，也有无数文章告诉我们应该调大socke缓存。但是究竟调多大？什么时候调？有哪些手段调？具体影响究竟如何？这些问题似乎也没有人真正说明白。下面我们就构建起一个简单的实验环境，在两台虚拟机之间探究一下Socket缓存究竟如何影响TCP的性能？对分析过程不感兴趣的可以直接看最后的结论。
+影响Socket缓存的参数 首先，我们要先来列出Linux中可以影响Socket缓存的调整参数。在proc目录下，它们的路径和对应说明为：
+/proc/sys/net/core/rmem_default
+/proc/sys/net/core/rmem_max
+/proc/sys/net/core/wmem_default
+/proc/sys/net/core/wmem_max
+这些文件用来设置所有socket的发送和接收缓存大小，所以既影响TCP，也影响UDP。
+针对UDP：
+这些参数实际的作用跟 SO_RCVBUF 和 SO_SNDBUF 的 socket option 相关。如果我们不用setsockopt去更改创建出来的 socket buffer 长度的话，那么就使用 rmem_default 和 wmem_default 来作为默认的接收和发送的 socket buffer 长度。如果修改这些socket option的话，那么他们可以修改的上限是由 rmem_max 和 wmem_max 来限定的。
+针对TCP：
+除了以上四个文件的影响外，还包括如下文件：
+/proc/sys/net/ipv4/tcp_rmem
+/proc/sys/net/ipv4/tcp_wmem
+对于TCP来说，上面core目录下的四个文件的作用效果一样，只是默认值不再是 rmem_default 和 wmem_default ，而是由 tcp_rmem 和 tcp_wmem 文件中所显示的第二个值决定。通过setsockopt可以调整的最大值依然由rmem_max和wmem_max限制。
+查看tcp_rmem和tcp_wmem的文件内容会发现，文件中包含三个值：
+[root@localhost network_turning]# cat /proc/sys/net/ipv4/tcp_rmem 4096	131072	6291456 [root@localhost network_turning]# cat /proc/sys/net/ipv4/tcp_wmem 4096	16384	4194304 三个值依次表示：min default max</description></item></channel></rss>

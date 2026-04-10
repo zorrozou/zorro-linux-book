@@ -1,0 +1,27 @@
+{{ define "main" }}
+<article class="article">
+  <header class="article-header">
+    <h1>{{ .Title }}</h1>
+    <div class="article-meta">
+      <time>{{ .Date.Format "2006年01月02日" }}</time>
+      {{ with .Params.categories }}<span class="post-cat">{{ index . 0 }}</span>{{ end }}
+      {{ with .Params.series }}<span class="post-cat">系列: {{ index . 0 }}</span>{{ end }}
+    </div>
+  </header>
+  <div class="article-content">
+    {{ .Content }}
+  </div>
+  {{ if .Params.series }}
+  <nav class="series-nav">
+    <h3>本系列其他文章</h3>
+    {{ $series := index .Params.series 0 }}
+    {{ range where .Site.Pages "Params.series" "intersect" (slice $series) }}
+    <a href="{{ .RelPermalink }}" class="{{ if eq .RelPermalink $.RelPermalink }}current{{ end }}">{{ .Title }}</a>
+    {{ end }}
+  </nav>
+  {{ end }}
+  <footer class="article-footer">
+    <a href="/posts/">← 返回文章列表</a>
+  </footer>
+</article>
+{{ end }}

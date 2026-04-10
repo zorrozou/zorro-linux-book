@@ -1,0 +1,55 @@
+baseURL = '/'
+languageCode = 'zh-cn'
+defaultContentLanguage = 'zh'
+title = "Zorro's Linux Book"
+theme = 'zorro-book'
+paginate = 12
+
+[params]
+  subtitle = '穷佐罗的 Linux 书'
+  description = '刚健笃实，辉光日新。深入 Linux 内核的技术笔记，追求有意识生活的个人实践。'
+  author = 'Zorro'
+  authorTitle = 'Linux 内核工程师'
+  motto = '刚健笃实，辉光日新'
+  primaryColor = '#7A9E7E'
+  secondaryColor = '#F5F0E8'
+  accentColor = '#8B8680'
+
+[menu]
+  [[menu.main]]
+    name = '首页'
+    url = '/'
+    weight = 1
+  [[menu.main]]
+    name = '技术文章'
+    url = '/posts/'
+    weight = 2
+  [[menu.main]]
+    name = '交互演示'
+    url = '/demos/'
+    weight = 3
+  [[menu.main]]
+    name = '生活框架'
+    url = '/frameworks/'
+    weight = 4
+  [[menu.main]]
+    name = '关于'
+    url = '/about/'
+    weight = 5
+
+[taxonomies]
+  category = 'categories'
+  series = 'series'
+  tag = 'tags'
+
+[markup]
+  [markup.highlight]
+    style = 'friendly'
+    lineNos = true
+  [markup.goldmark]
+    [markup.goldmark.renderer]
+      unsafe = true
+
+[outputs]
+  home = ['HTML', 'RSS']
+  section = ['HTML', 'RSS']

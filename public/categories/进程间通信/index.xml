@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?><rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>进程间通信 on Zorro's Linux Book</title><link>/categories/%E8%BF%9B%E7%A8%8B%E9%97%B4%E9%80%9A%E4%BF%A1/</link><description>Recent content in 进程间通信 on Zorro's Linux Book</description><generator>Hugo -- gohugo.io</generator><language>zh-cn</language><lastBuildDate>Sat, 01 Jun 2024 00:00:00 +0800</lastBuildDate><atom:link href="/categories/%E8%BF%9B%E7%A8%8B%E9%97%B4%E9%80%9A%E4%BF%A1/index.xml" rel="self" type="application/rss+xml"/><item><title>Linux的进程间通信 - 管道</title><link>/posts/011-linuxde-jin-cheng-jian-tong-xin-guan-dao/</link><pubDate>Sat, 01 Jun 2024 00:00:00 +0800</pubDate><guid>/posts/011-linuxde-jin-cheng-jian-tong-xin-guan-dao/</guid><description>Linux的进程间通信 － 管道 版权声明：
+本文章内容在非商业使用前提下可无需授权任意转载、发布。
+转载、发布请务必注明作者和其微博、微信公众号地址，以便读者询问问题和甄误反馈，共同进步。
+微博： https://weibo.com/orroz/
+博客： https://zorrozou.github.io/
+微信公众号：Linux系统技术
+前言 管道是UNIX环境中历史最悠久的进程间通信方式。本文主要说明在Linux环境上如何使用管道。阅读本文可以帮你解决以下问题：
+什么是管道和为什么要有管道？ 管道怎么分类？ 管道的实现是什么样的？ 管道有多大？ 管道的大小是不是可以调整？如何调整？ 什么是管道？ 管道，英文为pipe。这是一个我们在学习Linux命令行的时候就会引入的一个很重要的概念。它的发明人是道格拉斯.麦克罗伊，这位也是UNIX上早期shell的发明人。他在发明了shell之后，发现系统操作执行命令的时候，经常有需求要将一个程序的输出交给另一个程序进行处理，这种操作可以使用输入输出重定向加文件搞定，比如：
+[zorro@zorro-pc pipe]$ ls -l /etc/ &amp;gt; etc.txt [zorro@zorro-pc pipe]$ wc -l etc.txt 183 etc.txt 但是这样未免显得太麻烦了。所以，管道的概念应运而生。目前在任何一个shell中，都可以使用“|”连接两个命令，shell会将前后两个进程的输入输出用一个管道相连，以便达到进程间通信的目的：
+[zorro@zorro-pc pipe]$ ls -l /etc/ | wc -l 183 对比以上两种方法，我们也可以理解为，管道本质上就是一个文件，前面的进程以写方式打开文件，后面的进程以读方式打开。这样前面写完后面读，于是就实现了通信。实际上管道的设计也是遵循UNIX的“一切皆文件”设计原则的，它本质上就是一个文件。Linux系统直接把管道实现成了一种文件系统，借助VFS给应用程序提供操作接口。
+虽然实现形态上是文件，但是管道本身并不占用磁盘或者其他外部存储的空间。在Linux的实现上，它占用的是内存空间。所以，Linux上的管道就是一个操作方式为文件的内存缓冲区。
+管道的分类和使用 Linux上的管道分两种类型：
+匿名管道 命名管道 这两种管道也叫做有名或无名管道。匿名管道最常见的形态就是我们在shell操作中最常用的&amp;quot;|&amp;quot;。它的特点是只能在父子进程中使用，父进程在产生子进程前必须打开一个管道文件，然后fork产生子进程，这样子进程通过拷贝父进程的进程地址空间获得同一个管道文件的描述符，以达到使用同一个管道通信的目的。此时除了父子进程外，没人知道这个管道文件的描述符，所以通过这个管道中的信息无法传递给其他进程。这保证了传输数据的安全性，当然也降低了管道了通用性，于是系统还提供了命名管道。
+我们可以使用mkfifo或mknod命令来创建一个命名管道，这跟创建一个文件没有什么区别：
+[zorro@zorro-pc pipe]$ mkfifo pipe [zorro@zorro-pc pipe]$ ls -l pipe prw-r--r-- 1 zorro zorro 0 Jul 14 10:44 pipe 可以看到创建出来的文件类型比较特殊，是p类型。表示这是一个管道文件。有了这个管道文件，系统中就有了对一个管道的全局名称，于是任何两个不相关的进程都可以通过这个管道文件进行通信了。比如我们现在让一个进程写这个管道文件：</description></item><item><title>Linux的进程间通信 - 文件和文件锁</title><link>/posts/009-linuxde-jin-cheng-jian-tong-4fe1-wen-jian-he-wen-jian-suo/</link><pubDate>Sat, 01 Jun 2024 00:00:00 +0800</pubDate><guid>/posts/009-linuxde-jin-cheng-jian-tong-4fe1-wen-jian-he-wen-jian-suo/</guid><description>Linux的进程间通信-文件和文件锁 版权声明：
+本文章内容在非商业使用前提下可无需授权任意转载、发布。
+转载、发布请务必注明作者和其微博、微信公众号地址，以便读者询问问题和甄误反馈，共同进步。
+微博： https://weibo.com/orroz/
+博客： https://zorrozou.github.io/
+微信公众号：Linux系统技术
+前言 使用文件进行进程间通信应该是最先学会的一种IPC方式。任何编程语言中，文件IO都是很重要的知识，所以使用文件进行进程间通信就成了很自然被学会的一种手段。考虑到系统对文件本身存在缓存机制，使用文件进行IPC的效率在某些多读少写的情况下并不低下。但是大家似乎经常忘记IPC的机制可以包括“文件”这一选项。
+我们首先引入文件进行IPC，试图先使用文件进行通信引入一个竞争条件的概念，然后使用文件锁解决这个问题，从而先从文件的角度来管中窥豹的看一下后续相关IPC机制的总体要解决的问题。阅读本文可以帮你解决以下问题：
+什么是竞争条件（racing）？。 flock和lockf有什么区别？ flockfile函数和flock与lockf有什么区别？ 如何使用命令查看文件锁？ 竞争条件（racing） 我们的第一个例子是多个进程写文件的例子，虽然还没做到通信，但是这比较方便的说明一个通信时经常出现的情况：竞争条件。假设我们要并发100个进程，这些进程约定好一个文件，这个文件初始值内容写0，每一个进程都要打开这个文件读出当前的数字，加一之后将结果写回去。在理想状态下，这个文件最后写的数字应该是100，因为有100个进程打开、读数、加1、写回，自然是有多少个进程最后文件中的数字结果就应该是多少。但是实际上并非如此，可以看一下这个例子：
+[zorro@zorrozou-pc0 process]$ cat racing.c #include &amp;lt;unistd.h&amp;gt; #include &amp;lt;stdlib.h&amp;gt; #include &amp;lt;stdio.h&amp;gt; #include &amp;lt;errno.h&amp;gt; #include &amp;lt;fcntl.h&amp;gt; #include &amp;lt;string.h&amp;gt; #include &amp;lt;sys/file.h&amp;gt; #include &amp;lt;wait.h&amp;gt; #define COUNT 100 #define NUM 64 #define FILEPATH &amp;quot;/tmp/count&amp;quot; int do_child(const char *path) { /* 这个函数是每个子进程要做的事情 每个子进程都会按照这个步骤进行操作： 1. 打开FILEPATH路径的文件 2. 读出文件中的当前数字 3. 将字符串转成整数 4. 整数自增加1 5. 将证书转成字符串 6. lseek调整文件当前的偏移量到文件头 7. 将字符串写会文件 当多个进程同时执行这个过程的时候，就会出现racing：竞争条件， 多个进程可能同时从文件独到同一个数字，并且分别对同一个数字加1并写回， 导致多次写回的结果并不是我们最终想要的累积结果。 */ int fd; int ret, count; char buf[NUM]; fd = open(path, O_RDWR); if (fd &amp;lt; 0) { perror(&amp;quot;open()&amp;quot;); exit(1); } /*	*/ ret = read(fd, buf, NUM); if (ret &amp;lt; 0) { perror(&amp;quot;read()&amp;quot;); exit(1); } buf[ret] = '\0'; count = atoi(buf); ++count; sprintf(buf, &amp;quot;%d&amp;quot;, count); lseek(fd, 0, SEEK_SET); ret = write(fd, buf, strlen(buf)); /*	*/ close(fd); exit(0); } int main() { pid_t pid; int count; for (count=0;count&amp;lt;COUNT;count++) { pid = fork(); if (pid &amp;lt; 0) { perror(&amp;quot;fork()&amp;quot;); exit(1); } if (pid == 0) { do_child(FILEPATH); } } for (count=0;count&amp;lt;COUNT;count++) { wait(NULL); } } 这个程序做后执行的效果如下：</description></item><item><title>Linux的进程间通信 - 消息队列</title><link>/posts/012-linuxde-jin-cheng-jian-tong-xin-xiao-xi-dui-lie/</link><pubDate>Sat, 01 Jun 2024 00:00:00 +0800</pubDate><guid>/posts/012-linuxde-jin-cheng-jian-tong-xin-xiao-xi-dui-lie/</guid><description>Linux的进程间通信-消息队列 版权声明：
+本文章内容在非商业使用前提下可无需授权任意转载、发布。
+转载、发布请务必注明作者和其微博、微信公众号地址，以便读者询问问题和甄误反馈，共同进步。
+微博： https://weibo.com/orroz/
+博客： https://zorrozou.github.io/
+微信公众号：Linux系统技术
+前言 Linux系统给我们提供了一种可以发送格式化数据流的通信手段，这就是消息队列。使用消息队列无疑在某些场景的应用下可以大大减少工作量，相同的工作如果使用共享内存，除了需要自己手工构造一个可能不够高效的队列外，我们还要自己处理竞争条件和临界区代码。而内核给我们提供的消息队列，无疑大大方便了我们的工作。
+Linux环境提供了XSI和POSIX两套消息队列，本文将帮助您掌握以下内容：
+如何使用XSI消息队列。 如何使用POSIX消息队列。 它们的底层实现分别是什么样子的？ 它们分别有什么特点？以及相关资源限制。 XSI消息队列 系统提供了四个方法来操作XSI消息队列，它们分别是：
+#include &amp;lt;sys/types.h&amp;gt; #include &amp;lt;sys/ipc.h&amp;gt; #include &amp;lt;sys/msg.h&amp;gt; int msgget(key_t key, int msgflg); int msgsnd(int msqid, const void *msgp, size_t msgsz, int msgflg); ssize_t msgrcv(int msqid, void *msgp, size_t msgsz, long msgtyp, int msgflg); int msgctl(int msqid, int cmd, struct msqid_ds *buf); 我们可以使用msgget去创建或访问一个消息队列，与其他XSI IPC一样，msgget使用一个key作为创建消息队列的标识。这个key可以通过ftok生成或者指定为IPC_PRIVATE。指定为IPC_PRIVATE时，此队列会新建出来，而且内核会保证新建的队列key不会与已经存在的队列冲突，所以此时后面的msgflag应指定为IPC_CREAT。当msgflag指定为IPC_CREAT时，msgget会去试图创建一个新的消息队列，除非指定key的消息队列已经存在。可以使用O_CREAT | O_EXCL在指定key已经存在的情况下报错，而不是访问这个消息队列。我们来看创建一个消息队列的例子：
+[zorro@zorro-pc mqueue]$ cat msg_create.c #include &amp;lt;sys/types.h&amp;gt; #include &amp;lt;sys/ipc.h&amp;gt; #include &amp;lt;sys/msg.</description></item><item><title>Linux的进程间通信 - 信号量</title><link>/posts/010-linuxde-jin-cheng-jian-tong-4fe1-xin-hao-liang/</link><pubDate>Sat, 01 Jun 2024 00:00:00 +0800</pubDate><guid>/posts/010-linuxde-jin-cheng-jian-tong-4fe1-xin-hao-liang/</guid><description>Linux的进程间通信-信号量 版权声明：
+本文章内容在非商业使用前提下可无需授权任意转载、发布。
+转载、发布请务必注明作者和其微博、微信公众号地址，以便读者询问问题和甄误反馈，共同进步。
+微博： https://weibo.com/orroz/
+博客： https://zorrozou.github.io/
+微信公众号：Linux系统技术
+前言 信号量又叫信号灯，也有人把它叫做信号集，本文遵循《UNIX环境高级编程》的叫法，仍称其为信号量。它的英文是semaphores，本意是“旗语”“信号”的意思。由于其叫法中包含“信号”这个关键字，所以容易跟另一个信号signal搞混。在这里首先强调一下，Linux系统中的semaphore信号量和signal信号是完全不同的两个概念。我们将在其它文章中详细讲解信号signal。本文可以帮你学会：
+什么是XSI信号量？ 什么是PV操作及其应用。 什么是POSIX信号量？ 信号量的操作方法及其实现。 我们已经知道文件锁对于多进程共享文件的必要性了，对一个文件加锁，可以防止多进程访问文件时的“竞争条件”。信号量提供了类似能力，可以处理不同状态下多进程甚至多线程对共享资源的竞争。它所起到的作用就像十字路口的信号灯或航船时的旗语，用来协调多个执行过程对临界区的访问。但是从本质上讲，信号量实际上是实现了一套可以实现类似锁功能的原语，我们不仅可以用它实现锁，还可以实现其它行为，比如经典的PV操作。
+Linux环境下主要实现的信号量有两种。根据标准的不同，它们跟共享内存类似，一套XSI的信号量，一套POSIX的信号量。下面我们分别使用它们实现一套类似文件锁的方法，来简单看看它们的使用。
+XSI信号量 XSI信号量就是内核实现的一个计数器，可以对计数器做甲减操作，并且操作时遵守一些基本操作原则，即：对计数器做加操作立即返回，做减操作要检查计数器当前值是否够减？（减被减数之后是否小于0）如果够，则减操作不会被阻塞；如果不够，则阻塞等待到够减为止。在此先给出其相关操作方法的原型：
+#include &amp;lt;sys/sem.h&amp;gt; int semget(key_t key, int nsems, int semflg); 可以使用semget创建或者打开一个已经创建的信号量数组。根据XSI共享内存中的讲解，我们应该已经知道第一个参数key用来标识系统内的信号量。这里除了可以使用ftok产生以外，还可以使用IPC_PRIVATE创建一个没有key的信号量。如果指定的key已经存在，则意味着打开这个信号量，这时nsems参数指定为0，semflg参数也指定为0。nsems参数表示在创建信号量数组的时候，这个数组中的信号量个数是几个。我们可以通过多个信号量的数组实现更复杂的信号量功能。最后一个semflg参数用来指定标志位，主要有：IPC_CREAT，IPC_EXCL和权限mode。
+#include &amp;lt;sys/types.h&amp;gt; #include &amp;lt;sys/ipc.h&amp;gt; #include &amp;lt;sys/sem.h&amp;gt; int semop(int semid, struct sembuf *sops, size_t nsops); int semtimedop(int semid, struct sembuf *sops, size_t nsops, const struct timespec *timeout); 使用semop调用来对信号量数组进行操作。nsops指定对数组中的几个元素进行操作，如数组中只有一个信号量就指定为1。操作的所有参数都定义在一个sembuf结构体里，其内容如下：
+unsigned short sem_num; /* semaphore number */ short sem_op; /* semaphore operation */ short sem_flg; /* operation flags */ sem_flg可以指定的参数包括IPC_NOWAIT和SEM_UNDO。当制定了SEM_UNDO，进程退出的时候会自动UNDO它对信号量的操作。对信号量的操作会作用在指定的第sem_num个信号量。一个信号量集合中的第1个信号量的编号从0开始。所以，对于只有一个信号量的信号集，这个sem_num应指定为0。sem_op用来指定对信号量的操作，可以有的操作有三种：</description></item><item><title>Linux进程间通信 - 共享内存</title><link>/posts/016-linuxjin-cheng-jian-tong-4fe1-gong-xiang-nei-cun/</link><pubDate>Sat, 01 Jun 2024 00:00:00 +0800</pubDate><guid>/posts/016-linuxjin-cheng-jian-tong-4fe1-gong-xiang-nei-cun/</guid><description>Linux进程间通信-共享内存 版权声明：
+本文章内容在非商业使用前提下可无需授权任意转载、发布。
+转载、发布请务必注明作者和其微博、微信公众号地址，以便读者询问问题和甄误反馈，共同进步。
+微博： https://weibo.com/orroz/
+博客： https://zorrozou.github.io/
+微信公众号：Linux系统技术
+前言 本文主要说明在Linux环境上如何使用共享内存。阅读本文可以帮你解决以下问题：
+什么是共享内存和为什么要有共享内存？ 如何使用mmap进行共享内存？ 如何使用XSI共享内存？ 如何使用POSIX共享内存？ 如何使用hugepage共享内存以及共享内存的相关限制如何配置？ 共享内存都是如何实现的？ 使用文件或管道进行进程间通信会有很多局限性，比如效率问题以及数据处理使用文件描述符而不如内存地址访问方便，于是多个进程以共享内存的方式进行通信就成了很自然要实现的IPC方案。Linux系统在编程上为我们准备了多种手段的共享内存方案。包括：
+mmap内存共享映射。 XSI共享内存。 POSIX共享内存。 下面我们就来分别介绍一下这三种内存共享方式。
+mmap内存共享映射 mmap本来的是存储映射功能。它可以将一个文件映射到内存中，在程序里就可以直接使用内存地址对文件内容进行访问，这可以让程序对文件访问更方便。其相关调用API原型如下：
+#include &amp;lt;sys/mman.h&amp;gt; void *mmap(void *addr, size_t length, int prot, int flags, int fd, off_t offset); int munmap(void *addr, size_t length); 由于这个系统调用的特性可以用在很多场合，所以Linux系统用它实现了很多功能，并不仅局限于存储映射。在这主要介绍的就是用mmap进行多进程的内存共享功能。Linux产生子进程的系统调用是fork，根据fork的语义以及其实现，我们知道新产生的进程在内存地址空间上跟父进程是完全一致的。所以Linux的mmap实现了一种可以在父子进程之间共享内存地址的方式，其使用方法是：
+父进程将flags参数设置MAP_SHARED方式通过mmap申请一段内存。内存可以映射某个具体文件，也可以不映射具体文件（fd置为-1，flag设置为MAP_ANONYMOUS）。 父进程调用fork产生子进程。之后在父子进程内都可以访问到mmap所返回的地址，就可以共享内存了。 我们写一个例子试一下，这次我们并发100个进程写共享内存来看看竞争条件racing的情况：
+[zorro@zorrozou-pc0 sharemem]$ cat racing_mmap.c #include &amp;lt;unistd.h&amp;gt; #include &amp;lt;stdlib.h&amp;gt; #include &amp;lt;stdio.h&amp;gt; #include &amp;lt;errno.h&amp;gt; #include &amp;lt;fcntl.h&amp;gt; #include &amp;lt;string.h&amp;gt; #include &amp;lt;sys/file.h&amp;gt; #include &amp;lt;wait.h&amp;gt; #include &amp;lt;sys/mman.h&amp;gt; #define COUNT 100 int do_child(int *count) { int interval; /* critical section */ interval = *count; interval++; usleep(1); *count = interval; /* critical section */ exit(0); } int main() { pid_t pid; int count; int *shm_p; shm_p = (int *)mmap(NULL, sizeof(int), PROT_WRITE|PROT_READ, MAP_SHARED|MAP_ANONYMOUS, -1, 0); if (MAP_FAILED == shm_p) { perror(&amp;quot;mmap()&amp;quot;); exit(1); } *shm_p = 0; for (count=0;count&amp;lt;COUNT;count++) { pid = fork(); if (pid &amp;lt; 0) { perror(&amp;quot;fork()&amp;quot;); exit(1); } if (pid == 0) { do_child(shm_p); } } for (count=0;count&amp;lt;COUNT;count++) { wait(NULL); } printf(&amp;quot;shm_p: %d\n&amp;quot;, *shm_p); munmap(shm_p, sizeof(int)); exit(0); } 这个例子中，我们在子进程中为了延长临界区（critical section）处理的时间，使用了一个中间变量进行数值交换，并且还使用了usleep加强了一下racing的效果，最后执行结果：</description></item></channel></rss>

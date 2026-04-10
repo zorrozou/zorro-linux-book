@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?><rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>Shell编程 on Zorro's Linux Book</title><link>/categories/shell%E7%BC%96%E7%A8%8B/</link><description>Recent content in Shell编程 on Zorro's Linux Book</description><generator>Hugo -- gohugo.io</generator><language>zh-cn</language><lastBuildDate>Sat, 01 Jun 2024 00:00:00 +0800</lastBuildDate><atom:link href="/categories/shell%E7%BC%96%E7%A8%8B/index.xml" rel="self" type="application/rss+xml"/><item><title>find命令详解</title><link>/posts/007-findming-ling-xiang-jie/</link><pubDate>Sat, 01 Jun 2024 00:00:00 +0800</pubDate><guid>/posts/007-findming-ling-xiang-jie/</guid><description>find命令详解 版权声明：
+本文章内容在非商业使用前提下可无需授权任意转载、发布。
+转载、发布请务必注明作者和其微博、微信公众号地址，以便读者询问问题和甄误反馈，共同进步。
+微博： https://weibo.com/orroz/
+博客： https://zorrozou.github.io/
+微信公众号：Linux系统技术
+前言 find命令是我们日常工作中比较常用的Linux命令。全面的掌握这个命令可以使很多操作达到事半功倍的效果。如果对find命令有以下这些疑惑，本文都能帮你解决：
+find命令的格式是什么？ 参数中出现+或-号是什么意思？比如find / -mtime +7与find / -mtime -7什么区别？ find /etc/ -name &amp;ldquo;passwd&amp;rdquo; -exec echo {} ;和find /etc/ -name &amp;ldquo;passwd&amp;rdquo; -exec echo {} +有啥区别？ -exec参数为什么要以“;”结尾，而不是只写“;”？ 命令基础 find命令大家都比较熟悉，反倒想讲的有特色比较困难。那干脆我们怎么平淡怎么来好了。我们一般用的find命令格式很简单，一般分成三个部分：
+find /etc -name &amp;quot;passwd&amp;quot; 格式如上，第一段find命令。第二段，要搜索的路径。这一段目录可以写多个，如：
+find /etc /var /usr -name &amp;quot;passwd&amp;quot; 第三段，表达式。我们例子中用的是-name &amp;ldquo;passwd&amp;quot;这个表达式，指定条件为找到文件名是passwd的文件。对于find命令，最需要学习的是表达式这一段。表达式决定了我们要找的文件是什么属性的文件，还可以指定一些“动作”，比如将匹配某种条件的文件删除。所以，find命令的核心就是表达式（EXPRESSION）的指定方法。
+find命令中的表达式有四种类型，分别是：
+Tests：就是我们最常用的指定查找文件的条件。 Actions：对找到的文件可以做的操作。 Global options：全局属性用来限制一些查找的条件，比如常见的目录层次深度的限制。 Positional options：位置属性用来指定一些查找的位置条件。 这其中最重要的就是Tests和Actions，他们是find命令的核心。另外还有可以将多个表达式连接起来的操作符，他们可以表达多个表达式之间的逻辑关系和运算优先顺序，叫做Operators。
+下面我们就来分类看一下这些个分类的功能。
+TESTS find命令是通过文件属性查找文件的。所以，find表达式的tests都是文件的属性条件，比如文件的各种时间，文件权限等。很多参数中会出现指定一个数字n，一般会出现三种写法：
++n：表示大于n。
+-n：表示小于n。
+n：表示等于n。
+根据时间查找 比较常用数字方式来指定的参数是针对时间的查找，比如-mtime n：查找文件修改时间，单位是天，就是n*24小时。举个例子说：
+[root@zorrozou-pc0 zorro]# find / -mtime 7 -ls 我们为了方便看到结果，在这个命令中使用了-ls参数，具体细节后面会详细解释。再此我们只需要知道这个参数可以将符合条件的文件的相关属性显示出来即可。那么我们就可以通过这个命令看到查找到的文件的修改时间了。</description></item><item><title>sed命令进阶</title><link>/posts/020-sedming-ling-jin-jie/</link><pubDate>Sat, 01 Jun 2024 00:00:00 +0800</pubDate><guid>/posts/020-sedming-ling-jin-jie/</guid><description>sed命令进阶 版权声明：
+本文章内容在非商业使用前提下可无需授权任意转载、发布。
+转载、发布请务必注明作者和其微博、微信公众号地址，以便读者询问问题和甄误反馈，共同进步。
+微博： https://weibo.com/orroz/
+博客： https://zorrozou.github.io/
+微信公众号：Linux系统技术
+前言 本文主要介绍sed的高级用法，在阅读本文之前希望读者已经掌握sed的基本使用和正则表达式的相关知识。本文主要可以让读者学会如何使用sed处理段落内容。
+希望本文能对你帮助。
+问题举例 日常工作中我们都经常会使用sed命令对文件进行处理。最普遍的是以行为单位处理，比如做替换操作，如：
+[root@TENCENT64 ~]# head -3 /etc/passwd root:x:0:0:root:/root:/bin/bash bin:x:1:1:bin:/bin:/sbin/nologin daemon:x:2:2:daemon:/sbin:/sbin/nologin [root@TENCENT64 ~]# head -3 /etc/passwd |sed 's/bin/xxx/g' root:x:0:0:root:/root:/xxx/bash xxx:x:1:1:xxx:/xxx:/sxxx/nologin daemon:x:2:2:daemon:/sxxx:/sxxx/nologin 于是每一行中只要有&amp;quot;bin&amp;quot;这个关键字的就都被替换成了&amp;quot;xxx&amp;quot;。以&amp;quot;行&amp;quot;为单位的操作，了解sed基本知识之后应该都能处理。我们下面通过一个对段落的操作，来进一步学习一下sed命令的高级用法。
+工作场景下有时候遇到的文本内容并不仅仅是以行为单位的输出。举个例子来说，比如ifconfig命令的输出：
+[root@TENCENT64 ~]# ifconfig eth1 Link encap:Ethernet HWaddr 40:F2:E9:09:FC:45 inet addr:10.0.0.1 Bcast:10.213.123.255 Mask:255.255.252.0 UP BROADCAST RUNNING MULTICAST MTU:1500 Metric:1 RX packets:4699092093 errors:0 dropped:0 overruns:0 frame:0 TX packets:4429422167 errors:0 dropped:0 overruns:0 carrier:0 collisions:0 txqueuelen:0 RX bytes:621383727756 (578.7 GiB) TX bytes:987104190070 (919.</description></item><item><title>SHELL编程之常用技巧</title><link>/posts/021-shellbian-cheng-zhi-chang-yong-ji-qiao/</link><pubDate>Sat, 01 Jun 2024 00:00:00 +0800</pubDate><guid>/posts/021-shellbian-cheng-zhi-chang-yong-ji-qiao/</guid><description>SHELL编程之常用技巧 版权声明：
+本文章内容在非商业使用前提下可无需授权任意转载、发布。
+转载、发布请务必注明作者和其微博、微信公众号地址，以便读者询问问题和甄误反馈，共同进步。
+微博： https://weibo.com/orroz/
+博客： https://zorrozou.github.io/
+微信公众号：Linux系统技术
+前言 本文是shell编程系列的第六篇，集中介绍了bash编程中部分高级编程方法和技巧。通过学习本文内容，可以帮你解决以下问题：
+bash可以网络编程么？ .(){ .|.&amp;amp; };. 据说执行这些符号可以死机，那么它们是啥意思？ 你是什么保证crond中的任务不重复执行的？grep一下然后wc算一下个数么？ 受限模式执行bash可以保护什么？ 啥时候会出现subshell？ coproc协进程怎么用？ /dev和/proc目录 dev目录是系统中集中用来存放设备文件的目录。除了设备文件以外，系统中也有不少特殊的功能通过设备的形式表现出来。设备文件是一种特殊的文件，它们实际上是驱动程序的接口。在Linux操作系统中，很多设备都是通过设备文件的方式为进程提供了输入、输出的调用标准，这也符合UNIX的“一切皆文件”的设计原则。所以，对于设备文件来说，文件名和路径其实都不重要，最重要的使其主设备号和辅助设备号，就是用ls -l命令显示出来的原本应该出现在文件大小位置上的两个数字，比如下面命令显示的8和0：
+[zorro@zorrozou-pc0 bash]$ ls -l /dev/sda brw-rw---- 1 root disk 8, 0 5月 12 10:47 /dev/sda 设备文件的主设备号对应了这种设备所使用的驱动是哪个，而辅助设备号则表示使用同一种驱动的设备编号。我们可以使用mknod命令手动创建一个设备文件：
+[zorro@zorrozou-pc0 bash]$ sudo mknod harddisk b 8 0 [zorro@zorrozou-pc0 bash]$ ls -l harddisk brw-r--r-- 1 root root 8, 0 5月 18 09:49 harddisk 这样我们就创建了一个设备文件叫harddisk，实际上它跟/dev/sda是同一个设备，因为它们对应的设备驱动和编号都一样。所以这个设备实际上是跟sda相同功能的设备。
+系统还给我们提供了几个有特殊功能的设备文件，在bash编程的时候可能会经常用到：
+/dev/null：黑洞文件。可以对它重定向如何输出。
+/dev/zero：0发生器。可以产生二进制的0，产生多少根使用时间长度有关。我们经常用这个文件来产生大文件进行某些测试，如：
+[zorro@zorrozou-pc0 bash]$ dd if=/dev/zero of=.</description></item><item><title>SHELL编程之内建命令</title><link>/posts/022-shellbian-cheng-zhi-nei-jian-ming-ling/</link><pubDate>Sat, 01 Jun 2024 00:00:00 +0800</pubDate><guid>/posts/022-shellbian-cheng-zhi-nei-jian-ming-ling/</guid><description>SHELL编程之内建命令 版权声明：
+本文章内容在非商业使用前提下可无需授权任意转载、发布。
+转载、发布请务必注明作者和其微博、微信公众号地址，以便读者询问问题和甄误反馈，共同进步。
+微博： https://weibo.com/orroz/
+博客： https://zorrozou.github.io/
+微信公众号：Linux系统技术
+前言 本文是shell编程系列的第五篇，集中介绍了bash相关内建命令的使用。通过学习本文内容，可以帮你解决以下问题：
+什么是内建命令？为什么要有内建命令？ 为啥echo 111 222 333 444 555| read -a test之后echo ${test[*]}不好使？ ./script和. script有啥区别？ 如何让让kill杀不掉你的bash脚本？ 如何更优雅的处理bash的命令行参数？ 为什么要有内建命令 内建命令是指bash内部实现的命令。bash在执行这些命令的时候不同于一般外部命令的fork、exec、wait的处理过程，这内建功能本身不需要打开一个子进程执行，而是bash本身就可以进行处理。分析外部命令的执行过程我们可以理解内建命令的重要性，外建命令都会打开一个子进程执行，所以有些功能没办法通过外建命令实现。比如当我们想改变当前bash进程的某些环境的时候，如：切换当前进程工作目录，如果打开一个子进程，切换之后将会改变子进程的工作目录，与当前bash没关系。所以内建命令基本都是从必须放在bash内部实现的命令。bash所有的内建命令只有50多个，绝大多数的命令我们在之前的介绍中都已经使用过了。下面我们就把它们按照使用的场景分类之后，分别介绍一下在bash编程中可能会经常用到的内建命令。
+输入输出 对于任何编程语言来说，程序跟文件的输入输出都是非常重要的内容，bash编程当然也不例外。所有的shell编程与其他语言在IO处理这一块的最大区别就是，shell可以直接使用命令进行处理，而其他语言基本上都要依赖IO处理的库和函数进行处理。所以对于shell编程来说，IO处理的相关代码写起来要简单的多。本节我们只讨论bash内建的IO处理命令，而外建的诸如grep、sed、awk这样的高级处理命令不在本文的讨论范围内。
+source：
+.：
+以上两个命令：source和.实际上是同一个内建命令，它们的功能完全一样，只是两种不同写法。我们都应该见过这样一种写法，如：
+for i in /etc/profile.d/*.sh; do if [ -r &amp;quot;$i&amp;quot; ]; then if [ &amp;quot;$PS1&amp;quot; ]; then . &amp;quot;$i&amp;quot; else . &amp;quot;$i&amp;quot; &amp;gt;/dev/null 2&amp;gt;&amp;amp;1 fi fi done 这里的&amp;quot;. $i&amp;quot;实际上就是source $i。这个命令的含义是：**读取文件的内容，并在当前bash环境下将其内容当命令执行。**注意，这与输入一个可执行脚本的路径的执行方式是不同的。路径执行的方式会打开一个子进程的bash环境去执行脚本中的内容，而source方式将会直接在当前bash环境中执行其内容。所以这种方式主要用于想引用一个脚本中的内容用来改变当前bash环境。如：加载环境变量配置脚本或从另一个脚本中引用其定义的函数时。我们可以通过如下例子来理解一下这个内建命令的作用：
+[zorro@zorrozou-pc0 bash]$ cat source.sh #!/bin/bash aaa=1000 echo $aaa echo $$ [zorro@zorrozou-pc0 bash]$ .</description></item><item><title>SHELL编程之特殊符号</title><link>/posts/023-shellbian-cheng-zhi-te-shu-fu-hao/</link><pubDate>Sat, 01 Jun 2024 00:00:00 +0800</pubDate><guid>/posts/023-shellbian-cheng-zhi-te-shu-fu-hao/</guid><description>SHELL编程之特殊符号 版权声明：
+本文章内容在非商业使用前提下可无需授权任意转载、发布。
+转载、发布请务必注明作者和其微博、微信公众号地址，以便读者询问问题和甄误反馈，共同进步。
+微博： https://weibo.com/orroz/
+博客： https://zorrozou.github.io/
+微信公众号：Linux系统技术
+前言 本文是shell编程系列的第四篇，集中介绍了bash编程可能涉及到的特殊符号的使用。学会本文内容可以帮助你写出天书一样的bash脚本，并且顺便解决以下问题：
+输入输出重定向是什么原理？ exec 3&amp;lt;&amp;gt; /tmp/filename是什么鬼？ 你玩过bash的关联数组吗？ 如何不用if判断变量是否被定义？ 脚本中字符串替换和删除操作不用sed怎么做？ &amp;quot; &amp;ldquo;和&amp;rsquo; &amp;lsquo;有什么不同？ 正则表达式和bash通配符是一回事么？ 这里需要额外注意的是，相同的符号出现在不同的上下文中可能会有不同的含义。我们会在后续的讲解中突出它们的区别。
+重定向(REDIRECTION) 重定向也叫输入输出重定向。我们先通过基本的使用对这个概念有个感性认识。
+输入重定向
+大家应该都用过cat命令，可以输出一个文件的内容。如：cat /etc/passwd。如果不给cat任何参数，那么cat将从键盘（标准输入）读取用户的输入，直接将内容显示到屏幕上，就像这样：
+[zorro@zorrozou-pc0 bash]$ cat hello hello I am zorro! I am zorro! 可以通过输入重定向让cat命令从别的地方读取输入，显示到当前屏幕上。最简单的方式是输入重定向一个文件，不过这不够“神奇”，我们让cat从别的终端读取输入试试。我当前使用桌面的终端terminal开了多个bash，使用ps命令可以看到这些终端所占用的输入文件是哪个：
+[zorro@zorrozou-pc0 bash]$ ps ax|grep bash 4632 pts/0 Ss 0:00 -bash 5087 pts/2 S+ 0:00 man bash 5897 pts/1 Ss 0:00 -bash 5911 pts/2 Ss 0:00 -bash 9071 pts/4 Ss 0:00 -bash 11667 pts/3 Ss+ 0:00 -bash 16309 pts/4 S+ 0:00 grep --color=auto bash 19465 pts/2 S 0:00 sudo bash 19466 pts/2 S 0:00 bash 通过第二列可以看到，不同的bash所在的终端文件是哪个，这里的pts/3就意味着这个文件放在/dev/pts/3。我们来试一下，在pts/2对应的bash中输入：</description></item><item><title>SHELL编程之语法基础</title><link>/posts/024-shellbian-cheng-zhi-yu-fa-ji-chu/</link><pubDate>Sat, 01 Jun 2024 00:00:00 +0800</pubDate><guid>/posts/024-shellbian-cheng-zhi-yu-fa-ji-chu/</guid><description>SHELL编程之语法基础 版权声明：
+本文章内容在非商业使用前提下可无需授权任意转载、发布。
+转载、发布请务必注明作者和其微博、微信公众号地址，以便读者询问问题和甄误反馈，共同进步。
+微博： https://weibo.com/orroz/
+博客： https://zorrozou.github.io/
+微信公众号：Linux系统技术
+前言 在此需要特别注明一下，本文叫做shell编程其实并不准确，更准确的说法是bash编程。考虑到bash的流行程度，姑且将bash编程硬说成shell编程也应没什么不可，但是请大家一定要清楚，shell编程绝不仅仅只是bash编程。
+通过本文可以帮你解决以下问题：
+if后面的中括号[]是语法必须的么？ 为什么bash编程中有时[]里面要加空格，有时不用加？如if [ -e /etc/passwd ]或ls [abc].sh。 为什么有人写的脚本这样写：if [ x$test = x&amp;quot;string&amp;quot; ]？ 如何用*号作为通配符对目录树递归匹配？ 为什么在for循环中引用ls命令的输出是可能有问题的？就是说：for i in $(ls /)这样用有问题？ 除了以上知识点以外，本文还试图帮助大家用一个全新的角度对bash编程的知识进行体系化。介绍shell编程传统的做法一般是要先说明什么是shell？什么是bash？这是种脚本语言，那么什么是脚本语言？不过这些内容真的太无聊了，我们快速掠过，此处省略3万字&amp;hellip;&amp;hellip;作为一个实践性非常强的内容，我们直接开始讲语法。所以，这并不是一个入门内容，我们的要求是在看本文之前，大家至少要学会Linux的基本操作，并知道bash的一些基础知识。
+if分支结构 组成一个语言的必要两种语法结构之一就是分支结构，另一种是循环结构。作为一个编程语言，bash也给我们提供了分支结构，其中最常用的就是if。用来进行程序的分支逻辑判断。其原型声明为：
+if list; then list; elif list; then list; ... else list; fi bash在解析字符的时候，对待“;”跟看见回车是一样的行为，所以这个语法也可以写成：
+if list then list elif list then list ... else list fi 对于这个语法结构，需要重点说明的是list。对于绝大多数其他语言，if关键字后面一般跟的是一个表达式，比如C语言或类似语言的语法，if后面都是跟一个括号将表达式括起来，如：if (a &amp;gt; 0)。这种认识会对学习bash编程造成一些误会，很多初学者都认为bash编程的if语法结构是：if [ ];then&amp;hellip;，但实际上这里的中括号[]并不是C语言中小括号()语法结构的类似的关键字。这里的中括号其实就是个shell命令，是test命令的另一种写法。严谨的叙述，if后面跟的就应该是个list。那么什么是bash中的list呢？根据bash的定义，list就是若干个使用管道，；，&amp;amp;，&amp;amp;&amp;amp;，||这些符号串联起来的shell命令序列，结尾可以；，&amp;amp;或换行结束。这个定义可能比较复杂，如果暂时不能理解，大家直接可以认为，if后面跟的就是个shell命令。换个角度说，bash编程仍然贯彻了C程序的设计哲学，即：一切皆表达式。
+一切皆表达式这个设计原则，确定了shell在执行任何东西（注意是任何东西，不仅是命令）的时候都会有一个返回值，因为根据表达式的定义，任何表达式都必须有一个值。在bash编程中，这个返回值也限定了取值范围：0-255。跟C语言含义相反，bash中0为真（true），非0为假（false）。这就意味着，任何给bash之行的东西，都会反回一个值，在bash中，我们可以使用关键字$?来查看上一个执行命令的返回值：
+[zorro@zorrozou-pc0 ~]$ ls /tmp/ plugtmp systemd-private-bfcfdcf97a4142e58da7d823b7015a1f-colord.</description></item><item><title>SHELL编程之执行过程</title><link>/posts/025-shellbian-cheng-zhi-zhi-xing-guo-cheng/</link><pubDate>Sat, 01 Jun 2024 00:00:00 +0800</pubDate><guid>/posts/025-shellbian-cheng-zhi-zhi-xing-guo-cheng/</guid><description>SHELL编程之执行过程 版权声明：
+本文章内容在非商业使用前提下可无需授权任意转载、发布。
+转载、发布请务必注明作者和其微博、微信公众号地址，以便读者询问问题和甄误反馈，共同进步。
+微博： https://weibo.com/orroz/
+博客： https://zorrozou.github.io/
+微信公众号：Linux系统技术
+前言 本文是shell编程系列的第二篇，主要介绍bash脚本是如何执行命令的。通过本文，您应该可以解决以下问题：
+脚本开始的#!到底是怎么起作用的？ bash执行过程中的字符串判断顺序究竟是什么样？ 如果我们定义了一个函数叫ls，那么调用ls的时候，到底bash是执行ls函数还是ls命令？ 内建命令和外建命令到底有什么差别？ 程度退出的时候要注意什么？ 以魔法#!开始 一个脚本程序的开始方式都比较统一，它们几乎都开始于一个#!符号。这个符号的作用大家似乎也都知道，叫做声明解释器。脚本语言跟编译型语言的不一样之处主要是脚本语言需要解释器。因为脚本语言主要是文本，而系统中能够执行的文件实际上都是可执行的二进制文件，就是编译好的文件。文本的好处是人看方便，但是操作系统并不能直接执行，所以就需要将文本内容传递给一个可执行的二进制文件进行解析，再由这个可执行的二进制文件根据脚本的内容所确定的行为进行执行。可以做这种解析执行的二进制可执行程序都可以叫做解释器。
+脚本开头的#!就是用来声明本文件的文本内容是交给那个解释器进行解释的。比如我们写bash脚本，一般声明的方法是#!/bin/bash或#!/bin/sh。如果写的是一个python脚本，就用#!/usr/bin/python。当然，在不同环境的系统中，这个解释器放的路径可能不一样，所以固定写一个路径的方式就可能造成脚本在不同环境的系统中不通用的情况，于是就出现了这样的写法：
+#!/usr/bin/env 脚本解释器名称 这就利用了env命令可以得到可执行程序执行路径的功能，让脚本自行找到在当前系统上到底解释器在什么路径。让脚本更具通用性。但是大家有没有想过一个问题，大多数脚本语言都是将#后面出现的字符当作是注释，在脚本中并不起作用。这个#!和这个注释的规则不冲突么？
+这就要从#!符号起作用的原因说起，其实也很简单，这个功能是由操作系统的程序载入器做的。在Linux操作系统上，出了1号进程以外，我们可以认为其它所有进程都是由父进程fork出来的。所以对bash来说，所谓的载入一个脚本执行，无非就是父进程调用fork()、exec()来产生一个子进程。这#!就是在内核处理exec的时候进行解析的。
+内核中整个调用过程如下（linux 4.4），内核处理exec族函数的主要实现在fs/exec.c文件的do_execveat_common()方法中，其中调用exec_binprm()方法处理执行逻辑，这函数中使用search_binary_handler()对要加载的文件进行各种格式的判断，脚本（script）只是其中的一种。确定是script格式后，就会调用script格式对应的load_binary方法：load_script()进行处理，#!就是在这个函数中解析的。解析到了#!以后，内核会取其后面的可执行程序路径，再传递给search_binary_handler（）重新解析。这样最终找到真正的可执行二进制文件进行相关执行操作。
+因此，对脚本第一行的#!解析，其实是内核给我们变的魔术。#!后面的路径内容在起作用的时候还没有交给脚本解释器。很多人认为#!这一行是脚本解释器去解析的，然而并不是。了解了原理之后，也顺便明白了为什么#!一定要写在第一行的前两个字符，因为这是在内核里写死的，它就只检查前两个字符。当内核帮你选好了脚本解释器之后，后续的工作就都交给解释器做了。脚本的所有内容也都会原封不动的交给解释器再次解释，是的，包括#!。但是由于对于解释器来说，#开头的字符串都是注释，并不生效，所以解释器自然对#!后面所有的内容无感，继续解释对于它来说有意义的字符串去了。
+我们可以用一个自显示脚本来观察一下这个事情，什么是自显示脚本？无非就是#!/bin/cat，这样文本的所有内容包括#!行都会交给cat进行显示：
+[zorro@zorrozou-pc0 bash]$ cat cat.sh #!/bin/cat echo &amp;quot;hello world!&amp;quot; [zorro@zorrozou-pc0 bash]$ ./cat.sh #!/bin/cat echo &amp;quot;hello world!&amp;quot; 或者自删除脚本：
+[zorro@zorrozou-pc0 bash]$ cat rm.sh #!/bin/rm echo &amp;quot;hello world!&amp;quot; [zorro@zorrozou-pc0 bash]$ chmod +x rm.sh [zorro@zorrozou-pc0 bash]$ ./rm.sh [zorro@zorrozou-pc0 bash]$ cat rm.sh cat: rm.sh: No such file or directory 这就是#!</description></item><item><title>SHELL编程之执行环境</title><link>/posts/026-shellbian-cheng-zhi-zhi-xing-huan-jing/</link><pubDate>Sat, 01 Jun 2024 00:00:00 +0800</pubDate><guid>/posts/026-shellbian-cheng-zhi-zhi-xing-huan-jing/</guid><description>SHELL编程之执行环境 版权声明：
+本文章内容在非商业使用前提下可无需授权任意转载、发布。
+转载、发布请务必注明作者和其微博、微信公众号地址，以便读者询问问题和甄误反馈，共同进步。
+微博： https://weibo.com/orroz/
+博客： https://zorrozou.github.io/
+微信公众号：Linux系统技术
+前言 本文是shell编程系列的第三篇，主要介绍bash脚本的执行环境以及注意事项。通过本文，应该可以帮助您解决以下问题：
+执行bash和执行sh究竟有什么区别？ 如何调试bash脚本？ 如何记录用户在什么时候执行的某条命令？ 为什么有时ulimit命令的设置不生效或者报错？ 环境变量和一般变量有什么区别？？ 常用参数 交互式login shell 关于bash的编程环境，首先我们要先理解的就是bash的参数。不同方式启动的bash一般默认的参数是不一样的。一般在命令行中使用的bash，都是以login方式打开的，对应的参数是：-l或—login。还有-i参数，表示bash是以交互方式打开的，在默认情况下，不加任何参数的bash也是交互方式打开的。这两种方式都会在启动bash之前加载一些文件：
+首先，bash去检查/etc/profile文件是否存在，如果存在就读取并执行这个文件中的命令。
+之后，bash再按照以下列出的文件顺序依次查看是否存在这些文件，如果任何一个文件存在，就读取、执行文件中的命令：
+~/.bash_profile ~/.bash_login ~/.profile 这里要注意的是，本步骤只会检查到一个文件并处理，即使同时存在2个或3个文件，本步骤也只会处理最优先的那个文件，而忽略其他文件。以上两个步骤的检查都可以用—noprofile参数进行关闭。
+当bash是以login方式登录的时候，在bash退出时（exit），会额外读取并执行~/.bash_logout文件中的命令。
+当bash是以交互方式登录时（-i参数），bash会读取并执行~/.bashrc中的命令。—norc参数可以关闭这个功能，另外还可以通过—rcfile参数指定一个文件替代默认的~/.bashrc文件。
+以上就是bash以login方式和交互式方式登录的主要区别，根据这个过程，我们到RHEL7的环境上看看都需要加载哪些配置：
+首先是加载/etc/profile。根据RHEL7上此文件内容，这个脚本还需要去检查/etc/profile.d/目录，将里面以.sh结尾的文件都加载一遍。具体细节可以自行查看本文件内容。 之后是检查~/.bash_profile。这个文件中会加载~/.bashrc文件。 之后是处理~/.bashrc文件。此文件主要功能是给bash环境添加一些alias，之后再加载/etc/bashrc文件。 最后处理/etc/bashrc文件。这个过程并不是bash自身带的过程，而是在RHEL7系统中通过脚本调用实现。 了解了这些之后，如果你的bash环境不是在RHEL7系统上，也应该可以确定在自己环境中启动的bash到底加载了哪些配置文件。
+bash和sh 几乎所有人都知道bash有个别名叫sh，也就是说在一个脚本前面写!#/bin/bash和#!/bin/sh似乎没什么不同。但是下面我们要看看它们究竟有什么不同。
+首先，第一个区别就是这两个文件并不是同样的类型。如果细心观察过这两个文件的话，大家会发现：
+[zorro@zorrozou-pc0 bash]$ ls -l /usr/bin/sh lrwxrwxrwx 1 root root 4 11月 24 04:20 /usr/bin/sh -&amp;gt; bash [zorro@zorrozou-pc0 bash]$ ls -l /usr/bin/bash -rwxr-xr-x 1 root root 791304 11月 24 04:20 /usr/bin/bash sh是指向bash的一个符号链接。符号链接就像是快捷方式，那么执行sh就是在执行bash。这说明什么？说明这两个执行方式是等同的么？实际上并不是。我们都知道在程序中是可以获得自己执行命令的进程名称的，这个方法在bash编程中可以使用$0变量来实现，参见如下脚本：
+[zorro@zorrozou-pc0 bash]$ cat name.</description></item></channel></rss>
