@@ -13,3 +13,5 @@
 部署 Hugo 时保留服务器单独维护的 `public/weibo/` 报告和 ACME 验证目录。三个科学应用、微博服务与词航由各自的服务器路由提供。只部署 Hugo 时，先在空目录构建并验证，不要删除其他服务的文件。
 
 生产 Nginx 的域名词航入口由 `ops/vocab-location.conf` 定义。在站点服务器上运行 `sudo python3 ops/install-vocab-route.py` 可安装该路由并验证代理。
+
+公共 IP 的 HTTP 和 HTTPS 网页入口使用同一套路由。安装词航代理后，在服务器运行 `sudo python3 ops/install-ip-entry.py`，访问 IP 首页或文章会带着原路径、查询参数转到主域名。旧 IP 词航继续在原来源读取游客进度，并可加载同源字体。
