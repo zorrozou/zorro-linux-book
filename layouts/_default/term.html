@@ -2,9 +2,12 @@
 {{ $real := where .Pages "Params.categories" "ne" nil }}
 {{ $kind := index (dict "categories" "主题" "tags" "标签" "series" "系列") .Data.Plural | default "主题" }}
 <section class="press-term">
-  <header class="press-subcover"><div class="wrap">
+  <header class="press-subcover"><div class="wrap press-mast-grid">
+    <div class="press-mast-copy">
     <p class="press-path"><a href="{{ "posts/" | relURL }}">技术手记</a><span aria-hidden="true">/</span><a href="{{ .Parent.RelPermalink }}">全部{{ $kind }}</a></p>
     <div class="press-title-line"><h1>{{ .LinkTitle }}</h1><span>{{ len $real }} 篇手记</span></div>
+    </div>
+    {{ range first 1 $real.ByDate.Reverse }}<a class="press-mast-art press-term-lead" href="{{ .RelPermalink }}">{{ partial "posts/art.html" (dict "page" . "variant" "feature") }}<span>{{ .LinkTitle }} ↗</span></a>{{ end }}
   </div></header>
   <div class="wrap press-register">
     {{ range $real.GroupByDate "2006" "desc" }}<section class="press-year"><h2>{{ .Key }}</h2>{{ partial "posts/entries.html" .Pages.ByDate.Reverse }}</section>{{ end }}

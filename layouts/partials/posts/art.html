@@ -1,0 +1,24 @@
+{{- $page := .page -}}
+{{- $variant := .variant -}}
+{{- $id := $page.Params.coverID | default (index (split $page.File.ContentBaseName "-") 0) -}}
+{{- $image := resources.Get (printf "journal/covers/%s.webp" $id) -}}
+{{- $description := index site.Data.postcovers $id -}}
+{{- if not $image -}}
+  {{- $topics := dict "Cgroup" "001" "Shell编程" "025" "TCP协议" "036" "性能调优" "008" "文件系统" "030" "进程间通信" "011" "AI与工程实践" "043" -}}
+  {{- $id = "030" -}}
+  {{- with $page.Params.categories -}}{{- $id = index $topics (index . 0) | default "030" -}}{{- end -}}
+  {{- $image = resources.Get (printf "journal/covers/%s.webp" $id) -}}
+  {{- $description = index site.Data.postcovers $id -}}
+{{- end -}}
+{{- $full := $image | fingerprint -}}
+{{- $small := $image.Resize "480x webp q83" -}}
+{{- $small = $small | fingerprint -}}
+{{- $sizes := "(max-width: 760px) calc(100vw - 40px), (max-width: 1300px) 46vw, 610px" -}}
+{{- if eq $variant "card" -}}
+  {{- $sizes = "(max-width: 580px) 106px, (max-width: 1000px) 42vw, 375px" -}}
+{{- end -}}
+<img class="press-plate" data-cover="{{ $id }}" width="{{ $image.Width }}" height="{{ $image.Height }}"
+     src="{{ if eq $variant "card" }}{{ $small.RelPermalink }}{{ else }}{{ $full.RelPermalink }}{{ end }}"
+     srcset="{{ $small.RelPermalink }} {{ $small.Width }}w, {{ $full.RelPermalink }} {{ $image.Width }}w"
+     sizes="{{ $sizes }}" alt="{{ if eq $variant "mast" }}{{ $description }}{{ end }}"
+     {{ if eq $variant "card" }}loading="lazy" decoding="async"{{ else }}fetchpriority="high"{{ end }}>

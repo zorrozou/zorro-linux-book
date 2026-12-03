@@ -4,6 +4,7 @@
 
 这里维护正式站点的 Hugo 源码、文章、项目目录和「绢本之上」数字画展。使用 Hugo Extended 0.145.0，在仓库根目录运行 `hugo server` 预览，运行 `hugo --minify` 输出到 `public/`。
 
+- 文章头图使用 `assets/journal/covers/<文章编号>.webp`，中文图片说明登记在 `data/postcovers.json`。Hugo 自动输出文章头部大图和目录缩略图。ext4 沿用首页的原始硬盘插画。可编辑画稿及重绘步骤见[技术手记头图](artwork/technical-plates/README.md)。
 - `content/` 保存文章与栏目。早期文章的原始 Markdown 在 [zorrozou.github.io](https://github.com/zorrozou/zorrozou.github.io)。
 - `data/projects.json` 定义项目分组、公开仓库、应用入口和相关文章。项目目录与站内搜索读取同一份数据。私人收藏仅列用途。
 - `layouts/partials/shared/` 和 `static/home-orbit/` 提供主站导航、排版、字体与封面影像；`static/journal/` 保存长文布局与配图。

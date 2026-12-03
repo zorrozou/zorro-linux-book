@@ -3,10 +3,11 @@
   {{ $sections := delimit (findRE `(?s)<h[1-3]\b[^>]*>.*?</h[1-3]>` .Content 30) " " | plainify }}
   <li class="press-entry" data-topics="{{ delimit .Params.categories "|" }}" data-search="{{ .Title }} {{ delimit .Params.categories " " }} {{ with .Params.tags }}{{ delimit . " " }}{{ end }} {{ .Params.summary }} {{ $sections }}">
     <a href="{{ .RelPermalink }}">
-      <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "01.02" }}</time>
-      <span class="press-entry-title">{{ .LinkTitle }}</span>
-      <span class="press-entry-topic">{{ index .Params.categories 0 }}</span>
-      <span class="press-entry-arrow" aria-hidden="true">↗</span>
+      <div class="press-entry-art">{{ partial "posts/art.html" (dict "page" . "variant" "card") }}</div>
+      <div class="press-entry-copy">
+        <div class="press-entry-meta"><span>{{ index .Params.categories 0 }}</span><time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "01.02" }}</time></div>
+        <span class="press-entry-title">{{ .LinkTitle }}</span>
+      </div>
     </a>
   </li>
 {{ end }}

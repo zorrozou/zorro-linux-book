@@ -48,7 +48,7 @@ theme = 'zorro-book'
 
 [markup]
   [markup.highlight]
-    style = 'friendly'
+    noClasses = false
     lineNos = true
   [markup.goldmark]
     [markup.goldmark.renderer]
@@ -60,3 +60,11 @@ theme = 'zorro-book'
 
 [markup.security.blockifyfencedDivs]
   enable = false
+
+# The original ext4 illustration also appears on the homepage at its original URL.
+[[module.mounts]]
+  source = 'assets'
+  target = 'assets'
+[[module.mounts]]
+  source = 'static/home-orbit/media/storage.webp'
+  target = 'assets/journal/covers/030.webp'

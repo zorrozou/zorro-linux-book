@@ -1,4 +1,4 @@
-"""Revalidate the observatory entry points while retaining long-lived texture caches."""
+"""Revalidate the journal and observatory HTML while retaining long-lived asset caches."""
 import os
 from pathlib import Path
 import re
@@ -31,6 +31,20 @@ if solar_index not in updated:
     updated = updated.replace(anchor, solar_index + anchor, 1)
 
 
+# Directory requests resolve to index.html. Limit revalidation to editorial HTML.
+journal_indexes = r"""    location ~ ^/(posts|categories|tags|series)/(?:[^/]+/)*index\.html$ {
+        expires -1;
+        error_page 404 /404.html;
+        try_files $uri =404;
+    }
+"""
+if journal_indexes not in updated:
+    anchor = '    location / {\n        error_page 404 /404.html;'
+    if updated.count(anchor) != 1:
+        raise SystemExit('Review the journal document root before updating cache policy')
+    updated = updated.replace(anchor, journal_indexes + anchor, 1)
+
+
 def write(text):
     with tempfile.NamedTemporaryFile(mode='w', dir=config.parent, delete=False) as handle:
         handle.write(text)
@@ -49,7 +63,9 @@ def reload_nginx():
 
 def verify():
     import time
-    for route, cache in [('solar-system/', 'no-cache'), ('solar-system/index.html', 'no-cache'),
+    for route, cache in [('posts/', 'no-cache'), ('posts/030-ext4/', 'no-cache'),
+                         ('tags/', 'no-cache'), ('categories/', 'no-cache'), ('series/', 'no-cache'),
+                         ('solar-system/', 'no-cache'), ('solar-system/index.html', 'no-cache'),
                          ('earth-sun-seasons/', 'no-cache'), ('earth-sun-seasons/js/main.js', 'no-cache'),
                          ('earth-sun-seasons/textures/Moon_2k.jpg', 'max-age=2592000')]:
         for _ in range(10):
@@ -79,7 +95,7 @@ if updated != original:
         write(original)
         reload_nginx()
         raise
-    print('Updated observatory cache headers. Backup', backup_dir)
+    print('Updated journal and observatory cache headers. Backup', backup_dir)
 else:
     verify()
-    print('Observatory cache headers verified')
+    print('Journal and observatory cache headers verified')

@@ -6,13 +6,13 @@
       <div class="press-cover-copy">
         <p class="press-path"><a href="{{ "/" | relURL }}">视差手记</a><span aria-hidden="true">/</span>文章</p>
         <h1>技术手记</h1>
-        <p class="press-standfirst">Linux 内核、系统性能与 AI 工程实践。</p>
+        <p class="press-standfirst">从一次磁盘故障、一条网络连接，到一套 AI 工作流。这里记录系统怎样运行，也记录问题怎样被找到。</p>
         <a class="press-jump" href="#article-list">翻阅 {{ len $posts }} 篇手记 <span aria-hidden="true">↓</span></a>
       </div>
-      {{ with site.GetPage "/posts/030-ext4" }}
+      {{ range first 1 $posts }}
       <a class="press-feature" href="{{ .RelPermalink }}">
-        <img src="{{ "home-orbit/media/storage.webp" | relURL }}" width="1120" height="548" alt="" fetchpriority="high">
-        <span class="press-feature-caption"><span><small>文件系统 · 编辑选读</small><strong>ext4 数据恢复实战</strong></span><i aria-hidden="true">↗</i></span>
+        {{ partial "posts/art.html" (dict "page" . "variant" "feature") }}
+        <span class="press-feature-caption"><span><small>最新手记 · {{ index .Params.categories 0 }}</small><strong>{{ .LinkTitle }}</strong></span><i aria-hidden="true">↗</i></span>
       </a>
       {{ end }}
     </div>
