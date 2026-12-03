@@ -1,0 +1,161 @@
+[
+  {
+    "id": "recovery",
+    "title": "文件系统与性能",
+    "intro": "从磁盘上的结构读起，再看恢复和性能观测。",
+    "projects": [
+      {
+        "id": "ext4recover",
+        "name": "ext4recover",
+        "summary": "从 ext4 元数据与磁盘扫描中寻找已删除的文件。仓库附实现说明和测试记录。",
+        "repo": "ext4recover",
+        "kind": "命令行",
+        "reads": ["030-ext4"]
+      },
+      {
+        "id": "xfsrecover",
+        "name": "xfsrecover",
+        "summary": "面向 XFS 的文件恢复工具，结合 inode、日志与其他元数据线索重建文件。",
+        "repo": "xfsrecover",
+        "kind": "命令行",
+        "reads": ["040-xfs"]
+      },
+      {
+        "id": "dumpe2fs",
+        "name": "dumpe2fs",
+        "summary": "基于 e2fsprogs 的 ext 文件系统分析代码，查看超级块、块组及文件的数据块分布。",
+        "repo": "dumpe2fs",
+        "kind": "文件系统",
+        "reads": ["030-ext4"]
+      },
+      {
+        "id": "perf-prof",
+        "name": "perf-prof",
+        "summary": "基于 perf_event 的 Linux 事件观测框架。在这个上游分支里可查阅跟踪、采样与实时处理的实现。",
+        "repo": "https-github.com-OpenCloudOS-SIG-ops-perf-prof",
+        "kind": "上游派生仓库",
+        "reads": ["015-linux-eevdf-scheduler"]
+      }
+    ]
+  },
+  {
+    "id": "lab",
+    "title": "互动应用",
+    "intro": "在浏览器里学习、观察与实验。",
+    "projects": [
+      {
+        "id": "vocab",
+        "name": "词航",
+        "keywords": "背单词 英语 单词 词汇 复习 FSRS vocab 跟读",
+        "summary": "用间隔复习记单词，逐句听读英语原著。",
+        "url": "https://175.27.210.206/vocab/",
+        "action": "进入词航",
+        "repo": "vocab",
+        "kind": "英语学习"
+      },
+      {
+        "id": "solar",
+        "name": "太阳系漫游",
+        "summary": "切换天体和视角，调快模拟时间，观察行星与卫星的运动。",
+        "url": "/solar-system/",
+        "action": "进入模拟",
+        "repo": "solar-system-3d",
+        "kind": "天文模拟"
+      },
+      {
+        "id": "seasons",
+        "name": "地球与四季",
+        "summary": "改变日期与地轴倾角，观察太阳直射点、季节和昼夜长度。",
+        "url": "/earth-sun-seasons/",
+        "action": "进入实验",
+        "repo": "earth-sun-seasons",
+        "kind": "天文模拟"
+      },
+      {
+        "id": "chemistry",
+        "name": "化学漂白",
+        "summary": "切换漂白剂与反应阶段，跟随原子观察颜色与化学键的变化。",
+        "url": "/chemical-bleaching/",
+        "action": "进入实验",
+        "repo": "chemical-bleaching",
+        "kind": "化学实验"
+      },
+      {
+        "id": "paintings",
+        "name": "绢本之上",
+        "summary": "展开五幅宋元画卷，在绢面上移动、放大，细看笔墨与设色。",
+        "url": "/paintings/",
+        "action": "进入展厅",
+        "kind": "数字书画"
+      },
+      {
+        "id": "weibo",
+        "name": "微博日报助手",
+        "summary": "查看微博日报的阅读样例。",
+        "url": "/weibo-helper/report.html",
+        "action": "阅读日报",
+        "kind": "阅读工具"
+      }
+    ]
+  },
+  {
+    "id": "systems",
+    "title": "UNIX 编程与教学",
+    "intro": "从进程和信号，到文件输入输出的 C 语言例程。",
+    "projects": [
+      {
+        "id": "apue",
+        "name": "APUE 系统编程例程",
+        "summary": "进程、信号和系统接口的练习，适合对照文章阅读源代码。",
+        "repo": "apue",
+        "kind": "教学代码",
+        "reads": ["013-linuxde-jin-cheng-you-xian-ji"]
+      },
+      {
+        "id": "coder",
+        "name": "C 与 UNIX 编程课堂",
+        "summary": "围绕标准 I/O、进程和信号组织的课堂示例，按目录查看各个小程序。",
+        "repo": "coder",
+        "kind": "教学代码",
+        "reads": ["011-linuxde-jin-cheng-jian-tong-xin-guan-dao"]
+      }
+    ]
+  },
+  {
+    "id": "publishing",
+    "title": "写作与个人收藏",
+    "intro": "本站的出版源码、早期文章和个人整理项目。",
+    "projects": [
+      {
+        "id": "journal",
+        "name": "视差手记",
+        "summary": "维护本站的 Hugo 模板、文章、作品索引与画展。",
+        "url": "/",
+        "action": "首页",
+        "repo": "zorro-linux-book",
+        "kind": "主站源码"
+      },
+      {
+        "id": "book",
+        "name": "穷佐罗的 Linux 书",
+        "summary": "早期 Linux 文集及其 Markdown、配图与 GitHub Pages 阅读版。",
+        "url": "https://zorrozou.github.io/",
+        "action": "阅读文集",
+        "repo": "zorrozou.github.io",
+        "kind": "技术文集"
+      },
+      {
+        "id": "playlist",
+        "name": "个人歌单归档",
+        "summary": "整理和备份个人音乐歌单。",
+        "kind": "私人收藏"
+      },
+      {
+        "id": "skills",
+        "name": "个人工作流技能集",
+        "summary": "维护日常使用的编程助手技能与工作流备份。",
+        "kind": "私人收藏"
+      }
+    ]
+  }
+]

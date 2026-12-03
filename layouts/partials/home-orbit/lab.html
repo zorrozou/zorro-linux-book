@@ -1,0 +1,12 @@
+<section class="folio lab-folio" id="experiments" aria-labelledby="lab-title"><div class="wrap">
+  <div class="rubric"><span lang="en">Interactive Lab</span><i aria-hidden="true"></i></div>
+  <div class="folio-heading"><h2 id="lab-title">互动实验室</h2><a class="quiet-link" href="{{ "demos/" | relURL }}">实验目录 <b aria-hidden="true">↗</b></a></div>
+  <div class="lab-prints">
+    {{ range slice
+      (dict "name" "太阳系漫游" "url" "solar-system/" "img" "orbits" "desc" "加快时间，跟随一颗行星，看它如何穿过轨道。")
+      (dict "name" "地球与四季" "url" "earth-sun-seasons/" "img" "seasons" "desc" "调节地轴倾角，观察直射点和昼夜长短的变化。")
+      (dict "name" "化学漂白" "url" "chemical-bleaching/" "img" "chemistry" "desc" "切换四种漂白剂，从分子尺度理解颜色为何消失。") }}
+    <a class="lab-print" href="{{ .url | relURL }}"><div class="specimen"><img src="{{ printf "home-orbit/media/%s.webp" .img | relURL }}" width="780" height="360" alt="" loading="lazy"><span aria-hidden="true">↗</span></div><h3>{{ .name }}</h3><p>{{ .desc }}</p></a>
+    {{ end }}
+  </div>
+</div></section>

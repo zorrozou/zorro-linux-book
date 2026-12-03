@@ -1,0 +1,234 @@
+(() => {
+  const dialog = document.querySelector("#finder");
+  const searchButton = document.querySelector(".search-opener");
+  const input = dialog.querySelector("input");
+  const results = dialog.querySelector(".find-results");
+  const status = dialog.querySelector(".find-status");
+  const index = JSON.parse(document.querySelector("#find-index").textContent);
+  const navButton = document.querySelector(".mobile-nav-toggle");
+  const nav = document.querySelector(".primary-nav");
+  const closeNav = () => {
+    nav.classList.remove("is-open");
+    navButton.setAttribute("aria-expanded", "false");
+    navButton.setAttribute("aria-label", "展开导航");
+  };
+  navButton.addEventListener("click", () => {
+    if (nav.classList.contains("is-open")) return closeNav();
+    nav.classList.add("is-open");
+    navButton.setAttribute("aria-expanded", "true");
+    navButton.setAttribute("aria-label", "收起导航");
+  });
+  document.addEventListener("click", (e) => {
+    if (!e.target.closest(".masthead")) closeNav();
+  });
+  function drawResults() {
+    const terms = input.value
+      .trim()
+      .toLocaleLowerCase()
+      .split(/\s+/)
+      .filter(Boolean);
+    const matches = terms.length
+      ? index.filter((item) =>
+          terms.every((term) =>
+            [item.t, item.k, item.x]
+              .join(" ")
+              .toLocaleLowerCase()
+              .includes(term),
+          ),
+        )
+      : index.slice(0, 5);
+    status.textContent = terms.length
+      ? matches.length
+        ? "找到 " + matches.length + " 个结果"
+        : "没有找到结果，试试「内核」「Cgroup」或「太阳系」。"
+      : "从这些文章开始";
+    const items = matches.map((item) => {
+      const link = document.createElement("a");
+      const title = document.createElement("span");
+      const category = document.createElement("small");
+      title.textContent = item.t;
+      category.textContent = item.k;
+      link.href = item.u;
+      link.append(title, category);
+      return link;
+    });
+    results.replaceChildren(...items);
+    results.scrollTop = 0;
+  }
+  function openSearch() {
+    closeNav();
+    if (!dialog.open) dialog.showModal();
+    input.value = "";
+    drawResults();
+    input.focus();
+  }
+  searchButton.addEventListener("click", openSearch);
+  dialog
+    .querySelector(".find-close")
+    .addEventListener("click", () => dialog.close());
+  dialog.addEventListener("click", (event) => {
+    if (event.target === dialog) dialog.close();
+  });
+  dialog.addEventListener("close", () => searchButton.focus());
+  document.addEventListener("keydown", (e) => {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+      e.preventDefault();
+      if (dialog.open) dialog.close();
+      else openSearch();
+    }
+    if (e.key === "Escape") closeNav();
+    if (dialog.open && (e.key === "ArrowDown" || e.key === "ArrowUp")) {
+      const links = Array.from(results.querySelectorAll("a"));
+      if (!links.length) return;
+      e.preventDefault();
+      const next =
+        links.indexOf(document.activeElement) +
+        (e.key === "ArrowDown" ? 1 : -1);
+      if (next < 0) input.focus();
+      else links[Math.min(next, links.length - 1)].focus();
+    }
+  });
+  if (!/Mac|iPhone|iPad/.test(navigator.platform))
+    searchButton.querySelector("kbd").textContent = "Ctrl K";
+  results.addEventListener("click", (event) => {
+    const link = event.target.closest("a");
+    if (
+      link &&
+      link.origin === location.origin &&
+      link.pathname === location.pathname &&
+      link.hash
+    ) {
+      dialog.close();
+    }
+  });
+  input.addEventListener("input", drawResults);
+  input.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && results.firstElementChild)
+      results.firstElementChild.click();
+  });
+  const video = document.querySelector("#orbit-film");
+  if (!video) return;
+  const controls = document.querySelector(".film-controls");
+  const toggle = document.querySelector("#film-toggle");
+  const progress = document.querySelector(".film-track i");
+  const elapsed = document.querySelector(".film-time");
+  const motion = matchMedia("(prefers-reduced-motion: reduce)");
+  let wanted = !motion.matches && !navigator.connection?.saveData;
+  let onScreen = true;
+  controls.hidden = false;
+  function refresh() {
+    const playing = !video.paused;
+    toggle.classList.toggle("playing", playing);
+    const label = playing ? "暂停延时" : "播放延时";
+    toggle.title = label;
+    toggle.setAttribute("aria-label", label);
+  }
+  function sync() {
+    if (wanted && onScreen && !document.hidden) {
+      if (!video.getAttribute("src")) video.src = video.dataset.src;
+      video.play().catch(refresh);
+    } else video.pause();
+  }
+  video.addEventListener("playing", () => {
+    video.classList.add("ready");
+    refresh();
+  });
+  video.addEventListener("pause", refresh);
+  video.addEventListener("error", () => {
+    controls.hidden = true;
+    video.classList.remove("ready");
+  });
+  video.addEventListener("timeupdate", () => {
+    const duration = Number.isFinite(video.duration) ? video.duration : 1;
+    progress.style.transform = "scaleX(" + video.currentTime / duration + ")";
+    elapsed.textContent =
+      "00:" + String(Math.floor(video.currentTime)).padStart(2, "0");
+  });
+  toggle.addEventListener("click", () => {
+    wanted = video.paused;
+    sync();
+  });
+  document.addEventListener("visibilitychange", sync);
+  motion.addEventListener("change", (e) => {
+    wanted = !e.matches;
+    sync();
+  });
+  new IntersectionObserver(([entry]) => {
+    onScreen = entry.isIntersecting;
+    sync();
+  }).observe(video);
+})();
+
+(() => {
+  if (!document.querySelector("#topic-choice")) return;
+  const navLinks = [...document.querySelectorAll('.primary-nav a[href^="#"]')];
+  const menuToggle = document.querySelector(".mobile-nav-toggle");
+  const sections = navLinks.map((link) => document.querySelector(link.hash));
+  navLinks.forEach((link) =>
+    link.addEventListener("click", () => {
+      if (menuToggle.getAttribute("aria-expanded") === "true")
+        menuToggle.click();
+    }),
+  );
+  let pending = false;
+  function updateLocation() {
+    pending = false;
+    const boundary = Math.min(window.innerHeight * 0.34, 230);
+    let current = -1;
+    sections.forEach((section, i) => {
+      if (section && section.getBoundingClientRect().top <= boundary)
+        current = i;
+    });
+    navLinks.forEach((link, i) => {
+      if (i === current) link.setAttribute("aria-current", "location");
+      else link.removeAttribute("aria-current");
+    });
+  }
+  window.addEventListener(
+    "scroll",
+    () => {
+      if (!pending) {
+        pending = true;
+        requestAnimationFrame(updateLocation);
+      }
+    },
+    { passive: true },
+  );
+  updateLocation();
+
+  const input = document.querySelector("#topic-choice");
+  const list = document.querySelector("#featured-stories");
+  const status = document.querySelector("#topic-status");
+  const defaults = [...list.children].map((row) => row.cloneNode(true));
+  const entries = JSON.parse(
+    document.querySelector("#find-index").textContent,
+  ).filter((item) => item.date);
+  input.closest("label").hidden = false;
+  input.addEventListener("change", () => {
+    if (!input.value) {
+      list.replaceChildren(...defaults.map((row) => row.cloneNode(true)));
+      status.textContent = "显示编辑选读";
+      return;
+    }
+    const matched = entries.filter((item) =>
+      item.k.split(" · ").includes(input.value),
+    );
+    list.replaceChildren(
+      ...matched.map((item) => {
+        const row = defaults[0].cloneNode(true);
+        row.querySelector("a").href = item.u;
+        row.querySelector(".story-meta span").textContent = item.k;
+        row.querySelector("time").textContent = item.date;
+        row.querySelector("h4").textContent = item.t;
+        return row;
+      }),
+    );
+    status.textContent = input.value + "，共 " + matched.length + " 篇";
+  });
+  const card = document.querySelector(".language-print details");
+  card.addEventListener("toggle", () => {
+    card.querySelector(".card-reveal").firstChild.textContent = card.open
+      ? "收起 "
+      : "看释义 ";
+  });
+})();

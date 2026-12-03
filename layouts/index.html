@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-CN">
+{{- $posts := (where (where site.RegularPages "Section" "posts") "Params.categories" "ne" nil).ByDate.Reverse -}}
+{{- $vocab := site.Params.vocabURL -}}
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>视差手记 · Parallax</title>
+  <meta name="description" content="视差手记（Parallax）是穷佐罗的技术手记和个人作品集。阅读 Linux 内核与 AI 工程文章，在词航练习英语，进入太阳系、四季、化学与宋元书画的交互实验。">
+  <meta name="theme-color" content="#141614">
+  <link rel="icon" href="{{ "home-orbit/media/mark.png" | relURL }}">
+  <link rel="alternate" type="application/rss+xml" title="视差手记" href="{{ "index.xml" | relURL }}">
+  <link rel="preload" as="image" href="{{ "home-orbit/media/earth.webp" | relURL }}">
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="{{ "home-orbit/fonts/instrument-regular.woff2" | relURL }}">
+  <link rel="stylesheet" href="{{ "home-orbit/shell.css" | relURL }}?v=261203c">
+  <link rel="stylesheet" href="{{ "home-orbit/atlas.css" | relURL }}?v=261203c">
+  <script defer src="{{ "home-orbit/home.js" | relURL }}?v=261203c"></script>
+</head>
+<body class="home-page" id="top">
+<a class="skip" href="#main">跳到正文</a>
+{{ partial "shared/mast.html" . }}
+<main id="main">
+<section class="hero" aria-labelledby="cover-title">
+  <div class="hero-frame" aria-hidden="true"><img class="hero-film" src="{{ "home-orbit/media/earth.webp" | relURL }}" alt="" fetchpriority="high" width="1536" height="704"><video class="hero-film" id="orbit-film" data-src="{{ "home-orbit/media/earth.mp4" | relURL }}" loop muted playsinline preload="none" disablepictureinpicture></video></div>
+  <div class="wrap hero-inner">
+    <div class="cover-type">
+      <div class="cover-kicker"><span></span>穷佐罗 / ZORRO</div>
+      <h1 id="cover-title" aria-label="视差手记，Parallax"><span class="name-cn">视差手记</span><i class="name-en" lang="en">Parallax</i></h1>
+      <p>Linux 技术文章、英语学习工具、天文模拟与数字书画。</p>
+      <div class="cover-actions"><a class="read-button" href="#writing">翻阅手记 <span aria-hidden="true">↓</span></a><a class="lab-link" href="{{ $vocab }}">打开词航 <span aria-hidden="true">↗</span></a></div>
+    </div>
+    <a class="sight" href="{{ "solar-system/" | relURL }}" aria-label="进入太阳系模拟，观察地月系统"><i aria-hidden="true"></i><span>地月系统</span><em lang="en">Earth–Moon</em></a>
+    <div class="film-strip"><div class="film-caption"><i aria-hidden="true"></i><b lang="en">ORBITAL FILM</b><span class="caption-rule"></span><span>地球自转延时</span></div>
+      <div class="film-controls" hidden><span class="film-rate">1 恒星日 / 24 秒</span><button type="button" id="film-toggle" aria-label="播放延时" title="播放延时"><span aria-hidden="true"></span></button><div class="film-track" aria-hidden="true"><i></i></div><span class="film-time" aria-hidden="true">00:00</span></div>
+    </div>
+  </div>
+</section>
+{{ partial "home-orbit/writing.html" (dict "posts" $posts) }}
+{{ partial "home-orbit/vocab.html" (dict "url" $vocab) }}
+{{ partial "home-orbit/lab.html" . }}
+{{ partial "home-orbit/gallery.html" . }}
+{{ partial "shared/project-strip.html" . }}
+</main>
+{{ partial "shared/footer.html" . }}
+{{ partial "home-orbit/finder.html" (dict "posts" $posts "vocab" $vocab) }}
+</body></html>

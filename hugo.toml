@@ -1,19 +1,23 @@
-baseURL = '/'
+baseURL = 'https://zorrozou.online/'
 languageCode = 'zh-cn'
+ignoreFiles = ['\.bak($|\.)']
 defaultContentLanguage = 'zh'
-title = "Zorro's Linux Book"
+title = '视差手记 · Parallax'
 theme = 'zorro-book'
-paginate = 12
+
+[pagination]
+  pagerSize = 12
 
 [params]
-  subtitle = '穷佐罗的 Linux 书'
+  subtitle = '视差手记'
   description = '刚健笃实，辉光日新。深入 Linux 内核的技术笔记，追求有意识生活的个人实践。'
   author = 'Zorro'
   authorTitle = 'Linux 内核工程师'
   motto = '刚健笃实，辉光日新'
-  primaryColor = '#7A9E7E'
+  vocabURL = 'https://175.27.210.206/vocab/'
+  primaryColor = '#252822'
   secondaryColor = '#F5F0E8'
-  accentColor = '#8B8680'
+  accentColor = '#944126'
 
 [menu]
   [[menu.main]]
@@ -53,3 +57,6 @@ paginate = 12
 [outputs]
   home = ['HTML', 'RSS']
   section = ['HTML', 'RSS']
+
+[markup.security.blockifyfencedDivs]
+  enable = false

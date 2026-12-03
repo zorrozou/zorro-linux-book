@@ -1,0 +1,19 @@
+{{ define "main" }}
+<section class="wrap journal-interior project-page">
+  <header class="inner-mast project-mast">
+    <div><p class="edition-label" lang="en">Project catalogue</p><h1 class="inner-title">工具与源码</h1><p class="inner-deck">{{ .Description }}</p></div>
+    <img src="{{ "home-orbit/media/storage.webp" | relURL }}" alt="硬盘盘片和磁头的拆解图" width="1120" height="548">
+  </header>
+  <div class="project-layout"><nav class="project-contents" aria-label="项目分类">{{ range site.Data.projects }}<a href="#{{ .id }}">{{ .title }} <small>{{ len .projects }}</small></a>{{ end }}</nav>
+  <div class="project-groups">{{ range site.Data.projects }}
+    <section id="{{ .id }}" class="project-group"><h2>{{ .title }}</h2><p>{{ .intro }}</p>
+      <div class="project-cards">{{ range .projects }}
+        <article id="{{ .id }}" class="project-card"><small>{{ .kind }}</small><h3>{{ .name }}</h3><p>{{ .summary }}</p>
+        {{ if or .repo .url .reads }}<div class="project-links">
+          {{ if .url }}<a href="{{ .url }}">{{ .action }} ↗</a>{{ end }}
+          {{ with .repo }}<a href="https://github.com/zorrozou/{{ . }}">GitHub 源码 ↗</a>{{ end }}
+          {{ range .reads }}{{ with site.GetPage (printf "/posts/%s" .) }}<a href="{{ .RelPermalink }}">相关文章 →</a>{{ end }}{{ end }}
+        </div>{{ end }}
+        </article>{{ end }}</div>
+    </section>{{ end }}</div></div>
+</section>{{ end }}

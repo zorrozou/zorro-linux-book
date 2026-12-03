@@ -1,0 +1,7 @@
+{{ define "main" }}
+{{ $labels := dict "frameworks" "Life frameworks" "review" "Year in review" "subscribe" "Subscription" "about" "About the author" }}
+<section class="wrap journal-interior info-page">
+  <header class="inner-mast"><p class="edition-label" lang="en">{{ index $labels .Section | default "Notebook" }}</p><h1 class="inner-title">{{ .Title }}</h1></header>
+  <div class="info-content reader-prose">{{ .Content }}</div>
+</section>
+{{ end }}

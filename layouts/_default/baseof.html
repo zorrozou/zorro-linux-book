@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ if and .IsSection (eq .Section "posts") }}文章索引{{ else }}{{ .Title }}{{ end }} · 视差手记</title>
+<meta name="description" content="{{ .Description | default site.Params.description }}">
+<meta name="theme-color" content="#141614">
+<link rel="icon" href="{{ "home-orbit/media/mark.png" | relURL }}">
+<link rel="alternate" type="application/rss+xml" title="视差手记" href="{{ "index.xml" | relURL }}">
+<link rel="stylesheet" href="{{ "home-orbit/shell.css" | relURL }}?v=261203c">
+<link rel="stylesheet" href="{{ "home-orbit/atlas.css" | relURL }}?v=261203c">
+<link rel="stylesheet" href="{{ "journal/inner.css" | relURL }}?v=261203c">
+<script defer src="{{ "journal/inner.js" | relURL }}?v=261203c"></script>
+<script defer src="{{ "home-orbit/home.js" | relURL }}?v=261203c"></script>
+{{ if .Params.hasChart }}<script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>{{ end }}
+</head><body class="interior" id="top"><a class="skip" href="#main">跳到正文</a>
+{{ partial "shared/mast.html" . }}<main id="main">{{ block "main" . }}{{ end }}</main>
+{{ partial "shared/footer.html" . }}
+{{ partial "home-orbit/finder.html" (dict "posts" (partial "posts-real.html" .) "vocab" site.Params.vocabURL) }}
+</body></html>

@@ -1,0 +1,11 @@
+{{ define "main" }}
+<section class="wrap journal-interior about-page">
+  <header class="inner-mast"><p class="edition-label" lang="en">About the author</p><h1 class="inner-title">你好，我是 Zorro。</h1><p class="inner-deck">Linux 内核工程师，专注于操作系统性能优化与容器技术。</p></header>
+  <div class="about-layout"><aside class="about-motto"><span class="edition-label" lang="en">Motto</span><blockquote>刚健笃实，<br>辉光日新。</blockquote></aside><div class="info-content reader-prose about-copy">
+    <h2>视差手记</h2><p>从内核源码到生产调优，记录我在 Linux 上遇到的问题、验证过的方法，以及值得追问的细节。这里也留着我做的交互实验。</p>
+    <ul class="about-index"><li><a href="{{ "/projects/" | relURL }}">项目与源码 <span aria-hidden="true">↗</span></a></li><li><a href="{{ "posts/" | relURL }}">技术文章 <span aria-hidden="true">↗</span></a></li><li><a href="{{ "demos/" | relURL }}">交互实验 <span aria-hidden="true">↗</span></a></li><li><a href="{{ "frameworks/" | relURL }}">生活框架 <span aria-hidden="true">↗</span></a></li><li><a href="{{ "review/" | relURL }}">年度回顾 <span aria-hidden="true">↗</span></a></li></ul>
+    <h2>封面影像</h2><p>首页镜头以太阳系项目中的地球、月球纹理和星历为基础，把地球一次自转压缩成 24 秒。云层与夜灯来自 NASA Blue Marble。</p><p><a href="https://github.com/zorrozou/solar-system-3d">太阳系项目</a> · <a href="https://science.nasa.gov/earth/earth-observatory/the-blue-marble-true-color-global-imagery-at-1km-resolution/">NASA Blue Marble</a></p>
+    <h2>联系与订阅</h2><p><a href="https://github.com/zorrozou">GitHub</a> · <a href="{{ "index.xml" | relURL }}">RSS 订阅</a></p>
+  </div></div>
+</section>
+{{ end }}

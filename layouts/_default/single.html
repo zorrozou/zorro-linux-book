@@ -1,0 +1,37 @@
+{{ define "main" }}
+{{ $cat := "" }}{{ with .GetTerms "categories" }}{{ $cat = index . 0 }}{{ end }}
+<article class="wrap journal-interior reading-page">
+  <header class="reader-mast">
+    <div class="reader-topline"><a href="{{ "posts/" | relURL }}">← 文章索引</a>{{ with $cat }}<a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a>{{ end }}</div>
+    <h1 class="reader-title">{{ .Title }}</h1>
+    {{ with .Params.summary }}<p class="reader-deck">{{ . }}</p>{{ end }}
+    <div class="reader-byline"><span>文 / Zorro</span><time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006.01.02" }}</time></div>
+  </header>
+  <div class="reader-layout">
+    {{ $body := string .Content }}
+    {{/* Sources repeat the title as the first block. Keep later section headings and their existing IDs. */}}
+    {{ with findRESubmatch `<h1 id="([^"]+)">(.*?)</h1>` $body 1 }}
+      {{ $heading := index (index . 0) 2 | plainify | lower | replaceRE `[\s\p{P}]+` "" }}
+      {{ $title := $.Title | plainify | lower | replaceRE `[\s\p{P}]+` "" }}
+      {{ if or (in $title $heading) (in $heading $title) }}{{ $body = replace $body (index (index . 0) 0) (printf `<span id="%s" class="title-anchor"></span>` (index (index . 0) 1)) }}{{ end }}
+    {{ end }}
+    {{ $body = replaceRE `<h1(\s[^>]*|)>` `<h2$1>` $body | replaceRE `</h1>` `</h2>` }}
+    {{ $body = replaceRE `(?s)<hr\s*/?>\s*<p>版权声明[：:]</p>(.*?)<hr\s*/?>` `<details class="article-rights"><summary>版权与转载说明</summary><div>$1</div></details>` $body }}
+    {{/* Older Markdown and hand-authored HTML use different image paths. Restore only known originals, keeping captions and links. */}}
+    {{ range $source, $original := site.Data.articlefigures }}
+      {{ $body = replace $body (printf `src="%s"` $source) (printf `loading="lazy" src="%s"` (relURL (printf "journal/figures/%s" $original))) }}
+    {{ end }}
+    {{ $body = replace $body `src="/Users/zorro/Desktop/Linux-storage-stack-diagram_v4.0.png"` `loading="lazy" src="https://www.thomas-krenn.com/de/wikiDE/images/b/ba/Linux-storage-stack-diagram_v4.0.png"` }}
+    {{ $body = replaceRE `<img src="/Users/zorro/Desktop/sed.png"[^>]*>` `<span class="figure-unavailable">原文此处的 sed 配图暂缺。</span>` $body }}
+    {{ $hasHeadings := gt (len (findRE `<h[2-3][^>]* id=` $body 1)) 0 }}
+    {{ if $hasHeadings }}<aside class="reader-rail"><details class="reader-toc" open><summary>本文目录</summary>{{ .TableOfContents }}</details></aside>{{ end }}
+    <div class="reader-column"><div class="reader-prose">{{ $body | safeHTML }}</div>
+      {{ with $cat }}{{ $next := first 1 (where .Pages "RelPermalink" "ne" $.RelPermalink) }}{{ with $next }}{{ range . }}<div class="reader-related"><span>同主题阅读</span><a href="{{ .RelPermalink }}">{{ .LinkTitle }} <i aria-hidden="true">↗</i></a></div>{{ end }}{{ end }}{{ end }}
+      {{ $slug := .File.ContentBaseName }}{{ $related := slice }}{{ range site.Data.projects }}{{ range .projects }}{{ if and .reads (in .reads $slug) }}{{ $related = $related | append . }}{{ end }}{{ end }}{{ end }}
+      {{ if $related }}<aside class="article-tools"><h2>文中主题的工具</h2>{{ range $related }}<a href="{{ "projects/" | relURL }}#{{ .id }}">{{ .name }} →</a>{{ end }}</aside>{{ end }}
+      <a class="reader-back" href="{{ "posts/" | relURL }}">← 返回文章索引</a>
+    </div>
+  </div>
+</article>
+{{ if in $body `class="mermaid"` }}<script defer src="{{ "js/mermaid.min.js" | relURL }}"></script>{{ end }}
+{{ end }}

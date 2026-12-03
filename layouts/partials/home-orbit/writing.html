@@ -1,0 +1,19 @@
+<section class="folio writing-folio" id="writing" aria-labelledby="writing-title"><div class="wrap">
+  <div class="rubric"><span lang="en">Technical Journal</span><i aria-hidden="true"></i></div>
+  <div class="folio-heading"><h2 id="writing-title">技术手记</h2><a class="quiet-link" href="{{ "posts/" | relURL }}">全部 {{ len .posts }} 篇文章 <b aria-hidden="true">↗</b></a></div>
+  <div class="reading-spread">
+    {{ with site.GetPage "/posts/030-ext4" }}
+    <a class="lead-story" href="{{ .RelPermalink }}">
+      <div class="lead-print"><img src="{{ "home-orbit/media/storage.webp" | relURL }}" alt="拆解硬盘，展示盘片、主轴与读写磁头的技术插画" width="1120" height="548" loading="lazy"></div>
+      <div class="lead-copy"><div class="story-meta"><span>文件系统</span><i></i>编辑选读</div><h3>ext4 数据恢复实战</h3><p>从一个文件的 inode 编号出发，沿着目录项、索引和数据块，找回磁盘上留下的痕迹。</p><span class="story-follow">阅读全文 <b aria-hidden="true">↗</b></span></div>
+    </a>{{ end }}
+    <section class="reading-list" aria-labelledby="reading-label">
+      <div class="list-toolbar"><h3 id="reading-label">更多手记</h3><label class="filter-picker" hidden><span class="visually-hidden">根据主题筛选文章</span><select id="topic-choice"><option value="">编辑选读</option>{{ range site.Taxonomies.categories.Alphabetical }}<option value="{{ .Page.LinkTitle }}">{{ .Page.LinkTitle }}</option>{{ end }}</select><span aria-hidden="true">⌄</span></label></div>
+      {{ $selected := first 2 .posts }}
+      {{ range slice "001-cgroup_linux_cpu_control_group" "037-tcp_slowstart" }}{{ with site.GetPage (printf "/posts/%s" .) }}{{ if not (in $selected .) }}{{ $selected = $selected | append . }}{{ end }}{{ end }}{{ end }}
+      <ul class="story-list" id="featured-stories">
+      {{ range $selected }}<li><a href="{{ .RelPermalink }}"><div><div class="story-meta"><span>{{ index .Params.categories 0 }}</span><i></i><time>{{ .Date.Format "2006.01.02" }}</time></div><h4>{{ .Title }}</h4></div><b aria-hidden="true">↗</b></a></li>{{ end }}
+      </ul><span class="visually-hidden" id="topic-status" aria-live="polite"></span>
+    </section>
+  </div>
+</div></section>

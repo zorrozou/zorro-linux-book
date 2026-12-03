@@ -1,0 +1,8 @@
+{{ define "main" }}
+{{ $names := dict "categories" "文章主题" "tags" "文章标签" "series" "文章系列" }}
+<section class="wrap journal-interior taxonomy-page">
+  <header class="inner-mast"><p class="edition-label" lang="en">Article index</p><h1 class="inner-title">{{ index $names .Data.Plural | default .Title }}</h1></header>
+  <ul class="taxonomy-list">{{ $count := 0 }}{{ range .Data.Terms.Alphabetical }}{{ $real := where .Pages "Params.categories" "ne" nil }}{{ if len $real }}{{ $count = add $count 1 }}<li><a href="{{ .Page.RelPermalink }}"><span>{{ .Page.LinkTitle }}</span><small>{{ len $real }} 篇 ↗</small></a></li>{{ end }}{{ end }}</ul>
+  {{ if eq $count 0 }}<p>目前还没有已发布的系列。</p>{{ end }}<a class="reader-back" href="{{ "posts/" | relURL }}">← 返回文章索引</a>
+</section>
+{{ end }}

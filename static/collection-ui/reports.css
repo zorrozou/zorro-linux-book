@@ -1,0 +1,28 @@
+@font-face{font-family:ParallaxBrand;src:url('/home-orbit/fonts/instrument-italic.woff2') format('woff2');font-weight:400;font-style:italic;font-display:swap}
+html{--report-ink:#252822;--report-paper:#f4f1e9;--report-copper:#944126;--report-rule:#cbc5b8;--report-serif:'Songti SC','Noto Serif SC',STSong,SimSun,serif;scroll-padding-top:60px}
+html body.parallax-report{background:var(--report-paper);color:var(--report-ink);font-family:-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif;overflow-wrap:break-word}
+.parallax-report .report-mast{box-sizing:border-box;position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:none;margin:0 0 25px;padding:10px clamp(15px,3.4vw,55px);min-height:52px;background:#171c19;color:#f4f1e9;border-bottom:1px solid #555d4f;text-align:left}
+.report-mast .report-home{display:inline-flex;align-items:center;gap:10px;color:#f4f1e9;text-decoration:none}
+.report-home i{color:#f4f1e9;font:italic 26px/1 ParallaxBrand,Georgia,serif}
+.report-home span{border-left:1px solid #73776e;padding-left:10px;color:#f4f1e9;font:500 12px/1.3 var(--report-serif);letter-spacing:.12em}
+.report-mast .report-back{font:13px/1.5 -apple-system,sans-serif;color:#dfbf99;text-decoration:none}
+.report-mast a:focus-visible,.parallax-report button:focus-visible{outline:2px solid #ba855d;outline-offset:3px}
+.parallax-report h1,.parallax-report h2,.parallax-report h3,.parallax-report .card-title,.parallax-report .section-title,.parallax-report .hot-title{font-family:var(--report-serif);letter-spacing:.025em}
+.parallax-report:not(.report-dark) h1{font-weight:600;color:var(--report-ink)}
+.parallax-report:not(.report-dark) :is(.card,.box,.topic,.post,.item,.news-item,.brief-item){border:1px solid var(--report-rule);border-radius:3px;box-shadow:none;background:#fffdf6;color:var(--report-ink)}
+.parallax-report:not(.report-dark) .card :is(.meta,.post-time,.card-meta),.parallax-report .muted{color:#656458}
+.parallax-report:not(.report-dark) .section-title,.parallax-report:not(.report-dark) .card-title{color:#4d3e30}
+.parallax-report:not(.report-dark) :is(.header,.page-header,.hero){background:#263129;color:#f4f1e9}
+.parallax-report:not(.report-dark) :is(.header,.page-header,.hero) h1{color:#f4f1e9}
+.parallax-report:not(.report-dark) a:not(.report-home,.report-back,.nav-tab){color:var(--report-copper)}
+.parallax-report textarea{background:#fffdf7;border:1px solid #aaa391;border-radius:3px;color:var(--report-ink);font:14px/1.5 ui-monospace,monospace;box-sizing:border-box}
+.parallax-report:not(.report-dark) button{border-radius:3px;background:#82432e;color:#fff8e8}
+.parallax-report.report-dark{background:#161c18;color:#e9e6da}
+.report-dark .report-mast{margin-bottom:0}
+.report-dark nav.nav{position:sticky;top:0;background:#202822;border-color:#4d574a}
+.report-dark .page-body{padding-top:0}
+.report-dark :is(.stat-bar,.section,.news-group,.opinion-card,.hot-card,.media-card,.raw-blogger-card){background:#202822;color:#e9e6da;border-color:#424a40;border-radius:3px}
+.report-dark :is(.nav-brand,.nav-tab.active,.stat-value,.comment-blogger,.opinion-blogger-name,.blogger-name){color:#e2bb93}
+.report-dark .sec-bar{background:#b37e56}
+.parallax-report img{max-width:100%}
+@media(max-width:590px){.parallax-report .report-mast{min-height:46px;padding:8px 13px;margin-bottom:16px}.report-dark .report-mast{margin-bottom:0}.report-home i{font-size:23px}.report-back{font-size:12px}}

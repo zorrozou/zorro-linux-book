@@ -1,0 +1,6 @@
+{{ define "main" }}{{ $real := where .Pages "Params.categories" "ne" nil }}
+<section class="wrap journal-interior taxonomy-page">
+  <header class="inner-mast"><p class="edition-label" lang="en">Article index</p><h1 class="inner-title">{{ .LinkTitle }}</h1><p class="inner-deck">{{ len $real }} 篇相关文章</p></header>
+  <ul class="archive-results">{{ range $real.ByDate.Reverse }}<li class="archive-entry"><a href="{{ .RelPermalink }}"><span class="entry-meta"><time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006.01.02" }}</time><span>{{ index .Params.categories 0 }}</span></span><span class="entry-title">{{ .LinkTitle }}</span><span class="entry-arrow" aria-hidden="true">↗</span></a></li>{{ end }}</ul><a class="reader-back" href="{{ "posts/" | relURL }}">← 返回文章索引</a>
+</section>
+{{ end }}

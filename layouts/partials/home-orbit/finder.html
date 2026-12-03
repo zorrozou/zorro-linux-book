@@ -1,0 +1,15 @@
+<dialog class="finder" id="finder" aria-labelledby="finder-title">
+  <div class="find-wrap"><div class="find-head"><h2 id="finder-title">搜索全站</h2><button type="button" class="find-close" aria-label="关闭搜索">×</button></div>
+  <label class="find-input"><span class="lens" aria-hidden="true"></span><input type="search" placeholder="搜索文章、应用或实验…" aria-label="搜索文章、应用或实验" autocomplete="off"></label>
+  <p class="find-status" aria-live="polite"></p><div class="find-results"></div></div>
+</dialog>
+{{ $results := slice }}{{ range .posts }}
+  {{ $results = $results | append (dict "t" .Title "k" (delimit .Params.categories " · ") "x" (delimit (.Params.tags | default slice) " ") "u" .RelPermalink "date" (.Date.Format "2006.01.02")) }}
+{{ end }}
+{{ range site.Data.projects }}{{ $section := .title }}{{ range .projects }}{{ $url := printf "%s#%s" ("projects/" | relURL) .id }}{{ with .url }}{{ $url = . }}{{ end }}
+{{ $results = $results | append (dict "t" .name "k" $section "x" (printf "%s %s %s %s" .summary .id (default "" .repo) (default "" .keywords)) "u" $url) }}
+{{ end }}{{ end }}
+{{ range slice (dict "t" "全部文章" "u" "posts/") (dict "t" "生活框架" "u" "frameworks/") (dict "t" "工具与源码" "u" "projects/") (dict "t" "互动实验室" "u" "demos/") (dict "t" "关于穷佐罗" "u" "about/") }}
+  {{ $results = $results | append (dict "t" .t "k" "栏目" "u" (.u | relURL)) }}
+{{ end }}
+<script id="find-index" type="application/json">{{ $results | jsonify | safeJS }}</script>

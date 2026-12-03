@@ -1,0 +1,34 @@
+{{ define "main" }}
+{{ $posts := where .RegularPages "Params.categories" "ne" nil }}
+<section class="wrap journal-interior archive-page" data-archive>
+  <header class="inner-mast">
+    <p class="edition-label" lang="en">Article archive</p>
+    <h1 class="inner-title">文章索引</h1>
+    <p class="inner-deck">从 Linux 内核、文件系统，到 AI 工程的技术笔记。</p>
+  </header>
+  <div class="archive-layout">
+    <aside class="archive-sidebar">
+      <h2 class="archive-sidebar-title">按主题浏览</h2>
+      <nav aria-label="文章主题" class="archive-topics">
+        <a class="topic-filter" data-topic="" href="{{ .RelPermalink }}" aria-current="true"><span>全部文章</span><small>{{ len $posts }}</small></a>
+        {{ range $term := site.Taxonomies.categories.ByCount }}
+          {{ $count := len (where $term.Pages "Params.categories" "ne" nil) }}
+          {{ if $count }}<a class="topic-filter" data-topic="{{ $term.Page.LinkTitle }}" href="{{ $term.Page.RelPermalink }}"><span>{{ $term.Page.LinkTitle }}</span><small>{{ $count }}</small></a>{{ end }}
+        {{ end }}
+      </nav>
+    </aside>
+    <div class="archive-content">
+      <div class="archive-text-filter" hidden><label for="archive-search">筛选文章</label><input id="archive-search" type="search" placeholder="输入标题、主题或关键词" autocomplete="off"></div>
+      <div class="archive-kicker"><span aria-live="polite" data-count>共 {{ len $posts }} 篇</span><span>按发布日期排列</span></div>
+      <ul class="archive-results">
+        {{ range $posts.ByDate.Reverse }}
+        <li class="archive-entry" data-topics="{{ delimit .Params.categories "|" }}" data-search="{{ .Title }} {{ delimit .Params.categories " " }} {{ with .Params.tags }}{{ delimit . " " }}{{ end }} {{ .Params.summary }}">
+          <a href="{{ .RelPermalink }}"><span class="entry-meta"><time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006.01.02" }}</time><span>{{ index .Params.categories 0 }}</span></span><span class="entry-title">{{ .LinkTitle }}</span><span class="entry-arrow" aria-hidden="true">↗</span></a>
+        </li>
+        {{ end }}
+      </ul>
+      <p class="empty-results" hidden>没有找到匹配的文章。<button type="button">清除筛选</button></p>
+    </div>
+  </div>
+</section>
+{{ end }}
