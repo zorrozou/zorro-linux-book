@@ -1,4 +1,4 @@
-"""Give the public IP and canonical site a shared entry, retaining the IP certificate."""
+"""Serve the site over TLS and retain HTTP access for ACME challenges."""
 from datetime import datetime, timezone
 from pathlib import Path
 import fcntl
@@ -13,6 +13,7 @@ sources = Path(__file__).resolve().parent
 conf = Path("/etc/nginx/conf.d")
 tls = conf / "vocab-ip-https.conf"
 plain = conf / "parallax-ip-http.conf"
+site = Path("/etc/nginx/sites-enabled/default").resolve()
 snippet = Path("/etc/nginx/snippets/parallax-ip-entry.conf")
 include = f"    include {snippet};"
 backups = Path("/var/backups/parallax-site")
@@ -31,18 +32,64 @@ def reload_nginx():
     subprocess.run(["/usr/sbin/nginx", "-t"], check=True)
     subprocess.run(["systemctl", "reload", "nginx"], check=True)
 
-def probe(url, expected, location=""):
+def migrate_http(text):
+    # Preserve all TLS blocks verbatim. The versioned file takes ownership of port 80.
+    pattern = re.compile(r"(?ms)^(?:#[^\n]*\n)*server[ \t]*\{.*?^\}")
+    legacy_names = {"zorrozou.online www.zorrozou.online", "blog.zorrozou.online", "_"}
+    seen = set()
+
+    def migrate(match):
+        block = match[0]
+        if not re.search(r"(?m)^\s*listen\s+80(?:\s|;)", block):
+            return block
+        name = re.search(r"(?m)^\s*server_name\s+([^;]+);", block)
+        if not name or name[1] not in legacy_names or name[1] in seen:
+            raise ValueError("Unexpected HTTP virtual host in sites-enabled/default")
+        if re.search(r"(?m)^\s*listen\s+(?!80[ ;])", block):
+            raise ValueError("HTTP virtual host also binds another port")
+        seen.add(name[1])
+        return ""
+
+    updated = pattern.sub(migrate, text)
+    if seen and seen != legacy_names:
+        raise ValueError("Incomplete legacy HTTP configuration")
+    return updated
+
+
+def probe(url, expected, location="", method="GET"):
+    from urllib.parse import urlsplit
+    target = urlsplit(url)
+    port = 443 if target.scheme == "https" else 80
     args = ["curl", "--noproxy", "*", "--silent", "--show-error", "--max-time", "8",
-            "--resolve", "175.27.210.206:443:127.0.0.1",
-            "--resolve", "175.27.210.206:80:127.0.0.1", "--output", "/dev/null",
-            "--write-out", "%{http_code} %{redirect_url}", url]
+            "--resolve", f"{target.hostname}:{port}:127.0.0.1", "--output", "/dev/null",
+            "--write-out", "%{http_code} %{redirect_url}", "--request", method, url]
     for i in range(7):
         result = subprocess.run(args, capture_output=True, text=True)
         if result.returncode == 0 and result.stdout == f"{expected} {location}":
             return
         if i < 6:
             time.sleep(.25)
-    raise RuntimeError(f"Unexpected response for {url}: {result.stdout}")
+    raise RuntimeError(f"Unexpected response for {method} {url}: {result.stdout}")
+
+
+def verify():
+    domain = "https://zorrozou.online"
+    ip = "https://175.27.210.206"
+    for host in ("zorrozou.online", "www.zorrozou.online", "blog.zorrozou.online",
+                 "175.27.210.206", "unmatched.invalid"):
+        source = "http://" + host
+        app = ip if host == "175.27.210.206" else domain
+        for path in ("/", "/posts/?topic=test", "/solar-system/", "/home-orbit/type/han-v1.css"):
+            probe(source + path, 308, domain + path)
+        probe(source + "/vocab/?next=read", 308, app + "/vocab/?next=read")
+        probe(source + "/vocab/api/https-route-check", 308, app + "/vocab/api/https-route-check", "POST")
+        probe(source + "/.well-known/acme-challenge/https-route-check-missing", 404)
+    probe(ip + "/posts/?topic=test", 308, domain + "/posts/?topic=test")
+    for source in (domain, ip):
+        probe(source + "/vocab/", 200)
+        probe(source + "/home-orbit/type/han-v1.css", 200)
+    probe(domain + "/", 200)
+
 
 def install():
     if not Path("/etc/nginx/snippets/parallax-vocab.conf").is_file():
@@ -59,11 +106,13 @@ def install():
             raise SystemExit("Review the existing IP routing before replacing it")
         updated = block.sub(include, original, count=1)
     new = {snippet: (sources / "ip-entry.conf").read_bytes(),
-           plain: (sources / "ip-entry-http.conf").read_bytes(), tls: updated.encode()}
+           plain: (sources / "ip-entry-http.conf").read_bytes(), tls: updated.encode(),
+           site: migrate_http(site.read_text()).encode()}
     prior = {p: p.read_bytes() if p.is_file() else None for p in new}
     changed = [p for p in new if new[p] != prior[p]]
     if not changed:
-        print("IP entry already installed")
+        verify()
+        print("HTTPS entry already installed and verified")
         return
     tag = datetime.now(timezone.utc).strftime("ip-entry-%Y%m%dT%H%M%S%fZ")
     backup = backups / tag
@@ -79,12 +128,7 @@ def install():
             write(p, new[p])
             written.append(p)
         reload_nginx()
-        for scheme in ("http", "https"):
-            source = scheme + "://175.27.210.206"
-            probe(source + "/", 308, "https://zorrozou.online/")
-            probe(source + "/posts/?topic=test", 308, "https://zorrozou.online/posts/?topic=test")
-            probe(source + "/vocab/", 200)
-        probe("https://175.27.210.206/home-orbit/type/han-v1.css", 200)
+        verify()
     except BaseException:
         for p in reversed(written):
             if prior[p] is None:
@@ -93,7 +137,7 @@ def install():
                 write(p, prior[p])
         reload_nginx()
         raise
-    print("Installed public IP entry. Backup", backup)
+    print("Installed and verified HTTPS-only application routes. Backup", backup)
 
 if __name__ == "__main__":
     backups.mkdir(mode=0o700, exist_ok=True)
