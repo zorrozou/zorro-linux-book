@@ -9,7 +9,10 @@
         <p class="press-path"><a href="{{ "posts/" | relURL }}">技术手记</a>{{ with $cat }}<span aria-hidden="true">/</span><a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a>{{ end }}</p>
         <h1>{{ .Title }}</h1>
         {{ with .Params.summary }}<p class="press-deck">{{ . }}</p>{{ end }}
-        <div class="press-credits"><span>穷佐罗 <i lang="en">Zorro</i></span><time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006.01.02" }}</time>{{ with len $headings }}<a href="#article-contents">本文目录 <span aria-hidden="true">↓</span></a>{{ end }}</div>
+        <div class="press-credits"><span>穷佐罗 <i lang="en">Zorro</i></span>
+          <time datetime="{{ .Date.Format "2006-01-02" }}">{{ partial "posts/date-label.html" . }} {{ .Date.Format "2006.01.02" }}</time>
+          {{ with .Params.legacyDate }}<time datetime="{{ time.Format "2006-01-02" . }}">旧博客收录 {{ time.Format "2006.01.02" . }}</time>{{ end }}
+          {{ with len $headings }}<a href="#article-contents">本文目录 <span aria-hidden="true">↓</span></a>{{ end }}</div>
       </div>
       <div class="press-mast-art">{{ partial "posts/art.html" (dict "page" . "variant" "mast") }}</div>
     </div>

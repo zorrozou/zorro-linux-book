@@ -1,6 +1,7 @@
 ---
 title: "find命令详解"
-date: 2024-06-01T00:00:00+08:00
+date: 2016-07-13T09:00:13+08:00
+dateSource: km
 draft: false
 categories: ["Shell编程"]
 ---

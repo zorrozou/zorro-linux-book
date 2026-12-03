@@ -1,6 +1,8 @@
 ---
 title: "Linux的TCP实现之：慢启动"
-date: 2024-06-01T00:00:00+08:00
+date: 2025-05-20T09:14:06+08:00
+dateSource: km
+legacyDate: "2020-06-08"
 draft: false
 categories: ["TCP协议"]
 ---

@@ -1,6 +1,8 @@
 ---
 title: "Linux的TCP实现之：三次握手"
-date: 2024-06-01T00:00:00+08:00
+date: 2024-09-18T13:28:31+08:00
+dateSource: km
+legacyDate: "2020-05-06"
 draft: false
 categories: ["TCP协议"]
 ---

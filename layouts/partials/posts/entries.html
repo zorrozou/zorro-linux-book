@@ -5,7 +5,7 @@
     <a href="{{ .RelPermalink }}">
       <div class="press-entry-art">{{ partial "posts/art.html" (dict "page" . "variant" "card") }}</div>
       <div class="press-entry-copy">
-        <div class="press-entry-meta"><span>{{ index .Params.categories 0 }}</span><time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "01.02" }}</time></div>
+        <div class="press-entry-meta"><span>{{ index .Params.categories 0 }}</span><time datetime="{{ .Date.Format "2006-01-02" }}">{{ partial "posts/date-label.html" . }} {{ .Date.Format "2006.01.02" }}</time></div>
         <span class="press-entry-title">{{ .LinkTitle }}</span>
       </div>
     </a>

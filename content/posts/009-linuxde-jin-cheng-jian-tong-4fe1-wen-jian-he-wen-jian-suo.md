@@ -1,6 +1,7 @@
 ---
 title: "Linux的进程间通信 - 文件和文件锁"
-date: 2024-06-01T00:00:00+08:00
+date: 2016-08-01T09:03:36+08:00
+dateSource: km
 draft: false
 categories: ["进程间通信"]
 ---

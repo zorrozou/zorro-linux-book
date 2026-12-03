@@ -1,0 +1,2 @@
+{{- $labels := dict "km" "KM 原文日期" "legacy" "旧博客收录" -}}
+{{- return (index $labels (default "" .Params.dateSource) | default "本站记录") -}}

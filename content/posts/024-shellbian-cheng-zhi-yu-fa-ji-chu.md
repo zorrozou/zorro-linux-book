@@ -1,6 +1,7 @@
 ---
 title: "SHELL编程之语法基础"
-date: 2024-06-01T00:00:00+08:00
+date: 2016-05-16T10:44:28+08:00
+dateSource: km
 draft: false
 categories: ["Shell编程"]
 ---

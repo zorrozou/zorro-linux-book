@@ -1,6 +1,7 @@
 ---
 title: "Anthropic删掉了Claude Code 80%的系统提示词，为什么反而更好了？"
-date: 2026-07-28T00:00:00+08:00
+date: 2026-07-28T15:12:52+08:00
+dateSource: km
 draft: false
 categories: ["AI与工程实践"]
 tags: ["Claude Code", "上下文工程", "Prompt Engineering", "AI Agent", "Anthropic"]

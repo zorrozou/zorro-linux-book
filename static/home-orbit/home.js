@@ -218,7 +218,9 @@
         const row = defaults[0].cloneNode(true);
         row.querySelector("a").href = item.u;
         row.querySelector(".story-meta span").textContent = item.k;
-        row.querySelector("time").textContent = item.date;
+        const date = row.querySelector("time");
+        date.dateTime = item.dateISO;
+        date.textContent = item.date;
         row.querySelector("h4").textContent = item.t;
         return row;
       }),

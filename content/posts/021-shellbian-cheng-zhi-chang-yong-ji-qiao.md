@@ -1,6 +1,7 @@
 ---
 title: "SHELL编程之常用技巧"
-date: 2024-06-01T00:00:00+08:00
+date: 2016-06-20T09:40:56+08:00
+dateSource: km
 draft: false
 categories: ["Shell编程"]
 ---

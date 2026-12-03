@@ -1,6 +1,7 @@
 ---
 title: "SHELL编程之执行环境"
-date: 2024-06-01T00:00:00+08:00
+date: 2016-05-30T09:32:38+08:00
+dateSource: km
 draft: false
 categories: ["Shell编程"]
 ---

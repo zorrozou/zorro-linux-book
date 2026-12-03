@@ -1,6 +1,8 @@
 ---
 title: "Socket缓存究竟如何影响TCP的性能"
-date: 2024-06-01T00:00:00+08:00
+date: 2020-04-28T11:46:35+08:00
+dateSource: km
+legacyDate: "2020-04-26"
 draft: false
 categories: ["TCP协议"]
 ---

@@ -1,6 +1,8 @@
 ---
 title: "Linux软RAID与LVM性能优化指南"
-date: 2024-06-01T00:00:00+08:00
+date: 2026-04-01T15:16:52+08:00
+dateSource: km
+legacyDate: "2026-03-10"
 draft: false
 categories: ["性能调优"]
 ---

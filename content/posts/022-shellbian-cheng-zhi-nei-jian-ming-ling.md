@@ -1,6 +1,7 @@
 ---
 title: "SHELL编程之内建命令"
-date: 2024-06-01T00:00:00+08:00
+date: 2016-06-13T09:02:54+08:00
+dateSource: km
 draft: false
 categories: ["Shell编程"]
 ---

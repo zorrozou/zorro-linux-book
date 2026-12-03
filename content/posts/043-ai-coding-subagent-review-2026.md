@@ -1,6 +1,7 @@
 ---
 title: "Sub-Agent 批处理架构设计：确定性与非确定性的分工边界"
-date: 2026-04-15T00:00:00+08:00
+date: 2026-04-15T14:40:18+08:00
+dateSource: km
 draft: false
 categories: ["AI与工程实践"]
 tags: ["AI Agent", "Sub-Agent", "Claude Code", "OpenClaw", "CodeBuddy"]

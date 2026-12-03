@@ -1,6 +1,7 @@
 ---
 title: "Linux的进程间通信 - 管道"
-date: 2024-06-01T00:00:00+08:00
+date: 2016-07-18T09:25:06+08:00
+dateSource: km
 draft: false
 categories: ["进程间通信"]
 ---

@@ -1,6 +1,7 @@
 ---
 title: "Linux的EEVDF调度算法"
-date: 2024-06-01T00:00:00+08:00
+date: 2024-09-09T09:40:54+08:00
+dateSource: km
 draft: false
 categories: ["性能调优"]
 ---

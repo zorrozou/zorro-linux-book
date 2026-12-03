@@ -1,6 +1,7 @@
 ---
 title: "Linux进程间通信 - 共享内存"
-date: 2024-06-01T00:00:00+08:00
+date: 2016-08-08T09:42:05+08:00
+dateSource: km
 draft: false
 categories: ["进程间通信"]
 ---

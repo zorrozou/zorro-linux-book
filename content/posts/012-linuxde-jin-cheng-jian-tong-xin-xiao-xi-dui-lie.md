@@ -1,6 +1,7 @@
 ---
 title: "Linux的进程间通信 - 消息队列"
-date: 2024-06-01T00:00:00+08:00
+date: 2016-09-19T10:38:38+08:00
+dateSource: km
 draft: false
 categories: ["进程间通信"]
 ---
