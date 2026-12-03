@@ -1,34 +1,45 @@
 {{ define "main" }}
-{{ $posts := where .RegularPages "Params.categories" "ne" nil }}
-<section class="wrap journal-interior archive-page" data-archive>
-  <header class="inner-mast">
-    <p class="edition-label" lang="en">Article archive</p>
-    <h1 class="inner-title">文章索引</h1>
-    <p class="inner-deck">从 Linux 内核、文件系统，到 AI 工程的技术笔记。</p>
-  </header>
-  <div class="archive-layout">
-    <aside class="archive-sidebar">
-      <h2 class="archive-sidebar-title">按主题浏览</h2>
-      <nav aria-label="文章主题" class="archive-topics">
-        <a class="topic-filter" data-topic="" href="{{ .RelPermalink }}" aria-current="true"><span>全部文章</span><small>{{ len $posts }}</small></a>
-        {{ range $term := site.Taxonomies.categories.ByCount }}
-          {{ $count := len (where $term.Pages "Params.categories" "ne" nil) }}
-          {{ if $count }}<a class="topic-filter" data-topic="{{ $term.Page.LinkTitle }}" href="{{ $term.Page.RelPermalink }}"><span>{{ $term.Page.LinkTitle }}</span><small>{{ $count }}</small></a>{{ end }}
-        {{ end }}
-      </nav>
-    </aside>
-    <div class="archive-content">
-      <div class="archive-text-filter" hidden><label for="archive-search">筛选文章</label><input id="archive-search" type="search" placeholder="输入标题、主题或关键词" autocomplete="off"></div>
-      <div class="archive-kicker"><span aria-live="polite" data-count>共 {{ len $posts }} 篇</span><span>按发布日期排列</span></div>
-      <ul class="archive-results">
-        {{ range $posts.ByDate.Reverse }}
-        <li class="archive-entry" data-topics="{{ delimit .Params.categories "|" }}" data-search="{{ .Title }} {{ delimit .Params.categories " " }} {{ with .Params.tags }}{{ delimit . " " }}{{ end }} {{ .Params.summary }}">
-          <a href="{{ .RelPermalink }}"><span class="entry-meta"><time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006.01.02" }}</time><span>{{ index .Params.categories 0 }}</span></span><span class="entry-title">{{ .LinkTitle }}</span><span class="entry-arrow" aria-hidden="true">↗</span></a>
-        </li>
-        {{ end }}
-      </ul>
-      <p class="empty-results" hidden>没有找到匹配的文章。<button type="button">清除筛选</button></p>
+{{ $posts := partial "posts-real.html" . }}
+<section class="press-index" data-archive>
+  <header class="press-cover">
+    <div class="wrap press-cover-grid">
+      <div class="press-cover-copy">
+        <p class="press-path"><a href="{{ "/" | relURL }}">视差手记</a><span aria-hidden="true">/</span>文章</p>
+        <h1>技术手记</h1>
+        <p class="press-standfirst">Linux 内核、系统性能与 AI 工程实践。</p>
+        <a class="press-jump" href="#article-list">翻阅 {{ len $posts }} 篇手记 <span aria-hidden="true">↓</span></a>
+      </div>
+      {{ with site.GetPage "/posts/030-ext4" }}
+      <a class="press-feature" href="{{ .RelPermalink }}">
+        <img src="{{ "home-orbit/media/storage.webp" | relURL }}" width="1120" height="548" alt="" fetchpriority="high">
+        <span class="press-feature-caption"><span><small>文件系统 · 编辑选读</small><strong>ext4 数据恢复实战</strong></span><i aria-hidden="true">↗</i></span>
+      </a>
+      {{ end }}
     </div>
+  </header>
+  <div class="wrap press-register" id="article-list">
+    <div class="press-register-head">
+      <h2>文章目录</h2>
+      <div class="archive-text-filter press-search" hidden>
+        <label class="visually-hidden" for="archive-search">筛选文章</label><span class="lens" aria-hidden="true"></span>
+        <input id="archive-search" type="search" placeholder="按标题、主题或关键词搜索" autocomplete="off">
+      </div>
+    </div>
+    <nav class="press-topics" aria-label="按文章主题筛选">
+      <a class="topic-filter" data-topic="" href="{{ .RelPermalink }}#article-list" aria-current="true"><span>全部</span><small>{{ len $posts }}</small></a>
+      {{ range $term := site.Taxonomies.categories.ByCount }}
+        {{ $count := len (where $term.Pages "Params.categories" "ne" nil) }}
+        {{ if $count }}<a class="topic-filter" data-topic="{{ $term.Page.LinkTitle }}" href="{{ $term.Page.RelPermalink }}"><span>{{ $term.Page.LinkTitle }}</span><small>{{ $count }}</small></a>{{ end }}
+      {{ end }}
+    </nav>
+    <div class="press-index-note"><span aria-live="polite" data-count>共 {{ len $posts }} 篇</span><a href="{{ "tags/" | relURL }}">按标签浏览 ↗</a></div>
+    {{ range $posts.GroupByDate "2006" "desc" }}
+      <section class="press-year" aria-label="{{ .Key }} 年文章">
+        <h3>{{ .Key }}</h3>
+        {{ partial "posts/entries.html" .Pages.ByDate.Reverse }}
+      </section>
+    {{ end }}
+    <p class="empty-results" hidden>没有找到匹配的文章。<button type="button">清除筛选</button></p>
   </div>
 </section>
 {{ end }}

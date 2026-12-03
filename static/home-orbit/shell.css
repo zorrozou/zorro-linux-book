@@ -12,12 +12,6 @@
   font-weight: 400;
   font-display: swap;
 }
-@font-face {
-  font-family: Journal Song;
-  src: url(fonts/song.woff2) format("woff2");
-  font-weight: 400 700;
-  font-display: swap;
-}
 :root {
   --paper: #f4f1e9;
   --ink: #252822;
@@ -25,13 +19,9 @@
   --accent: #944126;
   --line: #d1cdc1;
   --display: Instrument, "Times New Roman", serif;
-  --serif:
-    "Journal Song", "Songti SC", "Noto Serif CJK SC", "Source Han Serif SC",
-    STSong, SimSun, serif;
-  --sans:
-    -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei",
-    "Noto Sans CJK SC", sans-serif;
-  --mono: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
+  --serif: var(--px-han-title);
+  --sans: var(--px-han-text);
+  --mono: "Parallax Hei", ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
   --cover-ink: #f6f1e6;
   --brass: #dcb48a;
   --space: #0d1010;

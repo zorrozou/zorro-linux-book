@@ -730,13 +730,6 @@ html {
   }
 }
 
-@font-face {
-  font-family: "Parallax Song";
-  src: url(fonts/parallax-song.woff2) format("woff2");
-  font-weight: 400 700;
-  font-display: swap;
-}
-
 .wordmark {
   display: flex;
   align-items: center;
@@ -746,11 +739,8 @@ html {
 .wordmark small {
   border-left: 1px solid #6a695c;
   padding-left: 12px;
-  font:
-    500 13px/1.1 "Songti SC",
-    "Parallax Song",
-    serif;
-  letter-spacing: 0.12em;
+  font: 500 14px/1.15 var(--serif);
+  letter-spacing: 0.075em;
 }
 .cover-type h1 {
   margin: 22px 0 18px;
@@ -759,12 +749,8 @@ html {
 .cover-type h1 .name-cn {
   display: block;
   color: var(--cover-ink);
-  font:
-    500 clamp(64px, 5.9vw, 103px)/1.15 "Songti SC",
-    "Parallax Song",
-    "STSong",
-    serif;
-  letter-spacing: 0.07em;
+  font: 500 clamp(64px, 5.9vw, 103px)/1.16 var(--serif);
+  letter-spacing: 0.035em;
 }
 .cover-type h1 .name-en {
   display: block;
@@ -782,7 +768,7 @@ html {
   }
   .cover-type h1 .name-cn {
     font-size: clamp(45px, 12.5vw, 66px);
-    letter-spacing: 0.06em;
+    letter-spacing: 0.035em;
   }
   .cover-type h1 .name-en {
     font-size: 45px;

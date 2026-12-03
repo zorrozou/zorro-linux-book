@@ -1,6 +1,14 @@
-{{ define "main" }}{{ $real := where .Pages "Params.categories" "ne" nil }}
-<section class="wrap journal-interior taxonomy-page">
-  <header class="inner-mast"><p class="edition-label" lang="en">Article index</p><h1 class="inner-title">{{ .LinkTitle }}</h1><p class="inner-deck">{{ len $real }} 篇相关文章</p></header>
-  <ul class="archive-results">{{ range $real.ByDate.Reverse }}<li class="archive-entry"><a href="{{ .RelPermalink }}"><span class="entry-meta"><time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006.01.02" }}</time><span>{{ index .Params.categories 0 }}</span></span><span class="entry-title">{{ .LinkTitle }}</span><span class="entry-arrow" aria-hidden="true">↗</span></a></li>{{ end }}</ul><a class="reader-back" href="{{ "posts/" | relURL }}">← 返回文章索引</a>
+{{ define "main" }}
+{{ $real := where .Pages "Params.categories" "ne" nil }}
+{{ $kind := index (dict "categories" "主题" "tags" "标签" "series" "系列") .Data.Plural | default "主题" }}
+<section class="press-term">
+  <header class="press-subcover"><div class="wrap">
+    <p class="press-path"><a href="{{ "posts/" | relURL }}">技术手记</a><span aria-hidden="true">/</span><a href="{{ .Parent.RelPermalink }}">全部{{ $kind }}</a></p>
+    <div class="press-title-line"><h1>{{ .LinkTitle }}</h1><span>{{ len $real }} 篇手记</span></div>
+  </div></header>
+  <div class="wrap press-register">
+    {{ range $real.GroupByDate "2006" "desc" }}<section class="press-year"><h2>{{ .Key }}</h2>{{ partial "posts/entries.html" .Pages.ByDate.Reverse }}</section>{{ end }}
+    <a class="press-back" href="{{ "posts/" | relURL }}#article-list">← 全部文章</a>
+  </div>
 </section>
 {{ end }}

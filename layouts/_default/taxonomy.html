@@ -1,8 +1,20 @@
 {{ define "main" }}
-{{ $names := dict "categories" "文章主题" "tags" "文章标签" "series" "文章系列" }}
-<section class="wrap journal-interior taxonomy-page">
-  <header class="inner-mast"><p class="edition-label" lang="en">Article index</p><h1 class="inner-title">{{ index $names .Data.Plural | default .Title }}</h1></header>
-  <ul class="taxonomy-list">{{ $count := 0 }}{{ range .Data.Terms.Alphabetical }}{{ $real := where .Pages "Params.categories" "ne" nil }}{{ if len $real }}{{ $count = add $count 1 }}<li><a href="{{ .Page.RelPermalink }}"><span>{{ .Page.LinkTitle }}</span><small>{{ len $real }} 篇 ↗</small></a></li>{{ end }}{{ end }}</ul>
-  {{ if eq $count 0 }}<p>目前还没有已发布的系列。</p>{{ end }}<a class="reader-back" href="{{ "posts/" | relURL }}">← 返回文章索引</a>
+{{ $names := dict "categories" "按主题阅读" "tags" "按标签阅读" "series" "文章系列" }}
+<section class="press-taxonomy">
+  <header class="press-subcover"><div class="wrap">
+    <p class="press-path"><a href="{{ "posts/" | relURL }}">技术手记</a><span aria-hidden="true">/</span>分类索引</p>
+    <h1>{{ index $names .Data.Plural | default .Title }}</h1>
+  </div></header>
+  <div class="wrap press-register">
+    <nav class="press-tax-nav" aria-label="索引类型"><a href="{{ "posts/" | relURL }}#article-list">全部文章</a><a href="{{ "categories/" | relURL }}" {{ if eq .Data.Plural "categories" }}aria-current="page"{{ end }}>主题</a><a href="{{ "tags/" | relURL }}" {{ if eq .Data.Plural "tags" }}aria-current="page"{{ end }}>标签</a></nav>
+    {{ $count := 0 }}
+    <ul class="press-tax-grid">
+      {{ range .Data.Terms.Alphabetical }}{{ $real := where .Pages "Params.categories" "ne" nil }}{{ if len $real }}
+        {{ $count = add $count 1 }}
+        <li><a href="{{ .Page.RelPermalink }}"><strong>{{ .Page.LinkTitle }}</strong><span>{{ len $real }} 篇 <i aria-hidden="true">↗</i></span></a></li>
+      {{ end }}{{ end }}
+    </ul>
+    {{ if eq $count 0 }}<p class="press-no-series">目前尚未收录系列文章。<a href="{{ "categories/" | relURL }}">浏览现有主题 ↗</a></p>{{ end }}
+  </div>
 </section>
 {{ end }}

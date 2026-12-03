@@ -11,16 +11,19 @@
     field.hidden = false;
 
     function updateResults() {
-      const query = input.value.trim().toLocaleLowerCase();
+      const words = input.value.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
       let matches = 0;
       for (const row of rows) {
         const includesTopic =
           !topic || row.dataset.topics.split("|").includes(topic);
         row.hidden = !(
           includesTopic &&
-          row.dataset.search.toLocaleLowerCase().includes(query)
+          words.every((word) => row.dataset.search.toLocaleLowerCase().includes(word))
         );
         if (!row.hidden) matches++;
+      }
+      for (const group of archive.querySelectorAll(".press-year")) {
+        group.hidden = !group.querySelector("[data-topics]:not([hidden])");
       }
       for (const link of links) {
         if (link.dataset.topic === topic)
@@ -97,6 +100,9 @@
     toc.append(nav);
     const mobile = window.matchMedia("(max-width: 760px)");
     toc.open = !mobile.matches;
+    document.querySelector('.press-credits a[href="#article-contents"]')?.addEventListener("click", () => {
+      toc.open = true;
+    });
     mobile.addEventListener("change", (e) => {
       toc.open = !e.matches;
     });

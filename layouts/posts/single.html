@@ -1,0 +1,27 @@
+{{ define "main" }}
+{{ $body := partial "posts/render-body.html" . }}
+{{ $headings := findRESubmatch `(?s)<h([23])\b[^>]* id="([^"]+)"[^>]*>(.*?)</h[23]>` $body }}
+{{ $cat := "" }}{{ with .GetTerms "categories" }}{{ $cat = index . 0 }}{{ end }}
+<article class="press-story">
+  <header class="press-story-mast">
+    <div class="wrap">
+      <p class="press-path"><a href="{{ "posts/" | relURL }}">技术手记</a>{{ with $cat }}<span aria-hidden="true">/</span><a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a>{{ end }}</p>
+      <h1>{{ .Title }}</h1>
+      {{ with .Params.summary }}<p class="press-deck">{{ . }}</p>{{ end }}
+      <div class="press-credits"><span>穷佐罗 <i lang="en">Zorro</i></span><time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006.01.02" }}</time>{{ with len $headings }}<a href="#article-contents">本文目录 <span aria-hidden="true">↓</span></a>{{ end }}</div>
+    </div>
+  </header>
+  <div class="wrap press-story-body{{ if not $headings }} no-toc{{ end }}">
+    {{ if $headings }}<aside class="reader-rail" id="article-contents"><details class="reader-toc" open><summary>本文目录</summary><nav aria-label="文章章节"><ol>{{ range $headings }}<li data-level="h{{ index . 1 }}"><a href="#{{ index . 2 }}">{{ index . 3 | plainify }}</a></li>{{ end }}</ol></nav></details></aside>{{ end }}
+    <div class="reader-column">
+      <div class="reader-prose">{{ $body | safeHTML }}</div>
+      {{ with .GetTerms "tags" }}<nav class="press-story-tags" aria-label="本文标签">{{ range . }}<a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a>{{ end }}</nav>{{ end }}
+      {{ $slug := .File.ContentBaseName }}{{ $related := slice }}{{ range site.Data.projects }}{{ range .projects }}{{ if and .reads (in .reads $slug) }}{{ $related = $related | append . }}{{ end }}{{ end }}{{ end }}
+      {{ if $related }}<aside class="article-tools"><h2>相关工具</h2>{{ range $related }}<a href="{{ "projects/" | relURL }}#{{ .id }}">{{ .name }} →</a>{{ end }}</aside>{{ end }}
+      {{ with $cat }}{{ $others := first 2 (where .Pages.ByDate.Reverse "RelPermalink" "ne" $.RelPermalink) }}{{ if $others }}<nav class="press-more" aria-label="同主题阅读"><h2>继续读{{ .LinkTitle }}</h2>{{ range $others }}<a href="{{ .RelPermalink }}">{{ .LinkTitle }} <span aria-hidden="true">↗</span></a>{{ end }}</nav>{{ end }}{{ end }}
+      <a class="press-back" href="{{ "posts/" | relURL }}#article-list">← 全部文章</a>
+    </div>
+  </div>
+</article>
+{{ if in $body `class="mermaid"` }}<script defer src="{{ "js/mermaid.min.js" | relURL }}"></script>{{ end }}
+{{ end }}
