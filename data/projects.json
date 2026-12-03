@@ -89,6 +89,15 @@
         "kind": "数字书画"
       },
       {
+        "id": "calligraphy",
+        "name": "楷书名帖",
+        "keywords": "书法 碑帖 字帖 拓片 法帖 楷书 瘦金体",
+        "summary": "浏览碑刻拓本、纸本墨迹和临习字帖，细看笔画与结字。",
+        "url": "/calligraphy/",
+        "action": "进入展厅",
+        "kind": "数字书画"
+      },
+      {
         "id": "weibo",
         "name": "微博日报助手",
         "summary": "查看微博日报的阅读样例。",

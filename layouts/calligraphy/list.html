@@ -1,0 +1,47 @@
+{{ define "page-head" }}
+<link rel="stylesheet" href="{{ "calligraphy/gallery.css" | relURL }}">
+{{ end }}
+
+{{ define "main" }}
+{{ $works := site.Data.calligraphy }}
+{{ $cover := index (where $works "slug" "huizong-thousand-character") 0 }}
+<section class="wrap journal-interior calligraphy-gallery">
+  <header class="inner-mast calligraphy-mast">
+    <div>
+      <a class="calligraphy-parent" href="{{ "paintings/" | relURL }}">书画展厅</a>
+      <h1 class="inner-title">{{ .Title }}</h1>
+      <p class="inner-deck">{{ .Description }}</p>
+      <a class="calligraphy-jump" href="#calligraphy-works">浏览 {{ len $works }} 件作品</a>
+    </div>
+    <figure class="calligraphy-cover">
+      <img src="{{ printf "calligraphy/previews/%s" $cover.preview | relURL }}" width="{{ $cover.width }}" height="{{ $cover.height }}" alt="{{ $cover.title }}局部" fetchpriority="high">
+      <figcaption>{{ with $cover.author }}{{ . }} · {{ end }}《{{ $cover.title }}》局部</figcaption>
+    </figure>
+  </header>
+
+  <ul class="calligraphy-grid" id="calligraphy-works" aria-label="名帖目录">
+    {{ range $works }}
+    {{ $original := printf "calligraphy/originals/%s.%s" .slug (cond (isset . "pages") "pdf" "jpg") | relURL }}
+    {{ $reading := $original }}
+    {{ with .reading }}{{ $reading = printf "calligraphy/reading/%s" . | relURL }}{{ end }}
+    <li class="calligraphy-work" id="{{ .slug }}">
+      <article aria-labelledby="title-{{ .slug }}">
+        <a class="calligraphy-preview" href="{{ $reading }}" aria-label="查看{{ .title }}{{ if .pages }} PDF{{ else }}全图{{ end }}">
+          <img src="{{ printf "calligraphy/previews/%s" .preview | relURL }}" width="{{ .width }}" height="{{ .height }}" alt="" loading="lazy" decoding="async">
+          <span class="calligraphy-open" aria-hidden="true">{{ if .pages }}查看 PDF{{ else }}查看全图{{ end }}</span>
+        </a>
+        <div class="calligraphy-caption">
+          {{ if or .dynasty .author }}<p class="calligraphy-credit">{{ .dynasty }}{{ if and .dynasty .author }} · {{ end }}{{ .author }}</p>{{ end }}
+          <h2 id="title-{{ .slug }}">{{ .title }}</h2>
+          {{ with .edition }}<p class="calligraphy-edition">{{ . }}</p>{{ end }}
+          <p class="calligraphy-format">{{ if .pages }}PDF · {{ .pages }} 页{{ else }}JPG · {{ .sourceWidth }} × {{ .sourceHeight }}{{ end }} · {{ lang.FormatNumber 1 (div .bytes 1048576.0) }} MiB</p>
+          <div class="calligraphy-links">
+            <a href="{{ $original }}" download="{{ .filename }}" aria-label="下载{{ .title }}原件">下载原件</a>
+          </div>
+        </div>
+      </article>
+    </li>
+    {{ end }}
+  </ul>
+</section>
+{{ end }}
