@@ -7,7 +7,7 @@
 - `content/` 保存文章与栏目。早期文章的原始 Markdown 在 [zorrozou.github.io](https://github.com/zorrozou/zorrozou.github.io)。
 - `data/projects.json` 定义项目分组、公开仓库、应用入口和相关文章。项目目录与站内搜索读取同一份数据。私人收藏仅列用途。
 - `layouts/partials/shared/` 和 `static/home-orbit/` 提供主站导航、排版、字体与封面影像；`static/journal/` 保存长文布局与配图。
-- `static/paintings/`、五个 `*-cloth/` 目录和 `static/collection-ui/` 保存画廊与看画界面。`ops/` 下的微博展示层可给现有报告加载站点样式。个人报告与账户资料由原服务管理。
+- `static/paintings/`、五个 `*-cloth/` 目录和 `static/collection-ui/` 保存画廊与看画界面。`ops/` 下的微博展示层可给现有报告加载站点样式。个人报告与账户资料由原服务管理。主站发布后可运行 `ops/install-helper-fallback.py`，让旧助手在状态接口离线时显示日报阅读入口。
 - [词航](https://github.com/zorrozou/vocab)、[太阳系](https://github.com/zorrozou/solar-system-3d)、[地球四季](https://github.com/zorrozou/earth-sun-seasons)、[化学漂白](https://github.com/zorrozou/chemical-bleaching) 各自构建与发布。本站链接它们的正式入口，词航保留原有 HTTPS 来源以便继续使用本机学习记录。
 
 部署 Hugo 时保留服务器单独维护的 `public/weibo/` 报告和 ACME 验证目录。三个科学应用、微博服务与词航由各自的服务器路由提供。只部署 Hugo 时，先在空目录构建并验证，不要删除其他服务的文件。
