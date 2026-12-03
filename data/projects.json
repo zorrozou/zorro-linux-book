@@ -55,8 +55,8 @@
       },
       {
         "id": "solar",
-        "name": "太阳系漫游",
-        "summary": "切换天体和视角，调快模拟时间，观察行星与卫星的运动。",
+        "name": "太阳系观测台",
+        "summary": "在 22 个天体间航行，追踪卫星和小行星，回放月全食与木星双重卫影。",
         "url": "/solar-system/",
         "action": "进入模拟",
         "repo": "solar-system-3d",

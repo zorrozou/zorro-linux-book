@@ -1,4 +1,4 @@
-"""Revalidate the seasons simulator shell and modules while caching its large maps."""
+"""Revalidate the observatory entry points while retaining long-lived texture caches."""
 import os
 from pathlib import Path
 import re
@@ -15,6 +15,20 @@ pattern = re.compile(r'(location /earth-sun-seasons/\s*\{\s*'
 updated, count = pattern.subn(r'\g<1>-1\2', original)
 if count != 1:
     raise SystemExit('Expected one seasons site in the HTTPS-only site configuration')
+
+
+# The directory index is internally redirected to index.html. Revalidate the
+# shell so a returning browser receives the matching, versioned module graph.
+solar_index = """    location = /solar-system/index.html {
+        alias /var/www/solar-system/index.html;
+        expires -1;
+    }
+"""
+if solar_index not in updated:
+    anchor = '    location /solar-system/ {'
+    if updated.count(anchor) != 1 or 'location = /solar-system/index.html' in updated:
+        raise SystemExit('Review the existing solar simulator entry before updating cache policy')
+    updated = updated.replace(anchor, solar_index + anchor, 1)
 
 
 def write(text):
@@ -35,13 +49,14 @@ def reload_nginx():
 
 def verify():
     import time
-    for route, cache in [('', 'no-cache'), ('js/main.js', 'no-cache'),
-                         ('textures/Moon_2k.jpg', 'max-age=2592000')]:
+    for route, cache in [('solar-system/', 'no-cache'), ('solar-system/index.html', 'no-cache'),
+                         ('earth-sun-seasons/', 'no-cache'), ('earth-sun-seasons/js/main.js', 'no-cache'),
+                         ('earth-sun-seasons/textures/Moon_2k.jpg', 'max-age=2592000')]:
         for _ in range(10):
             headers = subprocess.check_output([
                 'curl','--silent','--show-error','--fail','--head','--noproxy','*','--max-time','8',
                 '--resolve','zorrozou.online:443:127.0.0.1',
-                'https://zorrozou.online/earth-sun-seasons/'+route
+                'https://zorrozou.online/'+route
             ], text=True).lower().splitlines()
             if 'cache-control: ' + cache in headers:
                 break
@@ -64,7 +79,7 @@ if updated != original:
         write(original)
         reload_nginx()
         raise
-    print('Updated seasons cache headers. Backup', backup_dir)
+    print('Updated observatory cache headers. Backup', backup_dir)
 else:
     verify()
-    print('Seasons cache headers verified')
+    print('Observatory cache headers verified')
