@@ -48,7 +48,7 @@
         "name": "词航",
         "keywords": "背单词 英语 单词 词汇 复习 FSRS vocab 跟读",
         "summary": "用间隔复习记单词，逐句听读英语原著。",
-        "url": "https://175.27.210.206/vocab/",
+        "url": "/vocab/",
         "action": "进入词航",
         "repo": "vocab",
         "kind": "英语学习"

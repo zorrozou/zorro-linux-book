@@ -33,7 +33,7 @@ a:focus-visible,button:focus-visible,input:focus-visible {outline:2px solid #be8
 .mast nav a:hover,.mast nav a[aria-current] {color:var(--copper)}
 .overture {border-bottom:1px solid var(--rule)}
 .overture-inner {padding:clamp(40px,6vw,88px) 0 clamp(29px,4vw,53px)}
-.kicker {font:500 11px/1.6 ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:0}
+.kicker {font:500 11px/1.6 "Parallax Hei",ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:0}
 h1,h2,p {margin-block:0}
 .overture h1 {font:500 clamp(47px,7vw,103px)/1.2 var(--serif);letter-spacing:.09em;margin:.14em 0 .13em}
 .intro {color:#55594d;font-size:clamp(14px,1.4vw,18px);max-width:34em}

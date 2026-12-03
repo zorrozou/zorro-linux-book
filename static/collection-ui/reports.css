@@ -16,7 +16,7 @@ html body.parallax-report{background:var(--report-paper);color:var(--report-ink)
 .parallax-report:not(.report-dark) :is(.header,.page-header,.hero){background:#263129;color:#f4f1e9}
 .parallax-report:not(.report-dark) :is(.header,.page-header,.hero) h1{color:#f4f1e9}
 .parallax-report:not(.report-dark) a:not(.report-home,.report-back,.nav-tab){color:var(--report-copper)}
-.parallax-report textarea{background:#fffdf7;border:1px solid #aaa391;border-radius:3px;color:var(--report-ink);font:14px/1.5 ui-monospace,monospace;box-sizing:border-box}
+.parallax-report textarea{background:#fffdf7;border:1px solid #aaa391;border-radius:3px;color:var(--report-ink);font:14px/1.5 "Parallax Hei",ui-monospace,monospace;box-sizing:border-box}
 .parallax-report:not(.report-dark) button{border-radius:3px;background:#82432e;color:#fff8e8}
 .parallax-report.report-dark{background:#161c18;color:#e9e6da}
 .report-dark .report-mast{margin-bottom:0}
