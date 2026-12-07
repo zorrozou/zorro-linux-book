@@ -274,11 +274,11 @@ html {
   position: relative;
   background: radial-gradient(
     ellipse at 77% 48%,
-    #28332c 0%,
-    #18221e 39%,
-    #131b18 78%
+    #282b60 0%,
+    #171a3c 42%,
+    #0e1026 80%
   );
-  color: #efe9db;
+  color: #f6f0e2;
   overflow: hidden;
 }
 .vocab-folio:after {
@@ -288,7 +288,7 @@ html {
   left: 5%;
   width: 90%;
   height: 1px;
-  background: linear-gradient(90deg, transparent, #c5ac7a80, transparent);
+  background: linear-gradient(90deg, transparent, #f2ba5480, transparent);
 }
 .vocab-spread {
   display: grid;
@@ -351,9 +351,9 @@ html {
   position: relative;
   margin: 0;
   align-self: center;
-  border: 1px solid #b29a7352;
-  background: #1d2420;
-  box-shadow: 0 16px 40px #0002;
+  border: 1px solid #8a8ec852;
+  background: #141832;
+  box-shadow: 0 16px 40px #0003;
 }
 .language-print > img {
   width: 100%;
@@ -362,8 +362,8 @@ html {
   object-fit: cover;
 }
 .language-print figcaption {
-  background: #1e2923;
-  border-top: 1px solid #98866869;
+  background: #181c3a;
+  border-top: 1px solid #7d80be55;
 }
 .language-print summary {
   min-height: 61px;
@@ -409,8 +409,8 @@ html {
   gap: 3px;
   margin: 0 22px;
   padding: 11px 0 17px;
-  border-top: 1px solid #75816e75;
-  color: #dbdfd3;
+  border-top: 1px solid #7579b866;
+  color: #e4e2f2;
   font-size: 13px;
 }
 .word-answer strong {

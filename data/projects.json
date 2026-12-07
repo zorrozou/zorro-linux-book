@@ -45,11 +45,11 @@
     "projects": [
       {
         "id": "vocab",
-        "name": "词航",
-        "keywords": "背单词 英语 单词 词汇 复习 FSRS vocab 跟读",
-        "summary": "用间隔复习记单词，逐句听读英语原著。",
+        "name": "侧耳",
+        "keywords": "侧耳 词航 背单词 英语 单词 词汇 复习 FSRS vocab 跟读",
+        "summary": "听见词意，用间隔复习记单词，逐句听读英语原著。",
         "url": "/vocab/",
-        "action": "进入词航",
+        "action": "进入侧耳",
         "repo": "vocab",
         "kind": "英语学习"
       },
