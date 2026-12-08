@@ -26,11 +26,11 @@ enableRobotsTXT = true
     url = '/'
     weight = 1
   [[menu.main]]
-    name = '技术文章'
+    name = '索隐'
     url = '/posts/'
     weight = 2
   [[menu.main]]
-    name = '交互演示'
+    name = '躬行'
     url = '/demos/'
     weight = 3
   [[menu.main]]

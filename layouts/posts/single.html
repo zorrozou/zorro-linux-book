@@ -6,7 +6,7 @@
   <header class="press-story-mast">
     <div class="wrap press-mast-grid">
       <div class="press-mast-copy">
-        <p class="press-path"><a href="{{ "posts/" | relURL }}">技术手记</a>{{ with $cat }}<span aria-hidden="true">/</span><a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a>{{ end }}</p>
+        <p class="press-path">{{ with .CurrentSection }}<a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a>{{ end }}{{ with $cat }}<span aria-hidden="true">/</span><a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a>{{ end }}</p>
         <h1>{{ .Title }}</h1>
         {{ with .Params.summary }}<p class="press-deck">{{ . }}</p>{{ end }}
         <div class="press-credits"><span>穷佐罗 <i lang="en">Zorro</i></span>

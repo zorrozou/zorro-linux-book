@@ -1,10 +1,11 @@
 <header class="masthead"><div class="wrap mast-inner">
   <a class="brand" href="{{ "/" | relURL }}" aria-label="视差手记，首页"><span class="orbit-mark" aria-hidden="true"><i></i></span><span class="wordmark"><i lang="en">Parallax</i> <small>视差手记</small></span></a>
   <nav class="primary-nav" id="primary-navigation" aria-label="主导航">
-  {{ if .IsHome }}<a href="#writing">技术手记</a><a href="{{ site.Params.vocabURL }}">侧耳</a><a href="#experiments">实验室</a><a href="#gallery">书画</a>{{ else }}
-    <a href="{{ "/posts/" | relURL }}" {{ if in (slice "posts" "tags" "series" "categories") .Section }}aria-current="page"{{ end }}>技术手记</a>
-    <a href="{{ site.Params.vocabURL }}">侧耳</a><a href="{{ "/demos/" | relURL }}" {{ if eq .Section "demos" }}aria-current="page"{{ end }}>实验室</a><a href="{{ "/paintings/" | relURL }}">书画</a>
-  {{ end }}<a href="{{ "/projects/" | relURL }}" {{ if eq .Section "projects" }}aria-current="page"{{ end }}>工具</a>
+    <a href="{{ if .IsHome }}#writing{{ else }}{{ "/posts/" | relURL }}{{ end }}" aria-label="索隐 · 技术手记" {{ if in (slice "posts" "tags" "series" "categories") .Section }}aria-current="page"{{ end }}>索隐</a>
+    <a href="{{ site.Params.vocabURL }}" aria-label="侧耳 · 英语学习">侧耳</a>
+    <a href="{{ if .IsHome }}#experiments{{ else }}{{ "/demos/" | relURL }}{{ end }}" aria-label="躬行 · 互动实验" {{ if eq .Section "demos" }}aria-current="page"{{ end }}>躬行</a>
+    <a href="{{ if .IsHome }}#gallery{{ else }}{{ "/art/" | relURL }}{{ end }}" aria-label="游目 · 数字书画" {{ if eq .Section "art" }}aria-current="page"{{ else if eq .Section "calligraphy" }}aria-current="location"{{ end }}>游目</a>
+    <a href="{{ "/projects/" | relURL }}" aria-label="游刃 · 工具与源码" {{ if eq .Section "projects" }}aria-current="page"{{ end }}>游刃</a>
   </nav>
   <div class="nav-tools"><button class="search-opener" type="button" aria-haspopup="dialog" aria-label="搜索全站"><span class="lens" aria-hidden="true"></span><span class="search-label">搜索</span><kbd>⌘ K</kbd></button>
     <button class="mobile-nav-toggle" type="button" aria-label="展开导航" aria-controls="primary-navigation" aria-expanded="false"><i></i><i></i></button>

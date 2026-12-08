@@ -7,7 +7,7 @@
 <section class="press-term">
   <header class="press-subcover"><div class="wrap press-mast-grid">
     <div class="press-mast-copy">
-    <p class="press-path"><a href="{{ "posts/" | relURL }}">技术手记</a><span aria-hidden="true">/</span><a href="{{ .Parent.RelPermalink }}">全部{{ $kind }}</a></p>
+    <p class="press-path">{{ with site.GetPage "/posts" }}<a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a>{{ end }}<span aria-hidden="true">/</span><a href="{{ .Parent.RelPermalink }}">全部{{ $kind }}</a></p>
     <div class="press-title-line"><h1>{{ .LinkTitle }}</h1><span>{{ len $real }} 篇手记</span></div>
     {{ with .Description }}<p class="press-deck">{{ . }}</p>{{ end }}
     </div>

@@ -1,0 +1,17 @@
+.art-exhibits.lab-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  padding: 0;
+  margin-bottom: 0;
+  list-style: none;
+}
+
+.art-exhibits .art-calligraphy-cover img {
+  object-fit: contain;
+  padding: clamp(12px, 2.1vw, 26px);
+}
+
+@media (max-width: 640px) {
+  .art-exhibits.lab-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

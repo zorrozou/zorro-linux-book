@@ -2,7 +2,7 @@
 {{ $names := dict "categories" "按主题阅读" "tags" "按标签阅读" "series" "文章系列" }}
 <section class="press-taxonomy">
   <header class="press-subcover"><div class="wrap">
-    <p class="press-path"><a href="{{ "posts/" | relURL }}">技术手记</a><span aria-hidden="true">/</span>分类索引</p>
+    <p class="press-path">{{ with site.GetPage "/posts" }}<a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a>{{ end }}<span aria-hidden="true">/</span>分类索引</p>
     <h1>{{ index $names .Data.Plural | default .Title }}</h1>
   </div></header>
   <div class="wrap press-register">

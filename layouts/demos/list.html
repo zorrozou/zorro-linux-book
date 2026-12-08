@@ -5,10 +5,17 @@
 (dict "slug" "chemical-bleaching/" "thumb" "home-orbit/media/chemistry.webp" "name" "化学漂白实验" "en" "Bleaching Lab" "description" "观察漂白剂如何改变溶液的颜色，放大到分子尺度，比较不同的反应过程。")
 }}
 <section class="wrap journal-interior lab-page">
-  <header class="inner-mast"><p class="edition-label" lang="en">Interactive experiments</p><h1 class="inner-title">实验室</h1><p class="inner-deck">转动、拖拽、改变时间，在浏览器里亲手做一次实验。</p></header>
+  <header class="inner-mast"><p class="edition-label">互动实验</p><h1 class="inner-title">{{ .Title }}</h1><p class="inner-deck">转动、拖拽、改变时间，在浏览器里亲手做一次实验。</p></header>
   <div class="lab-grid">{{ range $experiments }}
     <a class="lab-work" href="{{ .slug | relURL }}"><div class="lab-cover"><img src="{{ .thumb | relURL }}" alt="" loading="lazy"></div><div class="lab-work-heading"><div><small lang="en">{{ .en }}</small><h2>{{ .name }}</h2></div><span aria-hidden="true">↗</span></div><p>{{ .description }}</p></a>
   {{ end }}</div>
-  <div class="lab-more"><h2>画廊与工具</h2><ul class="lab-links"><li><a href="{{ site.Params.vocabURL }}"><span><strong>侧耳</strong><small>英语词汇、间隔复习和原著跟读。</small></span><i aria-hidden="true">↗</i></a></li><li><a href="{{ "projects/" | relURL }}"><span><strong>工具与源码</strong><small>浏览文件系统工具、性能观测与 UNIX 教学例程。</small></span><i aria-hidden="true">↗</i></a></li><li><a href="{{ "paintings/" | relURL }}"><span><strong>绢本之上</strong><small>在可触碰的绢面上，展开五卷宋元名画。</small></span><i aria-hidden="true">↗</i></a></li><li><a href="{{ "calligraphy/" | relURL }}"><span><strong>楷书名帖</strong><small>逐页浏览碑帖和墨迹，查看字帖原件。</small></span><i aria-hidden="true">↗</i></a></li></ul></div>
+  <div class="lab-more">
+    <h2>站内其他栏目</h2>
+    <ul class="lab-links">
+      <li><a href="{{ site.Params.vocabURL }}"><span><strong>侧耳</strong><small>英语词汇、间隔复习和原著跟读。</small></span><i aria-hidden="true">↗</i></a></li>
+      <li><a href="{{ "art/" | relURL }}"><span><strong>游目</strong><small>展开宋元名画，逐页看碑帖和墨迹。</small></span><i aria-hidden="true">↗</i></a></li>
+      <li><a href="{{ "projects/" | relURL }}"><span><strong>游刃</strong><small>浏览文件系统工具、性能观测与 UNIX 教学例程。</small></span><i aria-hidden="true">↗</i></a></li>
+    </ul>
+  </div>
 </section>
 {{ end }}

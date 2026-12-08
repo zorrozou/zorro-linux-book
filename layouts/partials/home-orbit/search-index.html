@@ -12,8 +12,15 @@
     {{- $results = $results | append (dict "t" .name "k" $section "x" (printf "%s %s %s %s" .summary .id (default "" .repo) (default "" .keywords)) "u" $url) -}}
   {{- end -}}
 {{- end -}}
-{{- $pages := dict "全部文章" "posts/" "文章系列" "series/" "生活框架" "frameworks/" "工具与源码" "projects/" "互动实验室" "demos/" "关于穷佐罗" "about/" -}}
-{{- range $title, $path := $pages -}}
-  {{- $results = $results | append (dict "t" $title "k" "栏目" "u" ($path | relURL)) -}}
+{{- $pages := slice
+  (dict "title" "索隐" "path" "posts/" "keywords" "技术手记 技术文章 全部文章 文章索引")
+  (dict "title" "躬行" "path" "demos/" "keywords" "互动实验室 科学实验 实验目录 交互演示")
+  (dict "title" "游目" "path" "art/" "keywords" "数字书画 绢本之上 楷书名帖 画展")
+  (dict "title" "游刃" "path" "projects/" "keywords" "工具与源码 项目目录")
+  (dict "title" "文章系列" "path" "series/")
+  (dict "title" "生活框架" "path" "frameworks/")
+  (dict "title" "关于穷佐罗" "path" "about/") -}}
+{{- range $pages -}}
+  {{- $results = $results | append (dict "t" .title "k" "栏目" "u" (.path | relURL) "x" (.keywords | default "")) -}}
 {{- end -}}
 {{- return ($results | jsonify | resources.FromString "home-orbit/search.json" | fingerprint) -}}

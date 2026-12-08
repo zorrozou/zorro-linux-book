@@ -2,7 +2,6 @@
 <html lang="zh-CN"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 {{ $title := printf "%s · 视差手记" .Title }}
-{{ if and .IsSection (eq .Section "posts") }}{{ $title = "技术手记 · 视差手记" }}{{ end }}
 {{ if eq .Kind "taxonomy" }}
   {{ with index (dict "categories" "文章主题" "tags" "文章标签" "series" "文章系列") .Data.Plural }}
     {{ $title = printf "%s · 视差手记" . }}

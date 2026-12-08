@@ -1,0 +1,38 @@
+{{ define "page-head" }}
+<link rel="stylesheet" href="{{ "art/exhibits.css" | relURL }}">
+{{ end }}
+
+{{ define "main" }}
+<section class="wrap journal-interior art-page">
+  <header class="inner-mast">
+    <h1 class="inner-title">{{ .Title }}</h1>
+    <p class="inner-deck">{{ .Description }}</p>
+  </header>
+  <ul class="lab-grid art-exhibits" aria-label="展览">
+    <li>
+      <a class="lab-work" href="{{ "paintings/" | relURL }}" aria-labelledby="art-paintings">
+        <div class="lab-cover">
+          <img src="{{ "paintings/assets/thumb_qianli.jpg" | relURL }}" width="800" height="520" alt="王希孟《千里江山图》局部" fetchpriority="high" decoding="async">
+        </div>
+        <div class="lab-work-heading">
+          <h2 id="art-paintings">绢本之上</h2>
+          <span aria-hidden="true">↗</span>
+        </div>
+        <p>五幅宋元名画，从王希孟的青绿山水到张择端笔下的汴河。三幅手卷可滑动浏览。</p>
+      </a>
+    </li>
+    <li>
+      <a class="lab-work" href="{{ "calligraphy/" | relURL }}" aria-labelledby="art-calligraphy">
+        <div class="lab-cover art-calligraphy-cover">
+          <img src="{{ "calligraphy/previews/huizong-thousand-character.webp" | relURL }}" width="1120" height="528" alt="赵佶《楷书千字文卷》局部" loading="lazy" decoding="async">
+        </div>
+        <div class="lab-work-heading">
+          <h2 id="art-calligraphy">楷书名帖</h2>
+          <span aria-hidden="true">↗</span>
+        </div>
+        <p>十一件碑帖、墨迹和字帖。从欧阳询《九成宫醴泉铭》读起，可翻阅扫描页或查看原件。</p>
+      </a>
+    </li>
+  </ul>
+</section>
+{{ end }}
