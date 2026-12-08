@@ -5,7 +5,7 @@
     <a href="{{ site.Params.vocabURL }}" aria-label="侧耳 · 英语学习">侧耳</a>
     <a href="{{ if .IsHome }}#experiments{{ else }}{{ "/demos/" | relURL }}{{ end }}" aria-label="躬行 · 互动实验" {{ if eq .Section "demos" }}aria-current="page"{{ end }}>躬行</a>
     <a href="{{ if .IsHome }}#gallery{{ else }}{{ "/art/" | relURL }}{{ end }}" aria-label="游目 · 数字书画" {{ if eq .Section "art" }}aria-current="page"{{ else if eq .Section "calligraphy" }}aria-current="location"{{ end }}>游目</a>
-    <a href="{{ "/projects/" | relURL }}" aria-label="游刃 · 工具与源码" {{ if eq .Section "projects" }}aria-current="page"{{ end }}>游刃</a>
+    <a href="{{ "/projects/" | relURL }}" aria-label="应手 · 工具与源码" {{ if eq .Section "projects" }}aria-current="page"{{ end }}>应手</a>
   </nav>
   <div class="nav-tools"><button class="search-opener" type="button" aria-haspopup="dialog" aria-label="搜索全站"><span class="lens" aria-hidden="true"></span><span class="search-label">搜索</span><kbd>⌘ K</kbd></button>
     <button class="mobile-nav-toggle" type="button" aria-label="展开导航" aria-controls="primary-navigation" aria-expanded="false"><i></i><i></i></button>

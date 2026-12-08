@@ -1,6 +1,6 @@
 # 视差手记 · Parallax
 
-[正式网站](https://zorrozou.online/) · [侧耳网页版](https://zorrozou.online/vocab/) · [游刃](https://zorrozou.online/projects/) · [Linux 文集](https://zorrozou.github.io/)
+[正式网站](https://zorrozou.online/) · [侧耳网页版](https://zorrozou.online/vocab/) · [应手](https://zorrozou.online/projects/) · [Linux 文集](https://zorrozou.github.io/)
 
 这里维护正式站点的 Hugo 源码、文章、项目目录和「绢本之上」数字画展。使用 Hugo Extended 0.145.0，在仓库根目录运行 `hugo server` 预览，运行 `hugo --minify` 输出到 `public/`。
 
