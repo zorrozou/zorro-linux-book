@@ -1,5 +1,5 @@
 {{ define "page-head" }}
-<link rel="stylesheet" href="{{ "calligraphy/gallery.css" | relURL }}?v=art-preview1">
+<link rel="stylesheet" href="{{ "calligraphy/gallery.css" | relURL }}?v=art-preview2">
 {{ end }}
 
 {{ define "main" }}
@@ -25,7 +25,7 @@
     {{ $reading := $original }}
     {{ $action := "查看全图" }}
     {{ with .reading }}{{ $reading = printf "calligraphy/reading/%s" . | relURL }}{{ end }}
-    {{ if .samples }}{{ $reading = printf "calligraphy/preview/#%s" .slug | relURL }}{{ $action = "在线预览" }}{{ end }}
+    {{ if .pages }}{{ $reading = printf "calligraphy/preview/#%s/1" .slug | relURL }}{{ $action = "在线预览" }}{{ end }}
     {{ $size := partial "calligraphy/file-size.html" .bytes }}
     <li class="calligraphy-work" id="{{ .slug }}">
       <article aria-labelledby="title-{{ .slug }}">

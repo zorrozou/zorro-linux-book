@@ -10,6 +10,7 @@
 - `layouts/partials/shared/` 和 `static/home-orbit/` 提供主站导航、排版、字体与封面影像；`static/journal/` 保存长文布局与配图。
 - `static/paintings/`、五个 `*-cloth/` 目录和 `static/collection-ui/` 保存画廊与看画界面。
 - [楷书名帖](https://zorrozou.online/calligraphy/) 的目录在 `data/calligraphy.json`。`static/calligraphy/` 保存预览、浏览图和原件。原件通过 Git LFS 保存，克隆后先运行 `git lfs install` 和 `git lfs pull`，再构建 Hugo。
+- PDF 逐页浏览图已随站点提交。原件变更后，使用 Poppler 和 Python Pillow 运行 `python3 ops/render-calligraphy-pages.py` 重新生成。
 - [词航](https://github.com/zorrozou/vocab)、[太阳系](https://github.com/zorrozou/solar-system-3d)、[地球四季](https://github.com/zorrozou/earth-sun-seasons)、[化学漂白](https://github.com/zorrozou/chemical-bleaching) 各自构建与发布。本站统一链接到 [词航网页版](https://zorrozou.online/vocab/)。以前在 IP 地址使用游客模式的读者，可用原浏览器打开[原入口](https://175.27.210.206/vocab/)继续查看保存在该设备上的进度。
 
 部署 Hugo 时保留服务器单独维护的 `public/weibo/` 历史报告和 ACME 验证目录。三个科学应用与词航由各自的服务器路由提供。只部署 Hugo 时，先在空目录构建并验证。

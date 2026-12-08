@@ -1,37 +1,47 @@
 {{ define "page-head" }}
-<link rel="stylesheet" href="{{ "calligraphy/gallery.css" | relURL }}?v=art-preview1">
+<link rel="stylesheet" href="{{ "calligraphy/gallery.css" | relURL }}?v=art-preview2">
+<script defer src="{{ "calligraphy/reader.js" | relURL }}"></script>
 {{ end }}
 
 {{ define "main" }}
-{{ $works := where site.Data.calligraphy "samples" "ne" nil }}
-<section class="wrap journal-interior calligraphy-gallery calligraphy-previews">
+{{ $works := where site.Data.calligraphy "pages" "ne" nil }}
+<section class="wrap journal-interior calligraphy-gallery" data-reader data-page-root="{{ "calligraphy/pages/" | relURL }}">
   <header class="inner-mast">
     <a class="calligraphy-parent" href="{{ "calligraphy/" | relURL }}">楷书名帖目录</a>
     <h1 class="inner-title">{{ .Title }}</h1>
   </header>
   <ul class="calligraphy-preview-index" aria-label="选择作品">
-    {{ range $works }}<li><a href="#{{ .slug }}">{{ .title }}</a></li>{{ end }}
+    {{ range $works }}
+      {{ $original := printf "calligraphy/originals/%s.pdf" .slug | relURL }}
+      <li>
+        <a href="{{ printf "calligraphy/pages/%s/1.webp" .slug | relURL }}"
+           data-book="{{ .slug }}" data-pages="{{ .pages }}" data-size="{{ partial "calligraphy/file-size.html" .bytes }}"
+           data-original="{{ $original }}" data-filename="{{ .filename }}">{{ .title }}</a>
+        <noscript><a class="calligraphy-open-original" href="{{ $original }}">PDF 原件</a></noscript>
+      </li>
+    {{ end }}
   </ul>
-  {{ range $works }}
-    {{ $original := printf "calligraphy/originals/%s.pdf" .slug | relURL }}
-    {{ $size := partial "calligraphy/file-size.html" .bytes }}
-    <article class="calligraphy-reading" id="{{ .slug }}" aria-labelledby="sample-title-{{ .slug }}">
-      <h2 id="sample-title-{{ .slug }}">{{ .title }}</h2>
-      <p class="calligraphy-format">精选样页 · 原件 {{ .pages }} 页 · {{ $size }}</p>
-      <div class="calligraphy-links">
-        <a href="{{ $original }}" aria-label="打开完整 PDF，{{ $size }}">打开完整 PDF</a>
-        <a href="{{ $original }}" download="{{ .filename }}" aria-label="下载原件，{{ $size }}">下载原件</a>
-      </div>
-      <div class="calligraphy-samples">
-        {{ $work := . }}
-        {{ range .samples }}
-        <figure>
-          <img src="{{ printf "calligraphy/samples/%s-%d.webp" $work.slug (int .page) | relURL }}" width="{{ .width }}" height="{{ .height }}" alt="《{{ $work.title }}》原件第 {{ .page }} 页" loading="lazy" decoding="async">
-          <figcaption>原件第 {{ .page }} 页</figcaption>
-        </figure>
-        {{ end }}
-      </div>
-    </article>
-  {{ end }}
+  <noscript><p>点击作品可查看第一页，也可打开 PDF 原件。在线翻页需要 JavaScript。</p></noscript>
+  <article class="calligraphy-reading" aria-labelledby="reader-title" hidden>
+    <h2 id="reader-title" tabindex="-1"></h2>
+    <p class="calligraphy-format" data-file-info></p>
+    <div class="calligraphy-links">
+      <a data-open-pdf>打开完整 PDF</a>
+      <a data-download-pdf>下载原件</a>
+    </div>
+    <nav class="calligraphy-pagination" aria-label="翻页">
+      <a data-prev>上一页</a>
+      <form data-page-jump>
+        <label>页码 <input name="page" type="number" inputmode="numeric" min="1" required></label>
+        <button type="submit">跳转</button>
+      </form>
+      <a data-next>下一页</a>
+    </nav>
+    <figure class="calligraphy-page">
+      <div data-page-image></div>
+      <figcaption data-page-caption aria-live="polite"></figcaption>
+    </figure>
+    <p class="calligraphy-format" data-page-error role="status" hidden>当前页加载失败，可重新加载页面或打开完整 PDF。</p>
+  </article>
 </section>
 {{ end }}

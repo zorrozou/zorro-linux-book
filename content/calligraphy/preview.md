@@ -1,6 +1,6 @@
 ---
-title: 名帖 PDF 在线预览
-description: 在线查看名帖 PDF 的精选样页，可按需打开或下载完整原件。
+title: 名帖逐页预览
+description: 在线逐页浏览名帖 PDF，可跳转页码、打开或下载原件。
 layout: preview
 sitemap:
   disable: true

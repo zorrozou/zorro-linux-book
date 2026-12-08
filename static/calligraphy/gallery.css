@@ -130,6 +130,18 @@
   font-size: 0.9rem;
 }
 
+.calligraphy-gallery[data-reader] {
+  padding-top: clamp(22px, 4.5vw, 56px);
+}
+
+[data-reader] .inner-mast {
+  padding-bottom: clamp(16px, 2.5vw, 30px);
+}
+
+[data-reader] .inner-title {
+  font-size: clamp(34px, 4vw, 56px);
+}
+
 .calligraphy-preview-index {
   display: flex;
   flex-wrap: wrap;
@@ -148,12 +160,18 @@
   text-underline-offset: 0.3em;
 }
 
-.calligraphy-reading {
-  scroll-margin-top: 5rem;
+.calligraphy-preview-index a[aria-current] {
+  font-weight: 650;
+  text-decoration-thickness: 2px;
 }
 
-.calligraphy-reading:not(:target) {
-  display: none;
+.calligraphy-preview-index .calligraphy-open-original {
+  margin-inline-start: 0.5em;
+  font-size: 0.85em;
+}
+
+.calligraphy-reading {
+  scroll-margin-top: 5rem;
 }
 
 .calligraphy-reading h2 {
@@ -161,26 +179,64 @@
   font: 500 clamp(1.8rem, 3.3vw, 2.75rem) / 1.34 var(--serif);
 }
 
-.calligraphy-samples {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-items: start;
-  gap: clamp(16px, 4vw, 48px);
-  margin-top: 1rem;
+.calligraphy-pagination {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.4rem 0.75rem;
+  margin-block: 0.75rem 1.5rem;
 }
 
-.calligraphy-samples figure {
+.calligraphy-pagination a,
+.calligraphy-pagination button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0.2em 0.6em;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  color: var(--accent);
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.calligraphy-pagination a[aria-disabled] {
+  color: var(--muted);
+  opacity: 0.7;
+  cursor: default;
+}
+
+.calligraphy-pagination form,
+.calligraphy-pagination label {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.calligraphy-pagination input {
+  box-sizing: border-box;
+  width: 4rem;
+  min-height: 44px;
+  padding-inline: 0.35rem;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+}
+
+.calligraphy-page {
   margin: 0;
 }
 
-.calligraphy-samples img {
+.calligraphy-page img {
   display: block;
   max-width: 100%;
   height: auto;
   background: #e3ddd0;
 }
 
-.calligraphy-samples figcaption {
+.calligraphy-page figcaption {
   margin: 0.65rem 0 0;
   color: var(--muted);
   font-size: 0.875rem;
@@ -192,6 +248,10 @@
 
 @media (max-width: 560px) {
   .calligraphy-mast,
-  .calligraphy-grid,
-  .calligraphy-samples { grid-template-columns: minmax(0, 1fr); }
+  .calligraphy-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 360px) {
+  .calligraphy-pagination { column-gap: 0.45rem; font-size: 0.875rem; }
+  .calligraphy-pagination input { width: 3rem; }
 }
