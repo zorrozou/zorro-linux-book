@@ -61,7 +61,8 @@ h1,h2,p {margin-block:0}
 .work-head .kicker {font-size:10px;letter-spacing:.11em}
 .wiki,.full-image {font-size:13px;color:var(--accent);text-underline-offset:4px;white-space:nowrap}
 .wiki:hover,.full-image:hover,.enter:hover {text-decoration:underline}
-#stage {position:relative;isolation:isolate;overflow:hidden;min-height:0;background:radial-gradient(ellipse at 48% 38%,#495048,#2b332e 65%,#1a211c);touch-action:none;cursor:grab;user-select:none}
+#stage {position:relative;isolation:isolate;overflow:hidden;min-height:0;background:radial-gradient(ellipse at 48% 38%,#495048,#2b332e 65%,#1a211c)}
+#stage.interactive {touch-action:none;cursor:grab;user-select:none}
 #stage.dragging {cursor:grabbing}
 #stage canvas,.fallback {width:100%;height:100%;display:block;position:absolute;inset:0}
 .fallback {object-fit:contain;position:absolute;inset:0;padding:1.2%;z-index:1}
@@ -71,11 +72,24 @@ h1,h2,p {margin-block:0}
 .label-strip {min-height:65px;padding-block:9px}
 .label-strip>div:first-child>span {font:500 13px var(--serif)}
 .hint {font-size:12px;color:#65695e}
+#stage.interactive + .label-strip .hint-static,
+#stage:not(.interactive) + .label-strip .hint-interactive,
+.touch-hint,
+.pan-tools .touch-mode {display:none}
+#stage:focus-visible {outline:2px solid var(--copper);outline-offset:-6px}
 .pan-tools {margin-left:auto;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.pan-actions {display:flex;gap:7px}
 .pan-tools button,.pan-tools label {font-size:12px}
 .pan-tools button {background:none;border:1px solid var(--rule);color:var(--ink);padding:4px 12px;min-height:36px;cursor:pointer}
+.pan-tools .touch-mode[aria-pressed=true] {background:var(--ink);color:var(--ivory);border-color:var(--ink)}
 .pan-tools label {display:flex;align-items:center;gap:6px}
 .pan-tools input {width:clamp(76px,13vw,190px);accent-color:var(--accent)}
+@media(any-pointer:coarse) {
+  .touch-hint,.pan-tools .touch-mode {display:inline-block}
+  .mouse-hint {display:none}
+  .pan-tools button,.pan-tools label {min-height:44px}
+  .pan-tools input {height:36px}
+}
 @media(max-width:680px) {
   .mast-inner,.overture-inner,.collection,.end {width:calc(100% - 38px)}
   .mast-inner {min-height:51px}
@@ -96,12 +110,17 @@ h1,h2,p {margin-block:0}
   .pan-tools input {width:35vw}
   .hint {font-size:11px}
 }
+@media(max-width:410px) {
+  .pan-tools {gap:8px}
+  .pan-tools button {padding-inline:8px}
+  .pan-tools input {width:clamp(70px,27vw,112px)}
+}
 @media(max-height:490px) and (orientation:landscape) {
   .viewer .mast-inner {min-height:32px}
   .viewer .mast nav a {min-height:32px}
   .work-head {padding-block:3px}
   .work-head h1 {font-size:18px}
   .label-strip {min-height:32px;padding-block:3px}
-  .hint {display:none}
+  .hint-interactive {display:none}
 }
 @media(prefers-reduced-motion:reduce) {.art-window img{transition:none}}

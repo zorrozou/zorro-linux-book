@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="780" height="329" viewBox="0 0 780 329" role="img" aria-labelledby="title">
+  <title id="title">主要 IPv4 / IPv6 Netfilter 钩子</title>
+  <style>
+    svg { --ink:#263830; --paper:#fcfbf4; --sage:#e0ebdc; --sand:#f2e7d4; --line:#8f9b87; --green:#42654e; font-family:system-ui,"PingFang SC","Microsoft YaHei",sans-serif }
+  </style>
+  <defs><marker id="arrow" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4L0 8Z" fill="#42654e"/></marker></defs>
+  <rect x="1" y="1" width="778" height="327" rx="15" fill="#f7f5e9" stroke="#a3ad9b" stroke-width="2"/>
+  <text x="390" y="36" fill="var(--ink)" text-anchor="middle" font-size="23">主要 IPv4 / IPv6 Netfilter 钩子</text>
+  <text x="38" y="73" fill="var(--ink)" text-anchor="start" font-size="18">接收</text>
+  <polyline points="78,67 127,67" fill="none" stroke="var(--green)" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <rect x="132" y="45" width="151" height="43" rx="9" fill="var(--sage)" stroke="var(--line)" stroke-width="2"/>
+  <text x="207" y="71" fill="var(--ink)" text-anchor="middle" font-size="16">PREROUTING</text>
+  <polyline points="284,66 322,66" fill="none" stroke="var(--green)" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <rect x="327" y="45" width="129" height="43" rx="9" fill="var(--paper)" stroke="var(--line)" stroke-width="2"/>
+  <text x="391" y="72" fill="var(--ink)" text-anchor="middle" font-size="19">路由判断</text>
+  <polyline points="391,89 391,118 223,118 223,151" fill="none" stroke="var(--green)" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <polyline points="391,118 555,118 555,151" fill="none" stroke="var(--green)" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <rect x="154" y="155" width="138" height="43" rx="9" fill="var(--paper)" stroke="var(--line)" stroke-width="2"/>
+  <text x="223" y="182" fill="var(--ink)" text-anchor="middle" font-size="18">INPUT</text>
+  <polyline points="224,198 224,224" fill="none" stroke="var(--green)" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <rect x="154" y="228" width="138" height="44" rx="9" fill="var(--sand)" stroke="var(--line)" stroke-width="2"/>
+  <text x="223" y="256" fill="var(--ink)" text-anchor="middle" font-size="19">本机进程</text>
+  <rect x="481" y="155" width="149" height="43" rx="9" fill="var(--paper)" stroke="var(--line)" stroke-width="2"/>
+  <text x="555" y="182" fill="var(--ink)" text-anchor="middle" font-size="18">FORWARD</text>
+  <polyline points="555,199 555,225" fill="none" stroke="var(--green)" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <rect x="481" y="228" width="149" height="44" rx="9" fill="var(--sage)" stroke="var(--line)" stroke-width="2"/>
+  <text x="555" y="255" fill="var(--ink)" text-anchor="middle" font-size="16">POSTROUTING</text>
+  <polyline points="631,250 657,250" fill="none" stroke="var(--green)" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <rect x="661" y="228" width="96" height="44" rx="9" fill="var(--sand)" stroke="var(--line)" stroke-width="2"/>
+  <text x="709" y="256" fill="var(--ink)" text-anchor="middle" font-size="17">出口 qdisc</text>
+  <polyline points="292,250 342,250" fill="none" stroke="var(--green)" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <rect x="347" y="228" width="101" height="44" rx="9" fill="var(--paper)" stroke="var(--line)" stroke-width="2"/>
+  <text x="397" y="255" fill="var(--ink)" text-anchor="middle" font-size="17">OUTPUT</text>
+  <polyline points="449,250 477,250" fill="none" stroke="var(--green)" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <text x="390" y="309" fill="var(--ink)" text-anchor="middle" font-size="17">图示主要钩子。转发路径与本机产生的出站路径在 POSTROUTING 汇合。</text>
+</svg>

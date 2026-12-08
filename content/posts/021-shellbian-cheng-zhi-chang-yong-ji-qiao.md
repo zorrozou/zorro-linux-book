@@ -4,6 +4,8 @@ date: 2016-06-20T09:40:56+08:00
 dateSource: km
 draft: false
 categories: ["Shell编程"]
+series: ["Shell"]
+seriesOrder: 6
 ---
 
 # SHELL编程之常用技巧

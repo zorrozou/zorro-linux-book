@@ -4,6 +4,8 @@ date: 2016-01-12T15:23:13+08:00
 dateSource: km
 draft: false
 categories: ["Cgroup"]
+series: ["Cgroup"]
+seriesOrder: 3
 ---
 
 # Cgroup - Linux内存资源管理

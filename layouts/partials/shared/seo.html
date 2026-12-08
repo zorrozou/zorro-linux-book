@@ -1,0 +1,26 @@
+{{- $page := .page -}}
+{{- $title := .title | default (printf "%s · 视差手记" $page.Title) -}}
+{{- $description := .description | default $page.Description | default site.Params.description -}}
+{{- $image := .image | default $page.Params.shareImage | default "home-orbit/media/earth.webp" | absURL -}}
+{{- $kind := "website" -}}
+{{- if and $page.IsPage (eq $page.Section "posts") -}}
+  {{- $kind = "article" -}}
+  {{- $description = partial "posts/description.html" $page -}}
+  {{- $cover := partial "posts/cover.html" $page -}}
+  {{- $image = ($cover.image | fingerprint).Permalink -}}
+{{- end -}}
+<title>{{ $title }}</title>
+<meta name="description" content="{{ $description }}">
+{{- if eq $page.Kind "404" }}
+<meta name="robots" content="noindex">
+{{- else }}
+<link rel="canonical" href="{{ $page.Permalink }}">
+<meta property="og:site_name" content="视差手记 · Parallax">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:type" content="{{ $kind }}">
+<meta property="og:title" content="{{ $title }}">
+<meta property="og:description" content="{{ $description }}">
+<meta property="og:url" content="{{ $page.Permalink }}">
+<meta property="og:image" content="{{ $image }}">
+<meta name="twitter:card" content="summary_large_image">
+{{- end }}

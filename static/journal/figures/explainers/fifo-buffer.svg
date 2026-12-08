@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="780" height="217" viewBox="0 0 780 217" role="img" aria-labelledby="title">
+  <title id="title">FIFO 缓冲区</title>
+  <style>
+    svg { --ink:#263830; --paper:#fcfbf4; --sage:#e0ebdc; --sand:#f2e7d4; --line:#8f9b87; --green:#42654e; font-family:system-ui,"PingFang SC","Microsoft YaHei",sans-serif }
+  </style>
+  <defs><marker id="arrow" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4L0 8Z" fill="#42654e"/></marker></defs>
+  <rect x="1" y="1" width="778" height="215" rx="15" fill="#f7f5e9" stroke="#a3ad9b" stroke-width="2"/>
+  <text x="390" y="36" fill="var(--ink)" text-anchor="middle" font-size="23">FIFO 缓冲区</text>
+  <rect x="29" y="82" width="130" height="55" rx="9" fill="var(--sage)" stroke="var(--line)" stroke-width="2"/>
+  <text x="94" y="115" fill="var(--ink)" text-anchor="middle" font-size="19">请求进入</text>
+  <polyline points="160,109 213,109" fill="none" stroke="var(--green)" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <rect x="217" y="78" width="345" height="63" rx="9" fill="var(--paper)" stroke="var(--line)" stroke-width="2"/>
+  <text x="389" y="116" fill="var(--ink)" text-anchor="middle" font-size="22"></text>
+  <rect x="235" y="89" width="60" height="41" rx="9" fill="var(--sage)" stroke="var(--line)" stroke-width="2"/>
+  <text x="265" y="115" fill="var(--ink)" text-anchor="middle" font-size="20">4</text>
+  <rect x="316" y="89" width="60" height="41" rx="9" fill="var(--sage)" stroke="var(--line)" stroke-width="2"/>
+  <text x="346" y="115" fill="var(--ink)" text-anchor="middle" font-size="20">3</text>
+  <rect x="397" y="89" width="60" height="41" rx="9" fill="var(--sage)" stroke="var(--line)" stroke-width="2"/>
+  <text x="427" y="115" fill="var(--ink)" text-anchor="middle" font-size="20">2</text>
+  <rect x="478" y="89" width="60" height="41" rx="9" fill="var(--sage)" stroke="var(--line)" stroke-width="2"/>
+  <text x="508" y="115" fill="var(--ink)" text-anchor="middle" font-size="20">1</text>
+  <polyline points="563,109 608,109" fill="none" stroke="var(--green)" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <rect x="612" y="82" width="140" height="55" rx="9" fill="var(--sand)" stroke="var(--line)" stroke-width="2"/>
+  <text x="682" y="115" fill="var(--ink)" text-anchor="middle" font-size="19">后端处理</text>
+  <text x="389" y="184" fill="var(--ink)" text-anchor="middle" font-size="20">请求从队尾加入。队首的 1 最先离开。</text>
+</svg>

@@ -1,0 +1,17 @@
+{{- $page := . -}}
+{{- $sections := slice -}}
+{{- $titles := slice -}}
+{{- range findRESubmatch `(?is)<h[1-6]\b([^>]*)>(.*?)</h[1-6]>` $page.Content -}}
+  {{- $title := index . 2 | plainify | htmlUnescape | strings.TrimSpace -}}
+  {{- if $title -}}
+    {{- $titles = $titles | append $title -}}
+    {{- with findRESubmatch `\bid="([^"]+)"` (index . 1) 1 -}}
+      {{- $id := index (index . 0) 1 | htmlUnescape -}}
+      {{- $sections = $sections | append (dict "t" $title "id" $id) -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- $categories := delimit ($page.Params.categories | default slice) " " -}}
+{{- $tags := delimit ($page.Params.tags | default slice) " " -}}
+{{- $metadata := delimit (slice $page.Title $categories $tags (default "" $page.Params.summary) $page.Description) " " -}}
+{{- return (dict "metadata" $metadata "text" (printf "%s %s" $metadata (delimit $titles " ")) "sections" $sections) -}}

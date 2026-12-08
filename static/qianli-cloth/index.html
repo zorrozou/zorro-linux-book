@@ -5,8 +5,16 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#181c19">
   <title>千里江山图 · 视差手记</title>
+  <meta name="description" content="徐徐展开王希孟的青绿山水，在卷中看舟桥、楼阁与层层远山。">
+  <link rel="canonical" href="https://zorrozou.online/qianli-cloth/">
+  <meta property="og:title" content="千里江山图 · 视差手记">
+  <meta property="og:description" content="徐徐展开王希孟的青绿山水，在卷中看舟桥、楼阁与层层远山。">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://zorrozou.online/qianli-cloth/">
+  <meta property="og:image" content="https://zorrozou.online/paintings/assets/thumb_qianli.jpg">
+  <meta property="og:site_name" content="视差手记">
   <link rel="stylesheet" href="/home-orbit/type/han-v1.css">
-  <link rel="stylesheet" href="/collection-ui/collection.css?v=type1">
+  <link rel="stylesheet" href="/collection-ui/collection.css?v=scroll1">
   <script type="importmap">{"imports":{"three":"/collection-ui/vendor/three.module.min.js"}}</script>
 </head>
 <body class="viewer" data-aspect="24.983750" data-format="handscroll">
@@ -14,18 +22,22 @@
 <main class="exhibition">
   <header class="work-head"><div><p class="kicker">绢本之上 · 北宋 / 王希孟</p><h1>千里江山图</h1></div>
     <a class="wiki" target="_blank" rel="noopener noreferrer" href="https://zh.wikipedia.org/wiki/%E5%8D%83%E9%87%8C%E6%B1%9F%E5%B1%B1%E5%9B%BE">关于此画 ↗</a></header>
-  <div id="stage" aria-label="千里江山图互动展台">
+  <div id="stage" aria-label="千里江山图展台" role="region">
     <img class="fallback" src="./assets/painting_mobile.jpg" alt="千里江山图全图">
     <span id="loading" role="status" hidden>正在铺展画卷…</span>
     <div id="error" role="status" hidden></div>
   </div>
   <footer class="label-strip"><div><span>绢本青绿设色 · 故宫博物院藏</span>
-    <p class="hint">按住画面拖动，松手后画面会轻轻回弹。</p></div>
+    <p class="hint hint-static">当前显示全图。选择「看原图」可放大细看。</p>
+    <p class="hint hint-interactive" id="stage-hint"><span class="touch-hint">左右滑动展卷，点「拖拽绢面」可体验回弹。</span><span class="mouse-hint">滚动展卷，拖动画面可体验回弹。也可用方向键移动。</span></p></div>
     <div class="pan-tools" hidden>
-      <button type="button" id="play-scroll" aria-pressed="false">自动展卷</button>
-      <label>卷轴位置 <input id="scroll-position" type="range" min="0" max="1000" step="1" value="0"></label>
+      <div class="pan-actions">
+        <button type="button" id="play-scroll" aria-pressed="false">自动展卷</button>
+        <button type="button" class="touch-mode" id="touch-mode" aria-pressed="false">拖拽绢面</button>
+      </div>
+      <label>卷轴位置 <input id="scroll-position" type="range" min="0" max="1000" step="1" value="0" aria-valuetext="0%"></label>
     </div><a class="full-image" href="./assets/painting.jpg">看原图 ↗</a>
   </footer>
 </main>
-<script type="module" src="/collection-ui/open-viewer.js"></script>
+<script type="module" src="/collection-ui/open-viewer.js?v=scroll1"></script>
 </body></html>

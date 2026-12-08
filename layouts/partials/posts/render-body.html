@@ -9,8 +9,15 @@
 {{ $body = replaceRE `(?s)<hr\s*/?>\s*<p>版权声明[：:]</p>(.*?)<hr\s*/?>` `<details class="article-rights"><summary>版权与转载说明</summary><div>$1</div></details>` $body }}
 {{/* Older Markdown and hand-authored HTML use different image paths. Restore only known originals, keeping captions and links. */}}
 {{ range $source, $original := site.Data.articlefigures }}
-  {{ $body = replace $body (printf `src="%s"` $source) (printf `loading="lazy" src="%s"` (relURL (printf "journal/figures/%s" $original))) }}
+  {{ $attribute := printf `src="%s"` $source }}
+  {{ if in $body $attribute }}
+    {{ $path := printf "journal/figures/%s" $original }}
+    {{ $size := imageConfig (printf "static/%s" $path) }}
+    {{ $body = replace $body $attribute (printf `loading="lazy" decoding="async" width="%d" height="%d" src="%s"` $size.Width $size.Height (relURL $path)) }}
+  {{ end }}
 {{ end }}
+{{/* The imported HTTP avatar fails on HTTPS pages; the masthead and source attribution carry the author's credit. */}}
+{{ $body = replaceRE `(?s)<p>\s*<img src="http://ww1\.sinaimg\.cn/mw690/6673053fgw1f31zfw1dprj20by0by0tc\.jpg"[^>]*>\s*</p>` "" $body }}
 {{ $body = replace $body `src="/Users/zorro/Desktop/Linux-storage-stack-diagram_v4.0.png"` `loading="lazy" src="https://www.thomas-krenn.com/de/wikiDE/images/b/ba/Linux-storage-stack-diagram_v4.0.png"` }}
 {{ $body = replaceRE `<img src="/Users/zorro/Desktop/sed.png"[^>]*>` `<span class="figure-unavailable">原文此处的 sed 配图暂缺。</span>` $body }}
 {{/* The author's blog moved. Keep imported attribution links on the current journal. */}}

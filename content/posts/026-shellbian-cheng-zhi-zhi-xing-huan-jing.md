@@ -4,6 +4,8 @@ date: 2016-05-30T09:32:38+08:00
 dateSource: km
 draft: false
 categories: ["Shell编程"]
+series: ["Shell"]
+seriesOrder: 5
 ---
 
 # SHELL编程之执行环境

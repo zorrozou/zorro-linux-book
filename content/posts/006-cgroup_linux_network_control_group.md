@@ -4,6 +4,8 @@ date: 2016-02-17T09:53:56+08:00
 dateSource: km
 draft: false
 categories: ["Cgroup"]
+series: ["Cgroup"]
+seriesOrder: 6
 ---
 
 # Cgroup - Linux的网络资源隔离
@@ -98,7 +100,7 @@ pfifo_fast实现了一个类似上述描述的队列规则，区别是它实现�
 
 pfifo_fast队列处理过程如图所示：
 
-![pfifo_fast](http://linux-ip.net/articles/Traffic-Control-HOWTO/images/pfifo_fast-qdisc.png)
+<figure class="article-diagram"><img src="/journal/figures/explainers/pfifo-fast.svg" alt="pfifo_fast 按优先级将包分入三个 FIFO；调度时依次检查 Band 0、1、2，只从第一个非空队列取包。" width="780" height="302" loading="lazy" decoding="async"><figcaption><a href="/journal/figures/explainers/pfifo-fast.svg">查看大图</a></figcaption></figure>
 
 pfifo_fast一般情况下是内核对网卡默认选择的qdisc，它虽然提供了简单的优先级分类的支持，但是并没有提供可供修改的参数，就是说默认的优先级分类设置不能更改，也没有提供相关限速的功能。这个队列规则在一般情况下工作的都很稳定，但是最近Linux已经开始放弃使用这个qd作为默认的队列规则而改用一种叫做fq_codel的qdisc了。主要原因是，由于移动互联网的广泛应用，一种叫做Bufferbloat的现象影响越来越大了。
 
@@ -109,7 +111,7 @@ Bufferbloat现象最初是用来形容在一个分组交换网络上，路由器
 后来我们发现，Bufferbloat这种现象比较广泛的存在在各种系统中，只要系统中使用了类似队列、缓存等机制的时候，就在某些极端状态下出现这种类似雪崩的现象。我们简要描述一下这个状态。我们先简单构建一个试用buffer的场景，如图所示：
 
 
-![fifo](http://linux-ip.net/articles/Traffic-Control-HOWTO/images/fifo-qdisc.png)
+<figure class="article-diagram"><img src="/journal/figures/explainers/fifo-buffer.svg" alt="FIFO 缓冲区：新请求从队尾加入，后端从队首依次处理。" width="780" height="217" loading="lazy" decoding="async"><figcaption><a href="/journal/figures/explainers/fifo-buffer.svg">查看大图</a></figcaption></figure>
 
 根据图的描述，我们假定这个简单的fifo就是我们要的buffer系统，它在两个处理过程之间充当缓冲区的作用。每个请求从队列的上面进入排队，然后依次被下面的处理程序处理。大家应该知道buffer的作用：一个缓冲器的作用主要是弥补两个处理系统之间的速度差异，能够在一定程度的请求速度抖动的时候缓解处理速度慢而导致的请求失败。假设，后段处理请求的速度为1000个/s，每个请求平均长度为100byte，队列长队为1Mbyte，此时，如果请求突然增加到了2000个/s，那么这个压力直接压给后端是处理不过来的，每秒钟就要丢弃1000个包。所以我们使用一个buffer，可以让这一秒钟来的请求先处理1000个，然后有1000个排在队列中，下一秒处理。只要来的请求的抖动范围还算正常，我们的系统将会工作的良好，没有失败的请求。
 
@@ -352,7 +354,7 @@ quantum取值的大小决定了调度周期的粒度，所以也就决定了调�
 
 SFQ的结构如下：
 
-![SFQ](http://linux-ip.net/articles/Traffic-Control-HOWTO/images/sfq-qdisc.png)
+<figure class="article-diagram"><img src="/journal/figures/explainers/sfq.svg" alt="SFQ 将流哈希到多个 FIFO 桶，并轮流服务非空桶。同一个桶可能容纳多个流。" width="780" height="302" loading="lazy" decoding="async"><figcaption><a href="/journal/figures/explainers/sfq.svg">查看大图</a></figcaption></figure>
 
 
 ### PIE比例积分控制队列
@@ -482,7 +484,7 @@ limit 确定最多有多少数据（字节数）在队列中等待可用令牌�
 
 以上为引用原文内容，请原谅我的懒惰。TBF结构图如下：
 
-![TBF](http://linux-ip.net/articles/Traffic-Control-HOWTO/images/tbf-qdisc.png)
+<figure class="article-diagram"><img src="/journal/figures/explainers/tbf.svg" alt="TBF 按配置补充令牌。队首包拿到足够令牌后发送，等候队列已满时丢弃新包。" width="780" height="305" loading="lazy" decoding="async"><figcaption><a href="/journal/figures/explainers/tbf.svg">查看大图</a></figcaption></figure>
 
 ### 分类(class)、过滤器(filter)以及HTB
 
@@ -561,7 +563,7 @@ default参数的含义就是，默认数据包都走标记为30的类（class）
 
 关于这些知识的介绍，大家依然可以在[LARTC](http://www.lartc.org/LARTC-zh_CN.GB2312.pdf)上找到更详细的讲解。根据上面的命令，我们再参照结构图来理解一下HTB：
 
-![HTB](http://linux-ip.net/articles/Traffic-Control-HOWTO/images/htb-borrow.png)
+<figure class="article-diagram"><img src="/journal/figures/explainers/htb.svg" alt="HTB 中两个子类共享父类总带宽，可借用父类余量，发送速率仍受各自 ceil 上限限制。" width="780" height="305" loading="lazy" decoding="async"><figcaption><a href="/journal/figures/explainers/htb.svg">查看大图</a></figcaption></figure>
 
 
 ### 使用cgroup限制网络流量
@@ -669,9 +671,11 @@ default参数的含义就是，默认数据包都走标记为30的类（class）
 ### 最后
 
 终于，我的Cgroup系列四部曲算是告一段落了。实际上Linux的Cgroup除了CPU、内存、IO和网络的资源管理以外，还有一些其它的配置，比如针对设备文件的访问控制和freezer机制等功能，但是这些功能都相对比较简单，个人认为没必要过多介绍了，大家要用的时候自己找帮助即可。
-最后的最后，还是奉送一张Linux网络相关的数据包处理流程图，从这张图上大家可以清晰的看到qdisc的作用位置和其根iptables的作用关系。[原图链接在此](http://ebtables.netfilter.org/br_fw_ia/PacketFlow.png)。
+下图按 [Netfilter 钩子文档](https://www.netfilter.org/projects/nftables/manpage.html) 重绘了主要的 IPv4 和 IPv6 钩子。本文示例中，防火墙在本机输出的 OUTPUT 链标记数据包，随后由出口 qdisc 的分类过滤器读取标记。
 
-![Netfilter-packet-flow](http://img1.51cto.com/attachment/201306/140855493.png)
+前文的队列与整形图参考 [Traffic Control HOWTO](https://tldp.org/HOWTO/html_single/Traffic-Control-HOWTO/) 重新绘制。
+
+<figure class="article-diagram"><img src="/journal/figures/explainers/netfilter.svg" alt="入站包经过 PREROUTING 和路由判断后进入 INPUT 或 FORWARD；本机发送经过 OUTPUT，转发和本机发送均经过 POSTROUTING。" width="780" height="329" loading="lazy" decoding="async"><figcaption><a href="/journal/figures/explainers/netfilter.svg">查看大图</a></figcaption></figure>
 
 
 ----------------------------------

@@ -6,12 +6,12 @@
     <h1>{{ index $names .Data.Plural | default .Title }}</h1>
   </div></header>
   <div class="wrap press-register">
-    <nav class="press-tax-nav" aria-label="索引类型"><a href="{{ "posts/" | relURL }}#article-list">全部文章</a><a href="{{ "categories/" | relURL }}" {{ if eq .Data.Plural "categories" }}aria-current="page"{{ end }}>主题</a><a href="{{ "tags/" | relURL }}" {{ if eq .Data.Plural "tags" }}aria-current="page"{{ end }}>标签</a></nav>
+    <nav class="press-tax-nav" aria-label="索引类型"><a href="{{ "posts/" | relURL }}#article-list">全部文章</a><a href="{{ "categories/" | relURL }}" {{ if eq .Data.Plural "categories" }}aria-current="page"{{ end }}>主题</a><a href="{{ "tags/" | relURL }}" {{ if eq .Data.Plural "tags" }}aria-current="page"{{ end }}>标签</a><a href="{{ "series/" | relURL }}" {{ if eq .Data.Plural "series" }}aria-current="page"{{ end }}>系列</a></nav>
     {{ $count := 0 }}
-    <ul class="press-tax-grid{{ if eq .Data.Plural "categories" }} press-illustrated-topics{{ end }}">
+    <ul class="press-tax-grid{{ if eq .Data.Plural "categories" }} press-illustrated-topics{{ else if eq .Data.Plural "series" }} press-series-grid{{ end }}">
       {{ range .Data.Terms.Alphabetical }}{{ $real := where .Pages "Params.categories" "ne" nil }}{{ if len $real }}
         {{ $count = add $count 1 }}
-        <li><a href="{{ .Page.RelPermalink }}">{{ if eq $.Data.Plural "categories" }}{{ range first 1 $real.ByDate.Reverse }}{{ partial "posts/art.html" (dict "page" . "variant" "card") }}{{ end }}{{ end }}<strong>{{ .Page.LinkTitle }}</strong><span>{{ len $real }} 篇 <i aria-hidden="true">↗</i></span></a></li>
+        <li><a href="{{ .Page.RelPermalink }}">{{ if eq $.Data.Plural "categories" }}{{ range first 1 $real.ByDate.Reverse }}{{ partial "posts/art.html" (dict "page" . "variant" "card") }}{{ end }}{{ end }}<strong>{{ .Page.LinkTitle }}</strong>{{ if eq $.Data.Plural "series" }}<p>{{ .Page.Description }}</p>{{ end }}<span>{{ len $real }} 篇 <i aria-hidden="true">↗</i></span></a></li>
       {{ end }}{{ end }}
     </ul>
     {{ if eq $count 0 }}<p class="press-no-series">目前尚未收录系列文章。<a href="{{ "categories/" | relURL }}">浏览现有主题 ↗</a></p>{{ end }}

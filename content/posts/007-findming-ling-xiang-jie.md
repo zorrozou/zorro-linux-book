@@ -4,6 +4,8 @@ date: 2016-07-13T09:00:13+08:00
 dateSource: km
 draft: false
 categories: ["Shell编程"]
+series: ["Shell"]
+seriesOrder: 7
 ---
 
 # find命令详解

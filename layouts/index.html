@@ -4,8 +4,7 @@
 {{- $vocab := site.Params.vocabURL -}}
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>视差手记 · Parallax</title>
-  <meta name="description" content="视差手记（Parallax）是穷佐罗的技术手记和个人作品集。阅读 Linux 内核与 AI 工程文章，在侧耳练习英语，进入太阳系、四季、化学与宋元书画的交互实验。">
+  {{ partial "shared/seo.html" (dict "page" . "title" "视差手记 · Parallax" "description" "视差手记（Parallax）是穷佐罗的技术手记和个人作品集。阅读 Linux 内核与 AI 工程文章，在侧耳练习英语，进入太阳系、四季、化学与宋元书画的交互实验。") }}
   <meta name="theme-color" content="#141614">
   <link rel="icon" href="{{ "home-orbit/media/mark.png" | relURL }}">
   <link rel="alternate" type="application/rss+xml" title="视差手记" href="{{ "index.xml" | relURL }}">
@@ -14,7 +13,7 @@
   <link rel="stylesheet" href="{{ "home-orbit/type/han-v1.css" | relURL }}">
   <link rel="stylesheet" href="{{ "home-orbit/shell.css" | relURL }}?v=261203-type1">
   <link rel="stylesheet" href="{{ "home-orbit/atlas.css" | relURL }}?v=261207-ceer">
-  <script defer src="{{ "home-orbit/home.js" | relURL }}?v=261203-dates"></script>
+  <script defer src="{{ "home-orbit/home.js" | relURL }}?v=261208"></script>
 </head>
 <body class="home-page" id="top">
 <a class="skip" href="#main">跳到正文</a>

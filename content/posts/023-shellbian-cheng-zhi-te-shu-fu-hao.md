@@ -4,6 +4,8 @@ date: 2016-06-06T10:15:09+08:00
 dateSource: km
 draft: false
 categories: ["Shell编程"]
+series: ["Shell"]
+seriesOrder: 2
 ---
 
 # SHELL编程之特殊符号

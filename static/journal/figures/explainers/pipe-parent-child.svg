@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="780" height="267" viewBox="0 0 780 267" role="img" aria-labelledby="title">
+  <title id="title">父进程写入，子进程读出</title>
+  <style>
+    svg { --ink:#263830; --paper:#fcfbf4; --sage:#e0ebdc; --sand:#f2e7d4; --line:#8f9b87; --green:#42654e; font-family:system-ui,"PingFang SC","Microsoft YaHei",sans-serif }
+  </style>
+  <defs><marker id="arrow" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4L0 8Z" fill="#42654e"/></marker></defs>
+  <rect x="1" y="1" width="778" height="265" rx="15" fill="#f7f5e9" stroke="#a3ad9b" stroke-width="2"/>
+  <text x="390" y="36" fill="var(--ink)" text-anchor="middle" font-size="23">父进程写入，子进程读出</text>
+  <rect x="34" y="67" width="194" height="48" rx="9" fill="var(--sage)" stroke="var(--line)" stroke-width="2"/>
+  <text x="131" y="97" fill="var(--ink)" text-anchor="middle" font-size="20">父进程</text>
+  <rect x="552" y="67" width="194" height="48" rx="9" fill="var(--sage)" stroke="var(--line)" stroke-width="2"/>
+  <text x="649" y="97" fill="var(--ink)" text-anchor="middle" font-size="20">子进程</text>
+  <rect x="34" y="147" width="194" height="50" rx="9" fill="var(--paper)" stroke="var(--line)" stroke-width="2"/>
+  <text x="131" y="178" fill="var(--ink)" text-anchor="middle" font-size="20">保留 fd[1]</text>
+  <polyline points="228,172 279,172" fill="none" stroke="var(--green)" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <rect x="284" y="147" width="211" height="50" rx="9" fill="var(--sand)" stroke="var(--line)" stroke-width="2"/>
+  <text x="389" y="178" fill="var(--ink)" text-anchor="middle" font-size="20">内核管道缓冲区</text>
+  <polyline points="495,172 547,172" fill="none" stroke="var(--green)" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <rect x="552" y="147" width="194" height="50" rx="9" fill="var(--paper)" stroke="var(--line)" stroke-width="2"/>
+  <text x="649" y="178" fill="var(--ink)" text-anchor="middle" font-size="20">保留 fd[0]</text>
+  <text x="132" y="222" fill="var(--ink)" text-anchor="middle" font-size="19">关闭 fd[0]</text>
+  <text x="650" y="222" fill="var(--ink)" text-anchor="middle" font-size="19">关闭 fd[1]</text>
+</svg>

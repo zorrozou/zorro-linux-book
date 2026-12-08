@@ -1,0 +1,29 @@
+{{- $posts := partial "posts-real.html" . -}}
+{{- if eq .Kind "taxonomy" -}}
+  {{- $posts = .Pages.ByDate.Reverse -}}
+{{- else if not .IsHome -}}
+  {{- $posts = where .RegularPages.ByDate.Reverse "Params.categories" "ne" nil -}}
+{{- end -}}
+{{- $feedTitle := .Title -}}
+{{- if not .IsHome -}}{{- $feedTitle = printf "%s · %s" .Title site.Title -}}{{- end -}}
+{{- printf "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\"?>" | safeHTML }}
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>{{ $feedTitle }}</title>
+    <link>{{ .Permalink }}</link>
+    <description>{{ .Description | default site.Params.description }}</description>
+    <language>zh-cn</language>
+    {{ with $posts }}<lastBuildDate>{{ (index . 0).Date.Format "Mon, 02 Jan 2006 15:04:05 -0700" }}</lastBuildDate>{{ end }}
+    {{ with .OutputFormats.Get "rss" }}<atom:link href="{{ .Permalink }}" rel="self" type="application/rss+xml"/>{{ end }}
+    {{ range $posts }}
+    <item>
+      <title>{{ .Title }}</title>
+      <link>{{ .Permalink }}</link>
+      <guid>{{ .Permalink }}</guid>
+      <pubDate>{{ .Date.Format "Mon, 02 Jan 2006 15:04:05 -0700" }}</pubDate>
+      <description>{{ if and .IsPage (eq .Section "posts") }}{{ partial "posts/description.html" . }}{{ else }}{{ .Description }}{{ end }}</description>
+      {{ range .Params.categories }}<category>{{ . }}</category>{{ end }}
+    </item>
+    {{ end }}
+  </channel>
+</rss>

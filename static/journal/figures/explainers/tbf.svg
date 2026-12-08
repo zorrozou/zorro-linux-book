@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="780" height="305" viewBox="0 0 780 305" role="img" aria-labelledby="title">
+  <title id="title">TBF 令牌桶整形</title>
+  <style>
+    svg { --ink:#263830; --paper:#fcfbf4; --sage:#e0ebdc; --sand:#f2e7d4; --line:#8f9b87; --green:#42654e; font-family:system-ui,"PingFang SC","Microsoft YaHei",sans-serif }
+  </style>
+  <defs><marker id="arrow" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4L0 8Z" fill="#42654e"/></marker></defs>
+  <rect x="1" y="1" width="778" height="303" rx="15" fill="#f7f5e9" stroke="#a3ad9b" stroke-width="2"/>
+  <text x="390" y="36" fill="var(--ink)" text-anchor="middle" font-size="23">TBF 令牌桶整形</text>
+  <rect x="297" y="54" width="188" height="51" rx="9" fill="var(--sage)" stroke="var(--line)" stroke-width="2"/>
+  <text x="391" y="84" fill="var(--ink)" text-anchor="middle" font-size="17">令牌按设定速率补充</text>
+  <polyline points="391,105 391,136" fill="none" stroke="var(--green)" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <rect x="28" y="143" width="132" height="58" rx="9" fill="var(--sage)" stroke="var(--line)" stroke-width="2"/>
+  <text x="94" y="178" fill="var(--ink)" text-anchor="middle" font-size="20">数据包</text>
+  <polyline points="160,172 208,172" fill="none" stroke="var(--green)" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <rect x="212" y="143" width="357" height="58" rx="9" fill="var(--paper)" stroke="var(--line)" stroke-width="2"/>
+  <text x="390" y="179" fill="var(--ink)" text-anchor="middle" font-size="21">队首包获得所需令牌后发送</text>
+  <polyline points="570,172 617,172" fill="none" stroke="var(--green)" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <rect x="621" y="143" width="132" height="58" rx="9" fill="var(--sand)" stroke="var(--line)" stroke-width="2"/>
+  <text x="687" y="178" fill="var(--ink)" text-anchor="middle" font-size="20">发送</text>
+  <text x="390" y="241" fill="var(--ink)" text-anchor="middle" font-size="20">令牌不足时等待补充，桶容量限制可用令牌。</text>
+  <text x="390" y="271" fill="var(--ink)" text-anchor="middle" font-size="20">等待队列达到设定上限后，新包被丢弃。</text>
+</svg>

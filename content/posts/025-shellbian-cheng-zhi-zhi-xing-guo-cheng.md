@@ -4,6 +4,8 @@ date: 2016-05-23T10:53:58+08:00
 dateSource: km
 draft: false
 categories: ["Shell编程"]
+series: ["Shell"]
+seriesOrder: 4
 ---
 
 # SHELL编程之执行过程

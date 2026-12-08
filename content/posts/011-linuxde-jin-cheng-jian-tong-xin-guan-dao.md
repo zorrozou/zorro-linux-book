@@ -134,11 +134,11 @@ Linux系统无论对于命名管道和匿名管道，底层都用的是同一种
 
 这个程序创建了一个管道，并且对管道写了一个字符串之后从管道读取，并打印在标准输出上。用一个图来说明这个程序的状态就是这样的：
 
-![pipe1](http://www.ahlinux.com/uploadfile/2014/1202/20141202024329672.png)
+<figure class="article-diagram"><img src="/journal/figures/explainers/pipe-single.svg" alt="同一进程通过 fd[1] 写入管道缓冲区，并通过 fd[0] 读出。" width="780" height="234" loading="lazy" decoding="async"><figcaption><a href="/journal/figures/explainers/pipe-single.svg">查看大图</a></figcaption></figure>
 
 一个进程自己给自己发送消息这当然不叫进程间通信，所以实际情况中我们不会在单个进程中使用管道。进程在pipe创建完管道之后，往往都要fork产生子进程，成为如下图表示的样子：
 
-![pipe2](http://www.ahlinux.com/uploadfile/2014/1202/20141202024329125.png)
+<figure class="article-diagram"><img src="/journal/figures/explainers/pipe-fork.svg" alt="fork 后父子进程各继承一对管道描述符，两对描述符都指向同一个内核管道。" width="780" height="310" loading="lazy" decoding="async"><figcaption><a href="/journal/figures/explainers/pipe-fork.svg">查看大图</a></figcaption></figure>
 
 如图中描述，fork产生的子进程会继承父进程对应的文件描述符。利用这个特性，父进程先pipe创建管道之后，子进程也会得到同一个管道的读写文件描述符。从而实现了父子两个进程使用一个管道可以完成半双工通信。此时，父进程可以通过fd[1]给子进程发消息，子进程通过fd[0]读。子进程也可以通过fd[1]给父进程发消息，父进程用fd[0]读。程序实例如下：
 
@@ -329,9 +329,9 @@ O_NONBLOCK打开，n > PIPE_BUF：
 
 这个程序实际上比上一个要简单，父进程关闭管道的读端，只写管道。子进程关闭管道的写端，只读管道。整个管道的打开效果最后成为下图所示：
 
-![pipe3](http://www.ahlinux.com/uploadfile/2014/1202/20141202024329186.png)
+<figure class="article-diagram"><img src="/journal/figures/explainers/pipe-parent-child.svg" alt="父进程关闭 fd[0] 并保留写端；子进程关闭 fd[1] 并保留读端，数据由父进程流向子进程。" width="780" height="267" loading="lazy" decoding="async"><figcaption><a href="/journal/figures/explainers/pipe-parent-child.svg">查看大图</a></figcaption></figure>
 
-此时两个进程就只用管道实现了一个单工通信，并且这种状态下不用考虑多个进程同时对管道写产生的数据交叉的问题，这是最经典的管道打开方式，也是我们推荐的管道使用方式。另外，作为一个程序员，即使我们了解了Linux管道的实现，我们的代码也不能依赖其特性，所以处理管道时该越界判断还是要判断，该错误检查还是要检查，这样代码才能更健壮。
+这种方式遵循 [pipe(7) 手册](https://man7.org/linux/man-pages/man7/pipe.7.html) 中关闭未使用描述符的建议。此时两个进程就只用管道实现了一个单工通信，并且这种状态下不用考虑多个进程同时对管道写产生的数据交叉的问题，这是最经典的管道打开方式，也是我们推荐的管道使用方式。另外，作为一个程序员，即使我们了解了Linux管道的实现，我们的代码也不能依赖其特性，所以处理管道时该越界判断还是要判断，该错误检查还是要检查，这样代码才能更健壮。
 
 ## FIFO
 

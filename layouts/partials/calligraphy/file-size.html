@@ -1,0 +1,5 @@
+{{- if ge . 1000000 -}}
+{{ lang.FormatNumber 1 (div . 1000000.0) }} MB
+{{- else -}}
+{{ lang.FormatNumber 0 (div . 1000.0) }} KB
+{{- end -}}

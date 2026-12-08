@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="780" height="305" viewBox="0 0 780 305" role="img" aria-labelledby="title">
+  <title id="title">HTB 层级与带宽借用</title>
+  <style>
+    svg { --ink:#263830; --paper:#fcfbf4; --sage:#e0ebdc; --sand:#f2e7d4; --line:#8f9b87; --green:#42654e; font-family:system-ui,"PingFang SC","Microsoft YaHei",sans-serif }
+  </style>
+  <defs><marker id="arrow" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4L0 8Z" fill="#42654e"/></marker></defs>
+  <rect x="1" y="1" width="778" height="303" rx="15" fill="#f7f5e9" stroke="#a3ad9b" stroke-width="2"/>
+  <text x="390" y="36" fill="var(--ink)" text-anchor="middle" font-size="23">HTB 层级与带宽借用</text>
+  <rect x="291" y="57" width="198" height="52" rx="9" fill="var(--sage)" stroke="var(--line)" stroke-width="2"/>
+  <text x="390" y="90" fill="var(--ink)" text-anchor="middle" font-size="21">父类 · 总带宽</text>
+  <polyline points="390,110 390,134 211,134 211,164" fill="none" stroke="var(--green)" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <polyline points="390,134 569,134 569,164" fill="none" stroke="var(--green)" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <rect x="90" y="168" width="241" height="55" rx="9" fill="var(--paper)" stroke="var(--line)" stroke-width="2"/>
+  <text x="210" y="201" fill="var(--ink)" text-anchor="middle" font-size="20">子类 A · rate / ceil</text>
+  <rect x="448" y="168" width="241" height="55" rx="9" fill="var(--paper)" stroke="var(--line)" stroke-width="2"/>
+  <text x="568" y="201" fill="var(--ink)" text-anchor="middle" font-size="20">子类 B · rate / ceil</text>
+  <text x="390" y="263" fill="var(--ink)" text-anchor="middle" font-size="20">子类可借用父类的余量，借用后仍受 ceil 限制。</text>
+</svg>

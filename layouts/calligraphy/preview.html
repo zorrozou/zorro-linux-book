@@ -1,0 +1,37 @@
+{{ define "page-head" }}
+<link rel="stylesheet" href="{{ "calligraphy/gallery.css" | relURL }}?v=art-preview1">
+{{ end }}
+
+{{ define "main" }}
+{{ $works := where site.Data.calligraphy "samples" "ne" nil }}
+<section class="wrap journal-interior calligraphy-gallery calligraphy-previews">
+  <header class="inner-mast">
+    <a class="calligraphy-parent" href="{{ "calligraphy/" | relURL }}">楷书名帖目录</a>
+    <h1 class="inner-title">{{ .Title }}</h1>
+  </header>
+  <ul class="calligraphy-preview-index" aria-label="选择作品">
+    {{ range $works }}<li><a href="#{{ .slug }}">{{ .title }}</a></li>{{ end }}
+  </ul>
+  {{ range $works }}
+    {{ $original := printf "calligraphy/originals/%s.pdf" .slug | relURL }}
+    {{ $size := partial "calligraphy/file-size.html" .bytes }}
+    <article class="calligraphy-reading" id="{{ .slug }}" aria-labelledby="sample-title-{{ .slug }}">
+      <h2 id="sample-title-{{ .slug }}">{{ .title }}</h2>
+      <p class="calligraphy-format">精选样页 · 原件 {{ .pages }} 页 · {{ $size }}</p>
+      <div class="calligraphy-links">
+        <a href="{{ $original }}" aria-label="打开完整 PDF，{{ $size }}">打开完整 PDF</a>
+        <a href="{{ $original }}" download="{{ .filename }}" aria-label="下载原件，{{ $size }}">下载原件</a>
+      </div>
+      <div class="calligraphy-samples">
+        {{ $work := . }}
+        {{ range .samples }}
+        <figure>
+          <img src="{{ printf "calligraphy/samples/%s-%d.webp" $work.slug (int .page) | relURL }}" width="{{ .width }}" height="{{ .height }}" alt="《{{ $work.title }}》原件第 {{ .page }} 页" loading="lazy" decoding="async">
+          <figcaption>原件第 {{ .page }} 页</figcaption>
+        </figure>
+        {{ end }}
+      </div>
+    </article>
+  {{ end }}
+</section>
+{{ end }}

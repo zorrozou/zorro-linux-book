@@ -1,0 +1,18 @@
+{{ define "main" }}
+{{ $posts := partial "posts-real.html" . }}
+<section class="wrap journal-interior info-page">
+  <header class="inner-mast">
+    <h1 class="inner-title">{{ .Title }}</h1>
+    <div class="inner-deck">{{ .Content }}</div>
+  </header>
+  <div class="info-content reader-prose">
+    {{ range $posts.GroupByDate "2006" "desc" }}
+      <h2>{{ .Key }} · {{ len .Pages }} 篇</h2>
+      <ul>
+        {{ range first 3 .Pages.ByDate.Reverse }}<li><a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a></li>{{ end }}
+      </ul>
+    {{ end }}
+    <p><a href="{{ "posts/" | relURL }}#article-list">查看完整文章归档 ↗</a></p>
+  </div>
+</section>
+{{ end }}

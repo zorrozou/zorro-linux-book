@@ -825,6 +825,7 @@
   margin-top: 18px;
 }
 .project-card {
+  min-width: 0;
   padding: 18px 0 22px;
   border-top: 1px solid var(--line);
 }
@@ -844,11 +845,32 @@
   margin-top: 12px;
 }
 .project-links a,
+.project-start a,
 .article-tools a {
   font-size: 13px;
   color: var(--accent);
   text-decoration: underline;
   text-underline-offset: 4px;
+}
+.project-start {
+  border-top: 1px solid var(--line);
+  margin-top: 14px;
+  padding-top: 12px;
+  font-size: 14px;
+}
+.project-start summary {
+  color: var(--accent);
+  cursor: pointer;
+}
+.project-start p {
+  margin-top: 8px;
+}
+.project-start pre {
+  margin: 8px 0;
+  padding: 10px 12px;
+  overflow-x: auto;
+  background: rgb(117 101 76 / 9%);
+  border: 1px solid var(--line);
 }
 .article-tools {
   margin: 22px 0;

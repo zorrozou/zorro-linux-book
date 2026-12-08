@@ -93,6 +93,7 @@ class DragSpring {
 /* ---------------- 渲染器 / 场景 / 相机 ---------------- */
 const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, stencil: false, powerPreference: 'high-performance' });
 renderer.domElement.setAttribute("aria-hidden", "true");
+renderer.domElement.addEventListener('webglcontextlost', () => window.dispatchEvent(new Event('art-unavailable')));
 renderer.setPixelRatio(Math.min(devicePixelRatio, isMobile ? 1.75 : 2));
 renderer.setSize(stage.clientWidth, stage.clientHeight);
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -155,7 +156,11 @@ const TEX_FILE = isMobile ? './assets/painting_mobile.jpg' : './assets/painting.
 const paintingTex = loader.load(TEX_FILE, () => {
   document.getElementById('loading').hidden = true;
   stage.classList.add('interactive');
-  if (panEnabled) document.querySelector('.pan-tools').hidden = false;
+  stage.setAttribute('aria-describedby', 'stage-hint');
+  if (panEnabled) {
+    stage.tabIndex = 0;
+    document.querySelector('.pan-tools').hidden = false;
+  }
   renderer.render(scene, camera);
 }, undefined, () => window.dispatchEvent(new Event('art-unavailable')));
 paintingTex.colorSpace = THREE.SRGBColorSpace;
@@ -269,6 +274,8 @@ const _worldPoint = new THREE.Vector3();
 const mouseSprings = [];
 const releaseSprings = [];
 let MOUSE_DOWN = false;
+let activePointer = null;
+let touchPan = null;
 let isSettled = false, settledFrames = 0;
 const SETTLE_THRESHOLD = 0.00001, SETTLE_FRAMES = 30;
 const RELEASE_KICK = 0.045, RELEASE_DECAY = 0.9, RELEASE_GOAL_WEIGHT = 0.014;
@@ -309,54 +316,103 @@ function removeMouseSprings() {
 }
 
 stage.addEventListener('pointerdown', (e) => {
-  if (!addMouseSprings(e)) return;
+  if (!stage.classList.contains('interactive') || activePointer !== null || e.button !== 0) return;
+  if (panEnabled && e.pointerType === 'touch' && touchMode.getAttribute('aria-pressed') === 'false') {
+    setAutoPan(false);
+    touchPan = { x: e.clientX, offset: panTarget };
+  } else {
+    if (!addMouseSprings(e)) return;
+    stage.classList.add('dragging');
+    MOUSE_DOWN = true;
+    isSettled = false;
+    settledFrames = 0;
+  }
+  activePointer = e.pointerId;
   stage.setPointerCapture(e.pointerId);
-  stage.classList.add('dragging');
-  MOUSE_DOWN = true;
-  isSettled = false; settledFrames = 0;
 });
 stage.addEventListener('pointermove', (e) => {
-  if (MOUSE_DOWN) setMouse(e);
+  if (e.pointerId !== activePointer) return;
+  if (touchPan) {
+    const distance = (e.clientX - touchPan.x) / Math.max(stage.clientWidth, 1);
+    setPanTarget(touchPan.offset - distance * paintingTex.repeat.x);
+  } else if (MOUSE_DOWN) {
+    setMouse(e);
+  }
 });
-function endDrag() {
+function endDrag(e) {
+  if (e.pointerId !== activePointer) return;
+  activePointer = null;
+  touchPan = null;
   MOUSE_DOWN = false;
   removeMouseSprings();
   stage.classList.remove('dragging');
 }
 stage.addEventListener('pointerup', endDrag);
 stage.addEventListener('pointercancel', endDrag);
-stage.addEventListener('contextmenu', (e) => e.preventDefault());
+stage.addEventListener('lostpointercapture', endDrag);
+stage.addEventListener('contextmenu', (e) => {
+  if (stage.classList.contains('interactive')) e.preventDefault();
+});
 
 // Slide along the painted surface independently of dragging the cloth.
 let travel = 1 - REPEAT_X;
 let panTarget = travel;
 let panCurrent = travel;
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
+const toggle = document.getElementById('play-scroll');
+const position = document.getElementById('scroll-position');
+const touchMode = document.getElementById('touch-mode');
 let autoPan = !motion.matches;
+function setAutoPan(on) {
+  autoPan = on;
+  toggle.setAttribute('aria-pressed', String(on));
+  toggle.textContent = on ? '暂停展卷' : '自动展卷';
+}
+function setPanTarget(offset) {
+  panTarget = THREE.MathUtils.clamp(offset, 0, travel);
+  const progress = Math.round((1 - panTarget / travel) * 1000);
+  const percent = `${Math.round(progress / 10)}%`;
+  if (position.valueAsNumber !== progress) position.value = String(progress);
+  if (position.getAttribute('aria-valuetext') !== percent) position.setAttribute('aria-valuetext', percent);
+}
 if (panEnabled) {
-  const toggle = document.getElementById('play-scroll');
-  const position = document.getElementById('scroll-position');
-  function setAutoPan(on) {
-    autoPan = on;
-    toggle.setAttribute('aria-pressed', String(on));
-    toggle.textContent = on ? '暂停展卷' : '自动展卷';
-  }
   setAutoPan(autoPan);
   toggle.addEventListener('click', () => setAutoPan(!autoPan));
-  motion.addEventListener('change', () => setAutoPan(!motion.matches));
+  motion.addEventListener('change', () => {
+    if (motion.matches) setAutoPan(false);
+  });
+  touchMode.addEventListener('click', () => {
+    const dragCloth = touchMode.getAttribute('aria-pressed') === 'false';
+    touchMode.setAttribute('aria-pressed', String(dragCloth));
+    if (dragCloth) setAutoPan(false);
+    document.querySelector('.touch-hint').textContent = dragCloth
+      ? '拖动画面体验回弹，再点「拖拽绢面」可继续滑动展卷。'
+      : '左右滑动展卷，点「拖拽绢面」可体验回弹。';
+  });
   position.addEventListener('input', () => {
     setAutoPan(false);
-    panTarget = travel * (1 - position.valueAsNumber / 1000);
+    setPanTarget(travel * (1 - position.valueAsNumber / 1000));
   });
   stage.addEventListener('wheel', event => {
+    if (!stage.classList.contains('interactive') || event.ctrlKey || event.metaKey) return;
     event.preventDefault();
     setAutoPan(false);
     const delta = Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY;
-    panTarget = Math.max(0, Math.min(travel, panTarget - delta * 0.00035));
-    position.value = String(Math.round((1 - panTarget / travel) * 1000));
+    setPanTarget(panTarget - delta * 0.00035);
   }, {passive: false});
+  stage.addEventListener('keydown', event => {
+    const offset = {
+      ArrowLeft: panTarget - paintingTex.repeat.x * 0.25,
+      ArrowRight: panTarget + paintingTex.repeat.x * 0.25,
+      Home: travel,
+      End: 0,
+    }[event.key];
+    if (offset === undefined || event.altKey || event.ctrlKey || event.metaKey) return;
+    event.preventDefault();
+    setAutoPan(false);
+    setPanTarget(offset);
+  });
 }
-const position = document.getElementById('scroll-position');
 /* ---------------- 相机自适应 ---------------- */
 function fitCamera() {
   const halfFov = THREE.MathUtils.degToRad(camera.fov / 2);
@@ -396,9 +452,9 @@ const target = new THREE.Vector3();
 function update() {
   if (panEnabled) {
     if (autoPan && !MOUSE_DOWN) {
-      panTarget -= .006 * lastDt;
-      if (panTarget < 0) panTarget = panCurrent = travel;
-      position.value = String(Math.round((1 - panTarget / travel) * 1000));
+      const next = panTarget - .006 * lastDt;
+      if (next < 0) panCurrent = travel;
+      setPanTarget(next < 0 ? travel : next);
     }
     panCurrent += (panTarget - panCurrent) * Math.min(1, lastDt * 5);
     paintingTex.offset.x = panCurrent;

@@ -1,0 +1,20 @@
+{{ define "main" }}
+<section class="wrap journal-interior info-page">
+  <header class="inner-mast">
+    <h1 class="inner-title">{{ .Title }}</h1>
+    <div class="inner-deck">{{ .Content }}</div>
+  </header>
+  <div class="info-content reader-prose">
+    <h2>全部技术手记</h2>
+    {{ with site.Home.OutputFormats.Get "RSS" }}<p><a href="{{ .RelPermalink }}" type="application/rss+xml">{{ .Permalink }}</a></p>{{ end }}
+    <h2>按系列订阅</h2>
+    <ul>
+      {{ range site.Taxonomies.series.Alphabetical }}
+        {{ $name := .Page.LinkTitle }}
+        {{ with .Page.OutputFormats.Get "RSS" }}<li><a href="{{ .RelPermalink }}" type="application/rss+xml">{{ $name }}（RSS）</a></li>{{ end }}
+      {{ end }}
+    </ul>
+    <p><a href="{{ "series/" | relURL }}">查看系列目录 ↗</a></p>
+  </div>
+</section>
+{{ end }}

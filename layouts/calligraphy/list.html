@@ -1,5 +1,5 @@
 {{ define "page-head" }}
-<link rel="stylesheet" href="{{ "calligraphy/gallery.css" | relURL }}">
+<link rel="stylesheet" href="{{ "calligraphy/gallery.css" | relURL }}?v=art-preview1">
 {{ end }}
 
 {{ define "main" }}
@@ -23,20 +23,23 @@
     {{ range $works }}
     {{ $original := printf "calligraphy/originals/%s.%s" .slug (cond (isset . "pages") "pdf" "jpg") | relURL }}
     {{ $reading := $original }}
+    {{ $action := "查看全图" }}
     {{ with .reading }}{{ $reading = printf "calligraphy/reading/%s" . | relURL }}{{ end }}
+    {{ if .samples }}{{ $reading = printf "calligraphy/preview/#%s" .slug | relURL }}{{ $action = "在线预览" }}{{ end }}
+    {{ $size := partial "calligraphy/file-size.html" .bytes }}
     <li class="calligraphy-work" id="{{ .slug }}">
       <article aria-labelledby="title-{{ .slug }}">
-        <a class="calligraphy-preview" href="{{ $reading }}" aria-label="查看{{ .title }}{{ if .pages }} PDF{{ else }}全图{{ end }}">
+        <a class="calligraphy-preview" href="{{ $reading }}" aria-label="{{ $action }}《{{ .title }}》">
           <img src="{{ printf "calligraphy/previews/%s" .preview | relURL }}" width="{{ .width }}" height="{{ .height }}" alt="" loading="lazy" decoding="async">
-          <span class="calligraphy-open" aria-hidden="true">{{ if .pages }}查看 PDF{{ else }}查看全图{{ end }}</span>
+          <span class="calligraphy-open" aria-hidden="true">{{ $action }}</span>
         </a>
         <div class="calligraphy-caption">
           {{ if or .dynasty .author }}<p class="calligraphy-credit">{{ .dynasty }}{{ if and .dynasty .author }} · {{ end }}{{ .author }}</p>{{ end }}
           <h2 id="title-{{ .slug }}">{{ .title }}</h2>
           {{ with .edition }}<p class="calligraphy-edition">{{ . }}</p>{{ end }}
-          <p class="calligraphy-format">{{ if .pages }}PDF · {{ .pages }} 页{{ else }}JPG · {{ .sourceWidth }} × {{ .sourceHeight }}{{ end }} · {{ lang.FormatNumber 1 (div .bytes 1048576.0) }} MiB</p>
+          <p class="calligraphy-format">{{ if .pages }}PDF · {{ .pages }} 页{{ else }}JPG · {{ .sourceWidth }} × {{ .sourceHeight }} px{{ end }}</p>
           <div class="calligraphy-links">
-            <a href="{{ $original }}" download="{{ .filename }}" aria-label="下载{{ .title }}原件">下载原件</a>
+            <a href="{{ $original }}" download="{{ .filename }}" aria-label="下载《{{ .title }}》原件，{{ $size }}">下载原件 · {{ $size }}</a>
           </div>
         </div>
       </article>

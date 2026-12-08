@@ -23,7 +23,19 @@
     "bytes": 10622817,
     "preview": "jiucheng-palace.webp",
     "width": 1120,
-    "height": 1008
+    "height": 1008,
+    "samples": [
+      {
+        "page": 6,
+        "width": 1200,
+        "height": 1080
+      },
+      {
+        "page": 7,
+        "width": 1200,
+        "height": 1080
+      }
+    ]
   },
   {
     "slug": "duobao-pagoda",
@@ -36,7 +48,19 @@
     "bytes": 148281216,
     "preview": "duobao-pagoda.webp",
     "width": 1120,
-    "height": 923
+    "height": 923,
+    "samples": [
+      {
+        "page": 5,
+        "width": 1200,
+        "height": 989
+      },
+      {
+        "page": 6,
+        "width": 1200,
+        "height": 980
+      }
+    ]
   },
   {
     "slug": "xuanmi-pagoda",
@@ -63,7 +87,19 @@
     "bytes": 79206165,
     "preview": "shence-army.webp",
     "width": 719,
-    "height": 1050
+    "height": 1050,
+    "samples": [
+      {
+        "page": 1,
+        "width": 822,
+        "height": 1200
+      },
+      {
+        "page": 2,
+        "width": 821,
+        "height": 1200
+      }
+    ]
   },
   {
     "slug": "diamond-sutra",
@@ -76,7 +112,19 @@
     "bytes": 49744384,
     "preview": "diamond-sutra.webp",
     "width": 748,
-    "height": 1050
+    "height": 1050,
+    "samples": [
+      {
+        "page": 1,
+        "width": 854,
+        "height": 1200
+      },
+      {
+        "page": 2,
+        "width": 858,
+        "height": 1200
+      }
+    ]
   },
   {
     "slug": "lingfei-jing",
@@ -89,7 +137,19 @@
     "bytes": 193108885,
     "preview": "lingfei-jing.webp",
     "width": 501,
-    "height": 1050
+    "height": 1050,
+    "samples": [
+      {
+        "page": 2,
+        "width": 573,
+        "height": 1200
+      },
+      {
+        "page": 6,
+        "width": 1200,
+        "height": 801
+      }
+    ]
   },
   {
     "slug": "huizong-thousand-character",
@@ -116,7 +176,19 @@
     "bytes": 11888529,
     "preview": "slender-gold-copybook.webp",
     "width": 378,
-    "height": 1050
+    "height": 1050,
+    "samples": [
+      {
+        "page": 3,
+        "width": 432,
+        "height": 1200
+      },
+      {
+        "page": 4,
+        "width": 518,
+        "height": 1200
+      }
+    ]
   },
   {
     "slug": "luoshen-fu",

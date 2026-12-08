@@ -5,8 +5,16 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#181c19">
   <title>清明上河图 · 视差手记</title>
+  <meta name="description" content="滑动展开张择端的《清明上河图》，沿汴河观看桥头人流、舟楫与城中街巷。">
+  <link rel="canonical" href="https://zorrozou.online/qingming-cloth/">
+  <meta property="og:title" content="清明上河图 · 视差手记">
+  <meta property="og:description" content="滑动展开张择端的《清明上河图》，沿汴河观看桥头人流、舟楫与城中街巷。">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://zorrozou.online/qingming-cloth/">
+  <meta property="og:image" content="https://zorrozou.online/paintings/assets/thumb_qingming.jpg">
+  <meta property="og:site_name" content="视差手记">
   <link rel="stylesheet" href="/home-orbit/type/han-v1.css">
-  <link rel="stylesheet" href="/collection-ui/collection.css?v=type1">
+  <link rel="stylesheet" href="/collection-ui/collection.css?v=scroll1">
   <script type="importmap">{"imports":{"three":"/collection-ui/vendor/three.module.min.js"}}</script>
 </head>
 <body class="viewer" data-aspect="21.341111" data-format="handscroll">
@@ -14,18 +22,22 @@
 <main class="exhibition">
   <header class="work-head"><div><p class="kicker">绢本之上 · 北宋 / 张择端</p><h1>清明上河图</h1></div>
     <a class="wiki" target="_blank" rel="noopener noreferrer" href="https://zh.wikipedia.org/wiki/%E6%B8%85%E6%98%8E%E4%B8%8A%E6%B2%B3%E5%9C%96">关于此画 ↗</a></header>
-  <div id="stage" aria-label="清明上河图互动展台">
+  <div id="stage" aria-label="清明上河图展台" role="region">
     <img class="fallback" src="./assets/painting_mobile.jpg" alt="清明上河图全图">
     <span id="loading" role="status" hidden>正在铺展画卷…</span>
     <div id="error" role="status" hidden></div>
   </div>
   <footer class="label-strip"><div><span>绢本浅设色 · 故宫博物院藏</span>
-    <p class="hint">按住画面拖动，松手后画面会轻轻回弹。</p></div>
+    <p class="hint hint-static">当前显示全图。选择「看原图」可放大细看。</p>
+    <p class="hint hint-interactive" id="stage-hint"><span class="touch-hint">左右滑动展卷，点「拖拽绢面」可体验回弹。</span><span class="mouse-hint">滚动展卷，拖动画面可体验回弹。也可用方向键移动。</span></p></div>
     <div class="pan-tools" hidden>
-      <button type="button" id="play-scroll" aria-pressed="false">自动展卷</button>
-      <label>卷轴位置 <input id="scroll-position" type="range" min="0" max="1000" step="1" value="0"></label>
+      <div class="pan-actions">
+        <button type="button" id="play-scroll" aria-pressed="false">自动展卷</button>
+        <button type="button" class="touch-mode" id="touch-mode" aria-pressed="false">拖拽绢面</button>
+      </div>
+      <label>卷轴位置 <input id="scroll-position" type="range" min="0" max="1000" step="1" value="0" aria-valuetext="0%"></label>
     </div><a class="full-image" href="./assets/painting.jpg">看原图 ↗</a>
   </footer>
 </main>
-<script type="module" src="/collection-ui/open-viewer.js"></script>
+<script type="module" src="/collection-ui/open-viewer.js?v=scroll1"></script>
 </body></html>

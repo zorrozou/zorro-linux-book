@@ -4,6 +4,8 @@ date: 2016-06-13T09:02:54+08:00
 dateSource: km
 draft: false
 categories: ["Shell编程"]
+series: ["Shell"]
+seriesOrder: 3
 ---
 
 # SHELL编程之内建命令

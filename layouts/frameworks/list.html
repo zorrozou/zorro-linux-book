@@ -1,6 +1,8 @@
 {{ define "main" }}
 <section class="wrap journal-interior info-page">
-  <header class="inner-mast"><p class="edition-label" lang="en">Life frameworks</p><h1 class="inner-title">生活框架</h1><p class="inner-deck">用系统工程的思维管理生活。</p></header>
-  <div class="info-content reader-prose"><h2>计划中的框架</h2><p>这些主题正在整理中，后续会逐篇发布。</p><dl class="framework-list"><dt>早起系统</dt><dd>不靠意志力的晨间习惯</dd><dt>深度工作框架</dt><dd>高质量专注时间的结构化方法</dd><dt>知识内化系统</dt><dd>从阅读到真正掌握</dd><dt>能量管理模型</dt><dd>比时间管理更重要的维度</dd><dt>周回顾模板</dt><dd>持续改进的反馈循环</dd></dl><p><a href="{{ "review/" | relURL }}">年度回顾与长期目标 →</a></p></div>
+  <header class="inner-mast">
+    <h1 class="inner-title">{{ .Title }}</h1>
+  </header>
+  <div class="info-content reader-prose">{{ .Content }}</div>
 </section>
 {{ end }}

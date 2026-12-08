@@ -4,7 +4,22 @@
   const input = dialog.querySelector("input");
   const results = dialog.querySelector(".find-results");
   const status = dialog.querySelector(".find-status");
-  const index = JSON.parse(document.querySelector("#find-index").textContent);
+  let pendingIndex;
+  let index;
+  let composing = false;
+  function loadSearchIndex() {
+    pendingIndex ??= fetch(dialog.dataset.index)
+      .then((response) => {
+        if (!response.ok) throw new Error("搜索索引未就绪");
+        return response.json();
+      })
+      .then((entries) => (index = entries))
+      .catch((error) => {
+        pendingIndex = undefined;
+        throw error;
+      });
+    return pendingIndex;
+  }
   const navButton = document.querySelector(".mobile-nav-toggle");
   const nav = document.querySelector(".primary-nav");
   const closeNav = () => {
@@ -22,20 +37,18 @@
     if (!e.target.closest(".masthead")) closeNav();
   });
   function drawResults() {
+    if (!index) return;
     const terms = input.value
       .trim()
       .toLocaleLowerCase()
       .split(/\s+/)
       .filter(Boolean);
+    const includesTerms = (text) => {
+      const searchable = text.toLocaleLowerCase();
+      return terms.every((term) => searchable.includes(term));
+    };
     const matches = terms.length
-      ? index.filter((item) =>
-          terms.every((term) =>
-            [item.t, item.k, item.x]
-              .join(" ")
-              .toLocaleLowerCase()
-              .includes(term),
-          ),
-        )
+      ? index.filter((item) => includesTerms([item.t, item.k, item.x].join(" ")))
       : index.slice(0, 5);
     status.textContent = terms.length
       ? matches.length
@@ -47,8 +60,14 @@
       const title = document.createElement("span");
       const category = document.createElement("small");
       title.textContent = item.t;
-      category.textContent = item.k;
       link.href = item.u;
+      const mainMatch = includesTerms([item.t, item.k].join(" "));
+      const section = terms.length && !mainMatch && item.sections?.find(({t}) =>
+        terms.some((term) => t.toLocaleLowerCase().includes(term)) &&
+        includesTerms(item.m + " " + t),
+      );
+      category.textContent = section ? item.k + " / " + section.t : item.k;
+      if (section) link.hash = encodeURIComponent(section.id);
       link.append(title, category);
       return link;
     });
@@ -59,7 +78,16 @@
     closeNav();
     if (!dialog.open) dialog.showModal();
     input.value = "";
-    drawResults();
+    if (index) {
+      drawResults();
+    } else {
+      status.textContent = "正在加载搜索索引…";
+      loadSearchIndex()
+        .then(() => { if (dialog.open) drawResults(); })
+        .catch(() => {
+          if (dialog.open) status.textContent = "搜索暂时不可用，重新打开可重试。";
+        });
+    }
     input.focus();
   }
   searchButton.addEventListener("click", openSearch);
@@ -71,6 +99,7 @@
   });
   dialog.addEventListener("close", () => searchButton.focus());
   document.addEventListener("keydown", (e) => {
+    if (e.isComposing || e.keyCode === 229 || composing) return;
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
       e.preventDefault();
       if (dialog.open) dialog.close();
@@ -95,17 +124,20 @@
     if (
       link &&
       link.origin === location.origin &&
-      link.pathname === location.pathname &&
-      link.hash
+      link.pathname === location.pathname
     ) {
       dialog.close();
     }
   });
   input.addEventListener("input", drawResults);
+  input.addEventListener("compositionstart", () => { composing = true; });
+  input.addEventListener("compositionend", () => { composing = false; });
   input.addEventListener("keydown", (e) => {
-    if (e.key === "Enter" && results.firstElementChild)
+    if (e.key === "Enter" && !e.isComposing && e.keyCode !== 229 && !composing && results.firstElementChild)
       results.firstElementChild.click();
   });
+
+  initHome(loadSearchIndex);
   const video = document.querySelector("#orbit-film");
   if (!video) return;
   const controls = document.querySelector(".film-controls");
@@ -113,7 +145,9 @@
   const progress = document.querySelector(".film-track i");
   const elapsed = document.querySelector(".film-time");
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
-  let wanted = !motion.matches && !navigator.connection?.saveData;
+  const mobile = matchMedia("(max-width: 760px), (pointer: coarse)");
+  const mayAutoplay = () => !mobile.matches && !motion.matches && !navigator.connection?.saveData;
+  let wanted = mayAutoplay();
   let onScreen = true;
   controls.hidden = false;
   function refresh() {
@@ -150,16 +184,15 @@
   });
   document.addEventListener("visibilitychange", sync);
   motion.addEventListener("change", (e) => {
-    wanted = !e.matches;
+    wanted = mayAutoplay();
     sync();
   });
   new IntersectionObserver(([entry]) => {
     onScreen = entry.isIntersecting;
     sync();
   }).observe(video);
-})();
 
-(() => {
+function initHome(loadSearchIndex) {
   if (!document.querySelector("#topic-choice")) return;
   const navLinks = [...document.querySelectorAll('.primary-nav a[href^="#"]')];
   const menuToggle = document.querySelector(".mobile-nav-toggle");
@@ -200,19 +233,26 @@
   const list = document.querySelector("#featured-stories");
   const status = document.querySelector("#topic-status");
   const defaults = [...list.children].map((row) => row.cloneNode(true));
-  const entries = JSON.parse(
-    document.querySelector("#find-index").textContent,
-  ).filter((item) => item.date);
   input.closest("label").hidden = false;
-  input.addEventListener("change", () => {
+  input.addEventListener("change", async () => {
     if (!input.value) {
       list.replaceChildren(...defaults.map((row) => row.cloneNode(true)));
       status.textContent = "显示编辑选读";
       return;
     }
-    const matched = entries.filter((item) =>
-      item.k.split(" · ").includes(input.value),
-    );
+    const topic = input.value;
+    let entries;
+    try {
+      entries = await loadSearchIndex();
+    } catch {
+      if (input.value !== topic) return;
+      input.value = "";
+      list.replaceChildren(...defaults.map((row) => row.cloneNode(true)));
+      status.textContent = "暂时无法筛选，请重试或打开全部文章。";
+      return;
+    }
+    if (topic !== input.value) return;
+    const matched = entries.filter((item) => item.date && item.k.split(" · ").includes(topic));
     list.replaceChildren(
       ...matched.map((item) => {
         const row = defaults[0].cloneNode(true);
@@ -233,4 +273,5 @@
       ? "收起 "
       : "看释义 ";
   });
+}
 })();

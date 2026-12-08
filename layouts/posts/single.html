@@ -1,6 +1,6 @@
 {{ define "main" }}
 {{ $body := partial "posts/render-body.html" . }}
-{{ $headings := findRESubmatch `(?s)<h([23])\b[^>]* id="([^"]+)"[^>]*>(.*?)</h[23]>` $body }}
+{{ $headings := findRESubmatch `(?s)<h([234])\b[^>]* id="([^"]+)"[^>]*>(.*?)</h[234]>` $body }}
 {{ $cat := "" }}{{ with .GetTerms "categories" }}{{ $cat = index . 0 }}{{ end }}
 <article class="press-story">
   <header class="press-story-mast">
@@ -24,7 +24,11 @@
       {{ with .GetTerms "tags" }}<nav class="press-story-tags" aria-label="本文标签">{{ range . }}<a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a>{{ end }}</nav>{{ end }}
       {{ $slug := .File.ContentBaseName }}{{ $related := slice }}{{ range site.Data.projects }}{{ range .projects }}{{ if and .reads (in .reads $slug) }}{{ $related = $related | append . }}{{ end }}{{ end }}{{ end }}
       {{ if $related }}<aside class="article-tools"><h2>相关工具</h2>{{ range $related }}<a href="{{ "projects/" | relURL }}#{{ .id }}">{{ .name }} →</a>{{ end }}</aside>{{ end }}
-      {{ with $cat }}{{ $others := first 2 (where .Pages.ByDate.Reverse "RelPermalink" "ne" $.RelPermalink) }}{{ if $others }}<nav class="press-more" aria-label="同主题阅读"><h2>继续读{{ .LinkTitle }}</h2>{{ range $others }}<a href="{{ .RelPermalink }}">{{ .LinkTitle }} <span aria-hidden="true">↗</span></a>{{ end }}</nav>{{ end }}{{ end }}
+      {{ with .GetTerms "series" }}
+        {{ partial "posts/series-navigation.html" (dict "term" (index . 0) "current" $) }}
+      {{ else }}
+        {{ with $cat }}{{ $others := first 2 (where .Pages.ByDate.Reverse "RelPermalink" "ne" $.RelPermalink) }}{{ if $others }}<nav class="press-more" aria-label="同主题阅读"><h2>继续读{{ .LinkTitle }}</h2>{{ range $others }}<a href="{{ .RelPermalink }}">{{ .LinkTitle }} <span aria-hidden="true">↗</span></a>{{ end }}</nav>{{ end }}{{ end }}
+      {{ end }}
       <a class="press-back" href="{{ "posts/" | relURL }}#article-list">← 全部文章</a>
     </div>
   </div>

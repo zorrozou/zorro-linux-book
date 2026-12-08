@@ -1,7 +1,7 @@
 <ul class="press-entries">
 {{ range . }}
-  {{ $sections := delimit (findRE `(?s)<h[1-3]\b[^>]*>.*?</h[1-3]>` .Content 30) " " | plainify }}
-  <li class="press-entry" data-topics="{{ delimit .Params.categories "|" }}" data-search="{{ .Title }} {{ delimit .Params.categories " " }} {{ with .Params.tags }}{{ delimit . " " }}{{ end }} {{ .Params.summary }} {{ $sections }}">
+  {{ $search := partialCached "posts/search-data.html" . .RelPermalink }}
+  <li class="press-entry" data-topics="{{ delimit .Params.categories "|" }}" data-search="{{ $search.text }}">
     <a href="{{ .RelPermalink }}">
       <div class="press-entry-art">{{ partial "posts/art.html" (dict "page" . "variant" "card") }}</div>
       <div class="press-entry-copy">

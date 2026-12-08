@@ -4,6 +4,8 @@ date: 2016-01-19T09:33:32+08:00
 dateSource: km
 draft: false
 categories: ["Cgroup"]
+series: ["Cgroup"]
+seriesOrder: 4
 ---
 
 # Cgroup - Linux的IO资源隔离
@@ -35,7 +37,7 @@ Linux的IO体系是个层级还算清晰的结构，它基本上分成了如图�
 
 **Linux的IO体系层次结构**
 
-![Linux的IO体系层次](https://www.ibm.com/developerworks/cn/linux/l-cn-read/images/image001.gif)
+<figure class="article-diagram"><img src="/journal/figures/explainers/block-io-path.svg" alt="文件 read 经 VFS 和文件系统查页缓存。缓存未命中时通过通用块层、I/O 调度和驱动访问块设备。" width="780" height="351" loading="lazy" decoding="async"><figcaption><a href="/journal/figures/explainers/block-io-path.svg">查看大图</a></figcaption></figure>
 
 我们可以通过追踪一个read()系统调用来一窥这些层次的结构，当read()系统调用发生，内核首先会通过汇编指令引发一个软中断，然后根据中断传入的参数查询系统调用影射表，找到read()对应的内核调用方法名，并去执行相关调用，这个系统调用名一般情况下就是sys_read()。从此，便开始了调用在内核中处理的过程的第一步：
 

@@ -4,6 +4,8 @@ date: 2016-05-16T10:44:28+08:00
 dateSource: km
 draft: false
 categories: ["Shell编程"]
+series: ["Shell"]
+seriesOrder: 1
 ---
 
 # SHELL编程之语法基础

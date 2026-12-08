@@ -4,6 +4,7 @@ ignoreFiles = ['\.bak($|\.)']
 defaultContentLanguage = 'zh'
 title = '视差手记 · Parallax'
 theme = 'zorro-book'
+enableRobotsTXT = true
 
 [pagination]
   pagerSize = 12

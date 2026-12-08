@@ -5,6 +5,8 @@ dateSource: km
 legacyDate: "2020-05-18"
 draft: false
 categories: ["TCP协议"]
+series: ["TCP"]
+seriesOrder: 2
 ---
 
 # Linux的TCP实现之：四次挥手

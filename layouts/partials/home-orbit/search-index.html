@@ -1,0 +1,19 @@
+{{- $results := slice -}}
+{{- range . -}}
+  {{- $data := partialCached "posts/search-data.html" . .RelPermalink -}}
+  {{- $results = $results | append (dict
+    "t" .Title "k" (delimit .Params.categories " · ") "x" $data.text "m" $data.metadata "sections" $data.sections
+    "u" .RelPermalink "date" (printf "%s %s" (partial "posts/date-label.html" .) (.Date.Format "2006.01.02")) "dateISO" (.Date.Format "2006-01-02")) -}}
+{{- end -}}
+{{- range site.Data.projects -}}
+  {{- $section := .title -}}
+  {{- range .projects -}}
+    {{- $url := .url | default (printf "%s#%s" ("projects/" | relURL) .id) -}}
+    {{- $results = $results | append (dict "t" .name "k" $section "x" (printf "%s %s %s %s" .summary .id (default "" .repo) (default "" .keywords)) "u" $url) -}}
+  {{- end -}}
+{{- end -}}
+{{- $pages := dict "全部文章" "posts/" "文章系列" "series/" "生活框架" "frameworks/" "工具与源码" "projects/" "互动实验室" "demos/" "关于穷佐罗" "about/" -}}
+{{- range $title, $path := $pages -}}
+  {{- $results = $results | append (dict "t" $title "k" "栏目" "u" ($path | relURL)) -}}
+{{- end -}}
+{{- return ($results | jsonify | resources.FromString "home-orbit/search.json" | fingerprint) -}}

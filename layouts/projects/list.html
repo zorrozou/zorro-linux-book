@@ -7,13 +7,19 @@
   <div class="project-layout"><nav class="project-contents" aria-label="项目分类">{{ range site.Data.projects }}<a href="#{{ .id }}">{{ .title }} <small>{{ len .projects }}</small></a>{{ end }}</nav>
   <div class="project-groups">{{ range site.Data.projects }}
     <section id="{{ .id }}" class="project-group"><h2>{{ .title }}</h2><p>{{ .intro }}</p>
-      <div class="project-cards">{{ range .projects }}
+      <div class="project-cards">{{ range .projects }}{{ $repo := .repo }}
         <article id="{{ .id }}" class="project-card"><small>{{ .kind }}</small><h3>{{ .name }}</h3><p>{{ .summary }}</p>
         {{ if or .repo .url .reads }}<div class="project-links">
           {{ if .url }}<a href="{{ .url }}">{{ .action }} ↗</a>{{ end }}
           {{ with .repo }}<a href="https://github.com/zorrozou/{{ . }}">GitHub 源码 ↗</a>{{ end }}
-          {{ range .reads }}{{ with site.GetPage (printf "/posts/%s" .) }}<a href="{{ .RelPermalink }}">相关文章 →</a>{{ end }}{{ end }}
+          {{ range .reads }}{{ with site.GetPage (printf "/posts/%s" .) }}<a href="{{ .RelPermalink }}">{{ .LinkTitle }} →</a>{{ end }}{{ end }}
         </div>{{ end }}
+        {{ with .start }}<details class="project-start">
+          <summary>从这里开始</summary>
+          <p>{{ .environment }}</p>
+          <pre><code>{{ .command }}</code></pre>
+          <a href="https://github.com/zorrozou/{{ $repo }}{{ .guide }}">{{ .guideLabel }} ↗</a>
+          </details>{{ end }}
         </article>{{ end }}</div>
     </section>{{ end }}</div></div>
 </section>{{ end }}

@@ -1,0 +1,11 @@
+{{- $pages := sort .term.Pages "Params.seriesOrder" -}}
+{{- $current := .current -}}
+{{- range $index, $page := $pages -}}
+  {{- if eq $page.RelPermalink $current.RelPermalink -}}
+    <nav class="press-more press-series-nav" aria-label="系列阅读">
+      <h2><a href="{{ $.term.RelPermalink }}">{{ $.term.LinkTitle }}</a> <span>第 {{ add $index 1 }} / {{ len $pages }} 篇</span></h2>
+      {{ if gt $index 0 }}{{ with index $pages (sub $index 1) }}<a href="{{ .RelPermalink }}"><span>上一篇</span> {{ .LinkTitle }}</a>{{ end }}{{ end }}
+      {{ if lt (add $index 1) (len $pages) }}{{ with index $pages (add $index 1) }}<a href="{{ .RelPermalink }}"><span>下一篇</span> {{ .LinkTitle }}</a>{{ end }}{{ end }}
+    </nav>
+  {{- end -}}
+{{- end -}}

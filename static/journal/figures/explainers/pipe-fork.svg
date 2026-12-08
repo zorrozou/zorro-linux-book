@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="780" height="310" viewBox="0 0 780 310" role="img" aria-labelledby="title">
+  <title id="title">fork 后父子进程共享同一个管道</title>
+  <style>
+    svg { --ink:#263830; --paper:#fcfbf4; --sage:#e0ebdc; --sand:#f2e7d4; --line:#8f9b87; --green:#42654e; font-family:system-ui,"PingFang SC","Microsoft YaHei",sans-serif }
+  </style>
+  <defs><marker id="arrow" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4L0 8Z" fill="#42654e"/></marker></defs>
+  <rect x="1" y="1" width="778" height="308" rx="15" fill="#f7f5e9" stroke="#a3ad9b" stroke-width="2"/>
+  <text x="390" y="36" fill="var(--ink)" text-anchor="middle" font-size="23">fork 后父子进程共享同一个管道</text>
+  <rect x="53" y="57" width="262" height="49" rx="9" fill="var(--sage)" stroke="var(--line)" stroke-width="2"/>
+  <text x="184" y="88" fill="var(--ink)" text-anchor="middle" font-size="21">父进程</text>
+  <rect x="465" y="57" width="262" height="49" rx="9" fill="var(--sage)" stroke="var(--line)" stroke-width="2"/>
+  <text x="596" y="88" fill="var(--ink)" text-anchor="middle" font-size="21">子进程</text>
+  <rect x="53" y="126" width="262" height="53" rx="9" fill="var(--paper)" stroke="var(--line)" stroke-width="2"/>
+  <text x="184" y="158" fill="var(--ink)" text-anchor="middle" font-size="20">父 fd[0] 与 fd[1]</text>
+  <rect x="465" y="126" width="262" height="53" rx="9" fill="var(--paper)" stroke="var(--line)" stroke-width="2"/>
+  <text x="596" y="158" fill="var(--ink)" text-anchor="middle" font-size="20">子 fd[0] 与 fd[1]</text>
+  <polyline points="183,180 183,216 282,216" fill="none" stroke="var(--green)" stroke-width="2.5"/>
+  <polyline points="596,180 596,216 496,216" fill="none" stroke="var(--green)" stroke-width="2.5"/>
+  <rect x="282" y="193" width="214" height="50" rx="9" fill="var(--sand)" stroke="var(--line)" stroke-width="2"/>
+  <text x="389" y="224" fill="var(--ink)" text-anchor="middle" font-size="20">同一内核管道</text>
+  <text x="390" y="279" fill="var(--ink)" text-anchor="middle" font-size="20">两个进程都继承了读端 fd[0] 和写端 fd[1]。</text>
+</svg>

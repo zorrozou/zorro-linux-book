@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="780" height="234" viewBox="0 0 780 234" role="img" aria-labelledby="title">
+  <title id="title">同一进程持有管道的两个描述符</title>
+  <style>
+    svg { --ink:#263830; --paper:#fcfbf4; --sage:#e0ebdc; --sand:#f2e7d4; --line:#8f9b87; --green:#42654e; font-family:system-ui,"PingFang SC","Microsoft YaHei",sans-serif }
+  </style>
+  <defs><marker id="arrow" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4L0 8Z" fill="#42654e"/></marker></defs>
+  <rect x="1" y="1" width="778" height="232" rx="15" fill="#f7f5e9" stroke="#a3ad9b" stroke-width="2"/>
+  <text x="390" y="36" fill="var(--ink)" text-anchor="middle" font-size="23">同一进程持有管道的两个描述符</text>
+  <rect x="51" y="62" width="678" height="49" rx="9" fill="var(--sage)" stroke="var(--line)" stroke-width="2"/>
+  <text x="390" y="93" fill="var(--ink)" text-anchor="middle" font-size="21">一个进程</text>
+  <rect x="64" y="144" width="150" height="50" rx="9" fill="var(--paper)" stroke="var(--line)" stroke-width="2"/>
+  <text x="139" y="175" fill="var(--ink)" text-anchor="middle" font-size="20">fd[1] · 写端</text>
+  <polyline points="214,169 279,169" fill="none" stroke="var(--green)" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <rect x="284" y="144" width="211" height="50" rx="9" fill="var(--sand)" stroke="var(--line)" stroke-width="2"/>
+  <text x="389" y="175" fill="var(--ink)" text-anchor="middle" font-size="20">内核管道缓冲区</text>
+  <polyline points="495,169 559,169" fill="none" stroke="var(--green)" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <rect x="564" y="144" width="151" height="50" rx="9" fill="var(--paper)" stroke="var(--line)" stroke-width="2"/>
+  <text x="639" y="175" fill="var(--ink)" text-anchor="middle" font-size="20">fd[0] · 读端</text>
+</svg>

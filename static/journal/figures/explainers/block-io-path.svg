@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="780" height="351" viewBox="0 0 780 351" role="img" aria-labelledby="title">
+  <title id="title">典型缓冲文件读的块 I/O 路径</title>
+  <style>
+    svg { --ink:#263830; --paper:#fcfbf4; --sage:#e0ebdc; --sand:#f2e7d4; --line:#8f9b87; --green:#42654e; font-family:system-ui,"PingFang SC","Microsoft YaHei",sans-serif }
+  </style>
+  <defs><marker id="arrow" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4L0 8Z" fill="#42654e"/></marker></defs>
+  <rect x="1" y="1" width="778" height="349" rx="15" fill="#f7f5e9" stroke="#a3ad9b" stroke-width="2"/>
+  <text x="390" y="36" fill="var(--ink)" text-anchor="middle" font-size="23">典型缓冲文件读的块 I/O 路径</text>
+  <rect x="22" y="58" width="163" height="55" rx="9" fill="var(--sage)" stroke="var(--line)" stroke-width="2"/>
+  <text x="103" y="91" fill="var(--ink)" text-anchor="middle" font-size="20">read() · VFS</text>
+  <polyline points="185,85 214,85" fill="none" stroke="var(--green)" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <rect x="219" y="58" width="163" height="55" rx="9" fill="var(--paper)" stroke="var(--line)" stroke-width="2"/>
+  <text x="300" y="91" fill="var(--ink)" text-anchor="middle" font-size="20">文件系统</text>
+  <polyline points="382,85 411,85" fill="none" stroke="var(--green)" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <rect x="416" y="58" width="163" height="55" rx="9" fill="var(--paper)" stroke="var(--line)" stroke-width="2"/>
+  <text x="497" y="91" fill="var(--ink)" text-anchor="middle" font-size="20">页缓存</text>
+  <polyline points="579,85 608,85" fill="none" stroke="var(--green)" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <rect x="613" y="58" width="144" height="55" rx="9" fill="var(--sand)" stroke="var(--line)" stroke-width="2"/>
+  <text x="685" y="91" fill="var(--ink)" text-anchor="middle" font-size="19">命中：返回</text>
+  <polyline points="497,114 497,163" fill="none" stroke="var(--green)" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <text x="511" y="147" fill="var(--ink)" text-anchor="start" font-size="19">未命中</text>
+  <rect x="416" y="167" width="163" height="53" rx="9" fill="var(--paper)" stroke="var(--line)" stroke-width="2"/>
+  <text x="497" y="199" fill="var(--ink)" text-anchor="middle" font-size="20">通用块层</text>
+  <polyline points="415,193 389,193" fill="none" stroke="var(--green)" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <rect x="219" y="167" width="163" height="53" rx="9" fill="var(--paper)" stroke="var(--line)" stroke-width="2"/>
+  <text x="300" y="199" fill="var(--ink)" text-anchor="middle" font-size="20">I/O 调度</text>
+  <polyline points="218,193 190,193" fill="none" stroke="var(--green)" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <rect x="22" y="167" width="163" height="53" rx="9" fill="var(--paper)" stroke="var(--line)" stroke-width="2"/>
+  <text x="103" y="199" fill="var(--ink)" text-anchor="middle" font-size="20">块设备驱动</text>
+  <polyline points="105,221 105,256" fill="none" stroke="var(--green)" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <rect x="22" y="260" width="163" height="53" rx="9" fill="var(--sand)" stroke="var(--line)" stroke-width="2"/>
+  <text x="103" y="292" fill="var(--ink)" text-anchor="middle" font-size="20">块设备</text>
+  <text x="231" y="282" fill="var(--ink)" text-anchor="start" font-size="19">图示沿用原文的概念分层。</text>
+  <text x="231" y="311" fill="var(--ink)" text-anchor="start" font-size="19">调度器是否参与取决于设备与配置。</text>
+</svg>

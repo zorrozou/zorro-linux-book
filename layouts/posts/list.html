@@ -32,7 +32,7 @@
         {{ if $count }}<a class="topic-filter" data-topic="{{ $term.Page.LinkTitle }}" href="{{ $term.Page.RelPermalink }}"><span>{{ $term.Page.LinkTitle }}</span><small>{{ $count }}</small></a>{{ end }}
       {{ end }}
     </nav>
-    <div class="press-index-note"><span aria-live="polite" data-count>共 {{ len $posts }} 篇</span><a href="{{ "tags/" | relURL }}">按标签浏览 ↗</a></div>
+    <div class="press-index-note"><span aria-live="polite" data-count>共 {{ len $posts }} 篇</span><span><a href="{{ "series/" | relURL }}">按系列阅读</a> · <a href="{{ "tags/" | relURL }}">按标签浏览</a></span></div>
     {{ range $posts.GroupByDate "2006" "desc" }}
       <section class="press-year" aria-label="{{ .Key }} 年文章">
         <h3>{{ .Key }}</h3>

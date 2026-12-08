@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="780" height="302" viewBox="0 0 780 302" role="img" aria-labelledby="title">
+  <title id="title">SFQ 按流轮流调度</title>
+  <style>
+    svg { --ink:#263830; --paper:#fcfbf4; --sage:#e0ebdc; --sand:#f2e7d4; --line:#8f9b87; --green:#42654e; font-family:system-ui,"PingFang SC","Microsoft YaHei",sans-serif }
+  </style>
+  <defs><marker id="arrow" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4L0 8Z" fill="#42654e"/></marker></defs>
+  <rect x="1" y="1" width="778" height="300" rx="15" fill="#f7f5e9" stroke="#a3ad9b" stroke-width="2"/>
+  <text x="390" y="36" fill="var(--ink)" text-anchor="middle" font-size="23">SFQ 按流轮流调度</text>
+  <rect x="30" y="124" width="146" height="56" rx="9" fill="var(--sage)" stroke="var(--line)" stroke-width="2"/>
+  <text x="103" y="158" fill="var(--ink)" text-anchor="middle" font-size="20">按流哈希</text>
+  <polyline points="176,152 206,152" fill="none" stroke="var(--green)" stroke-width="2.5"/>
+  <polyline points="206,73 206,234" fill="none" stroke="var(--green)" stroke-width="2.5"/>
+  <polyline points="206,73 245,73" fill="none" stroke="var(--green)" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <rect x="250" y="50" width="192" height="46" rx="9" fill="var(--paper)" stroke="var(--line)" stroke-width="2"/>
+  <text x="346" y="79" fill="var(--ink)" text-anchor="middle" font-size="20">桶 A · FIFO</text>
+  <polyline points="443,73 520,73" fill="none" stroke="var(--green)" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <polyline points="206,153 245,153" fill="none" stroke="var(--green)" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <rect x="250" y="130" width="192" height="46" rx="9" fill="var(--paper)" stroke="var(--line)" stroke-width="2"/>
+  <text x="346" y="159" fill="var(--ink)" text-anchor="middle" font-size="20">桶 B · FIFO</text>
+  <polyline points="443,153 520,153" fill="none" stroke="var(--green)" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <polyline points="206,234 245,234" fill="none" stroke="var(--green)" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <rect x="250" y="211" width="192" height="46" rx="9" fill="var(--paper)" stroke="var(--line)" stroke-width="2"/>
+  <text x="346" y="240" fill="var(--ink)" text-anchor="middle" font-size="20">桶 C · FIFO</text>
+  <polyline points="443,234 520,234" fill="none" stroke="var(--green)" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <polyline points="520,73 520,234" fill="none" stroke="var(--green)" stroke-width="2.5"/>
+  <polyline points="520,153 559,153" fill="none" stroke="var(--green)" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <rect x="564" y="123" width="185" height="60" rx="9" fill="var(--sand)" stroke="var(--line)" stroke-width="2"/>
+  <text x="656" y="159" fill="var(--ink)" text-anchor="middle" font-size="18">轮流服务非空桶</text>
+  <text x="390" y="282" fill="var(--ink)" text-anchor="middle" font-size="20">多个流可能哈希到同一个桶。</text>
+</svg>

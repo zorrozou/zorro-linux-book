@@ -1,0 +1,12 @@
+{{- $page := . -}}
+{{- $id := $page.Params.coverID | default (index (split $page.File.ContentBaseName "-") 0) -}}
+{{- $image := resources.Get (printf "journal/covers/%s.webp" $id) -}}
+{{- $description := index site.Data.postcovers $id -}}
+{{- if not $image -}}
+  {{- $topics := dict "Cgroup" "001" "Shell编程" "025" "TCP协议" "036" "性能调优" "008" "文件系统" "030" "进程间通信" "011" "AI与工程实践" "043" -}}
+  {{- $id = "030" -}}
+  {{- with $page.Params.categories -}}{{- $id = index $topics (index . 0) | default "030" -}}{{- end -}}
+  {{- $image = resources.Get (printf "journal/covers/%s.webp" $id) -}}
+  {{- $description = index site.Data.postcovers $id -}}
+{{- end -}}
+{{- return (dict "id" $id "image" $image "description" $description) -}}

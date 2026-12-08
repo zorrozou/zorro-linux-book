@@ -10,7 +10,13 @@
         "summary": "从 ext4 元数据与磁盘扫描中寻找已删除的文件。仓库附实现说明和测试记录。",
         "repo": "ext4recover",
         "kind": "命令行",
-        "reads": ["030-ext4"]
+        "reads": ["030-ext4"],
+        "start": {
+          "environment": "Linux，安装编译工具和 libext2fs 开发库。用独立的 ext4 测试镜像练习，恢复目录放在另一个文件系统。",
+          "command": "cd improved\nmake -f Makefile_v5\n./ext4recover_v5 --journal --dir /tmp/recovered ./ext4-test.img",
+          "guide": "#build",
+          "guideLabel": "完整构建说明"
+        }
       },
       {
         "id": "xfsrecover",
@@ -18,7 +24,13 @@
         "summary": "面向 XFS 的文件恢复工具，结合 inode、日志与其他元数据线索重建文件。",
         "repo": "xfsrecover",
         "kind": "命令行",
-        "reads": ["040-xfs"]
+        "reads": ["040-xfs"],
+        "start": {
+          "environment": "Linux，仓库以 Ubuntu 24.04 为例列出 Meson、Ninja 和开发库。先用独立的 XFS 测试镜像练习，恢复目录放在另一个文件系统。",
+          "command": "meson setup build\nmeson compile -C build\n./build/db/xfsrecover -o /tmp/recovered ./xfs-test.img",
+          "guide": "#构建",
+          "guideLabel": "完整构建说明"
+        }
       },
       {
         "id": "dumpe2fs",
@@ -96,14 +108,6 @@
         "url": "/calligraphy/",
         "action": "进入展厅",
         "kind": "数字书画"
-      },
-      {
-        "id": "weibo",
-        "name": "微博日报助手",
-        "summary": "查看微博日报的阅读样例。",
-        "url": "/weibo-helper/report.html",
-        "action": "阅读日报",
-        "kind": "阅读工具"
       }
     ]
   },
@@ -118,7 +122,13 @@
         "summary": "进程、信号和系统接口的练习，适合对照文章阅读源代码。",
         "repo": "apue",
         "kind": "教学代码",
-        "reads": ["013-linuxde-jin-cheng-you-xian-ji"]
+        "reads": ["013-linuxde-jin-cheng-you-xian-ji"],
+        "start": {
+          "environment": "Linux 或 macOS，安装 C 编译器。在仓库根目录编译 fork 示例，观察父子进程的输出顺序和缓冲行为。",
+          "command": "cc process/fork.c -o /tmp/apue-fork\n/tmp/apue-fork",
+          "guide": "/blob/HEAD/process/fork.c",
+          "guideLabel": "查看 fork 示例源码"
+        }
       },
       {
         "id": "coder",

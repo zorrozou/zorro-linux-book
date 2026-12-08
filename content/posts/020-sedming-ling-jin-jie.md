@@ -4,6 +4,8 @@ date: 2016-07-04T09:29:42+08:00
 dateSource: km
 draft: false
 categories: ["Shell编程"]
+series: ["Shell"]
+seriesOrder: 8
 ---
 
 # sed命令进阶

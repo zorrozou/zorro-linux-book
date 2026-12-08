@@ -82,7 +82,7 @@
   const toc = document.querySelector(".reader-toc");
   if (prose && toc) {
     // Imported Markdown uses different heading levels. Use the actual rendered headings so every anchor resolves.
-    const headings = Array.from(prose.querySelectorAll("h2[id], h3[id]"));
+    const headings = Array.from(prose.querySelectorAll("h2[id], h3[id], h4[id]"));
     const nav = document.createElement("nav");
     nav.setAttribute("aria-label", "文章章节");
     const list = document.createElement("ol");
@@ -125,5 +125,45 @@
       );
       headings.forEach((heading) => observer.observe(heading));
     }
+  }
+
+  const story = document.querySelector(".press-story .reader-prose");
+  if (story) {
+    const tables = Array.from(story.querySelectorAll("table")).filter(
+      (table) => !table.closest(".highlight"),
+    );
+    tables.forEach((table, index) => {
+      const hint = document.createElement("p");
+      hint.id = `article-table-hint-${index + 1}`;
+      hint.className = "press-table-hint";
+      hint.textContent = "左右滚动可查看完整表格";
+      hint.hidden = true;
+
+      const scroll = document.createElement("div");
+      scroll.className = "press-table-scroll";
+      table.before(scroll);
+      scroll.append(hint, table);
+      const update = () => {
+        const overflow = scroll.scrollWidth > scroll.clientWidth + 2;
+        hint.hidden = !overflow;
+        if (overflow) {
+          scroll.tabIndex = 0;
+          scroll.setAttribute("role", "region");
+          scroll.setAttribute("aria-label", `文章表格 ${index + 1}`);
+          scroll.setAttribute("aria-describedby", hint.id);
+        } else {
+          scroll.removeAttribute("tabindex");
+          scroll.removeAttribute("role");
+          scroll.removeAttribute("aria-label");
+          scroll.removeAttribute("aria-describedby");
+        }
+      };
+      update();
+      if ("ResizeObserver" in window) {
+        const resize = new ResizeObserver(update);
+        resize.observe(scroll);
+        resize.observe(table);
+      }
+    });
   }
 })();

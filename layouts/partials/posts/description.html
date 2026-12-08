@@ -1,0 +1,3 @@
+{{- $id := index (split .File.ContentBaseName "-") 0 -}}
+{{- $description := .Description | default .Params.summary | default (index site.Data.postdescriptions $id) | default .Summary -}}
+{{- return (htmlUnescape (plainify $description)) -}}
