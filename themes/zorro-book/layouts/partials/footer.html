@@ -22,6 +22,7 @@
     </div>
     <div class="footer-bottom">
       <p>&copy; {{ now.Year }} Zorro's Linux Book · 用 ❤️ 和 Linux 构建</p>
+      {{ with site.Params.icp }}<p class="footer-beian"><a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer">{{ . }}</a></p>{{ end }}
     </div>
   </div>
 </footer>

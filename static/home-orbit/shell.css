@@ -618,6 +618,17 @@ video.hero-film.ready {
 .foot-grid nav a:hover {
   color: var(--accent);
 }
+.foot-beian {
+  margin-top: 22px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  text-align: center;
+  font-size: 12px;
+  color: var(--muted);
+}
+.foot-beian a:hover {
+  color: var(--accent);
+}
 .finder {
   margin: min(13vh, 100px) auto 0;
   padding: 0;
@@ -880,6 +891,10 @@ video.hero-film.ready {
   }
   .colophon {
     padding: 27px 0;
+  }
+  .foot-beian {
+    margin-top: 18px;
+    padding-top: 14px;
   }
 }
 @media (max-width: 395px) {

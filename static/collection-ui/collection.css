@@ -29,7 +29,7 @@ a:focus-visible,button:focus-visible,input:focus-visible {outline:2px solid #be8
 .signature i {font:italic 28px/1 Instrument,Georgia,serif}
 .signature span {font:500 13px/1.3 var(--serif);letter-spacing:.14em;border-left:1px solid currentColor;padding-left:12px}
 .mast nav {display:flex;gap:21px;align-items:center}
-.mast nav a,.end>a:last-child {font-size:13px;min-height:42px;display:inline-flex;align-items:center}
+.mast nav a,.end-row>a:last-child {font-size:13px;min-height:42px;display:inline-flex;align-items:center}
 .mast nav a:hover,.mast nav a[aria-current] {color:var(--copper)}
 .overture {border-bottom:1px solid var(--rule)}
 .overture-inner {padding:clamp(40px,6vw,88px) 0 clamp(29px,4vw,53px)}
@@ -53,7 +53,10 @@ h1,h2,p {margin-block:0}
 .feature .work-caption {align-self:center;padding:clamp(21px,3vw,43px)}
 .feature .artist,.feature .enter {color:var(--copper)}
 .feature .description,.feature .museum {color:#dedecb}
-.end {padding-block:25px;border-top:1px solid var(--rule);display:flex;justify-content:space-between}
+.end {padding-block:25px;border-top:1px solid var(--rule)}
+.end-row {display:flex;justify-content:space-between;align-items:center}
+.end-beian {margin-top:14px;padding-top:14px;border-top:1px solid var(--rule);text-align:center;font-size:12px;color:#635e52}
+.end-beian a:hover {color:var(--accent)}
 .viewer {height:100vh;height:100dvh;min-height:300px;display:grid;grid-template-rows:auto minmax(0,1fr);overflow:hidden}
 .exhibition {display:grid;grid-template-rows:auto minmax(0,1fr) auto;min-height:0}
 .work-head,.label-strip {padding:13px max(22px,calc((100vw - 1220px)/2));display:flex;align-items:center;justify-content:space-between;gap:16px}

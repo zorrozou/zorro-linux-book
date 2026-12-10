@@ -16,6 +16,7 @@ enableRobotsTXT = true
   authorTitle = 'Linux 内核工程师'
   motto = '刚健笃实，辉光日新'
   vocabURL = '/vocab/'
+  icp = '粤ICP备2026203258号'
   primaryColor = '#252822'
   secondaryColor = '#F5F0E8'
   accentColor = '#944126'
