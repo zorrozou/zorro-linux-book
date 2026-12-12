@@ -1,6 +1,6 @@
 {{ $index := partialCached "home-orbit/search-index.html" .posts }}
 <dialog class="finder" id="finder" aria-labelledby="finder-title" data-index="{{ $index.RelPermalink }}">
   <div class="find-wrap"><div class="find-head"><h2 id="finder-title">搜索全站</h2><button type="button" class="find-close" aria-label="关闭搜索">×</button></div>
-  <label class="find-input"><span class="lens" aria-hidden="true"></span><input type="search" placeholder="搜索文章、应用或实验…" aria-label="搜索文章、应用或实验" autocomplete="off"></label>
+  <label class="find-input"><span class="lens" aria-hidden="true"></span><input type="search" placeholder="搜索文章、书画、作者或应用…" aria-label="搜索文章、书画、作者或应用" autocomplete="off" enterkeyhint="search"></label>
   <p class="find-status" aria-live="polite"></p><div class="find-results"></div></div>
 </dialog>

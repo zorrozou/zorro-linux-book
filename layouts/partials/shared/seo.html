@@ -1,7 +1,7 @@
 {{- $page := .page -}}
 {{- $title := .title | default (printf "%s · 视差手记" $page.Title) -}}
 {{- $description := .description | default $page.Description | default site.Params.description -}}
-{{- $image := .image | default $page.Params.shareImage | default "home-orbit/media/earth.webp" | absURL -}}
+{{- $image := .image | default $page.Params.shareImage | default "home-orbit/media/earth.webp?v=dawn1" | absURL -}}
 {{- $kind := "website" -}}
 {{- if and $page.IsPage (eq $page.Section "posts") -}}
   {{- $kind = "article" -}}

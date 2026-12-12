@@ -49,8 +49,9 @@ html {
 }
 .sight {
   position: absolute;
-  right: 1%;
-  top: 18%;
+  right: 0;
+  top: 9%;
+  text-shadow: 0 1px 5px #000;
   display: grid;
   justify-items: start;
   color: #e5e5d9;
@@ -759,8 +760,10 @@ html {
   font: italic 400 clamp(45px, 4.5vw, 74px)/1.03 var(--display);
   letter-spacing: -0.018em;
 }
-.cover-type p {
-  font-size: 15px;
+.cover-type .motto {
+  color: #e7dfd0;
+  font: 500 clamp(17px, 1.2vw, 21px)/1.85 var(--serif);
+  letter-spacing: 0.1em;
 }
 @media (max-width: 660px) {
   .cover-type h1 {
@@ -773,8 +776,11 @@ html {
   .cover-type h1 .name-en {
     font-size: 45px;
   }
-  .cover-type p {
-    font-size: 13px;
+  .hero-inner {
+    padding: 100px 0 69px;
+  }
+  .hero-film {
+    object-position: 85% center;
   }
   .wordmark {
     font-size: 23px;

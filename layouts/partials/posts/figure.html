@@ -1,0 +1,22 @@
+{{- $path := printf "journal/figures/%s" .original -}}
+{{- $image := resources.Get $path -}}
+{{- $url := relURL $path -}}
+{{- $attrs := printf `loading="lazy" decoding="async" width="%d" height="%d" src="%s"` $image.Width $image.Height $url -}}
+{{- $img := replace .img (printf `src="%s"` .source) $attrs -}}
+
+{{/* Widths follow the 790px reading column. Never enlarge a small original. */}}
+{{- $candidates := slice -}}
+{{- range slice 480 800 1200 1600 -}}
+  {{- $width := math.Min . $image.Width | int -}}
+  {{- $preview := $image.Resize (printf "%dx webp q86" $width) -}}
+  {{- $candidates = $candidates | append (printf "%s %dw" $preview.RelPermalink $preview.Width) -}}
+  {{- if eq $width $image.Width }}{{ break }}{{ end -}}
+{{- end -}}
+{{- $sizes := "auto, (max-width: 660px) calc(100vw - 40px), (max-width: 760px) 90vw, (max-width: 1210px) calc(85vw - 256px), 790px" -}}
+{{- $picture := printf `<picture><source type="image/webp" srcset="%s" sizes="%s">%s</picture>` (delimit $candidates ", ") $sizes $img -}}
+{{- if .anchor -}}
+  {{- $picture = print .anchor $picture -}}
+{{- else -}}
+  {{- $picture = printf `<a href="%s" title="查看原图">%s</a>` $url $picture -}}
+{{- end -}}
+{{- return $picture -}}

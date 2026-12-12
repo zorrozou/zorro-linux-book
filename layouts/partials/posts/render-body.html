@@ -8,12 +8,11 @@
 {{ $body = replaceRE `<h1(\s[^>]*|)>` `<h2$1>` $body | replaceRE `</h1>` `</h2>` }}
 {{ $body = replaceRE `(?s)<hr\s*/?>\s*<p>版权声明[：:]</p>(.*?)<hr\s*/?>` `<details class="article-rights"><summary>版权与转载说明</summary><div>$1</div></details>` $body }}
 {{/* Older Markdown and hand-authored HTML use different image paths. Restore only known originals, keeping captions and links. */}}
-{{ range $source, $original := site.Data.articlefigures }}
-  {{ $attribute := printf `src="%s"` $source }}
-  {{ if in $body $attribute }}
-    {{ $path := printf "journal/figures/%s" $original }}
-    {{ $size := imageConfig (printf "static/%s" $path) }}
-    {{ $body = replace $body $attribute (printf `loading="lazy" decoding="async" width="%d" height="%d" src="%s"` $size.Width $size.Height (relURL $path)) }}
+{{ range $match := findRESubmatch `(<a\b[^>]*>[^<]*)?(<img\b[^>]*?\ssrc="([^"]+)"[^>]*>)` $body }}
+  {{ $source := index $match 3 }}
+  {{ with index site.Data.articlefigures $source }}
+    {{ $args := dict "original" . "source" $source "img" (index $match 2) "anchor" (index $match 1) }}
+    {{ $body = replace $body (index $match 0) (partial "posts/figure.html" $args) 1 }}
   {{ end }}
 {{ end }}
 {{/* The imported HTTP avatar fails on HTTPS pages; the masthead and source attribution carry the author's credit. */}}

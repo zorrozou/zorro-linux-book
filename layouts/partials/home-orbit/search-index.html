@@ -12,12 +12,50 @@
     {{- $results = $results | append (dict "t" .name "k" $section "x" (printf "%s %s %s %s" .summary .id (default "" .repo) (default "" .keywords)) "u" $url) -}}
   {{- end -}}
 {{- end -}}
+{{- $aliases := dict
+  "yuan-huai" "元懷墓誌 魏碑"
+  "jiucheng-palace" "歐陽詢 九成宮醴泉銘 欧体"
+  "duobao-pagoda" "顏真卿 多寶塔碑 颜体"
+  "xuanmi-pagoda" "柳公權 玄祕塔碑 柳体"
+  "shence-army" "柳公權 神策軍碑 柳体"
+  "diamond-sutra" "柳公權 金剛經 金刚般若波罗蜜经 柳体"
+  "lingfei-jing" "鍾紹京 靈飛經 小楷"
+  "huizong-thousand-character" "趙佶 宋徽宗 瘦金体 瘦金书 千字文"
+  "slender-gold-copybook" "趙佶 宋徽宗 瘦金體 瘦金书 千字文"
+  "luoshen-fu" "趙孟頫 洛神賦 赵子昂 赵体"
+  "former-red-cliff-ode" "趙孟頫 前赤壁賦 赵子昂 苏轼" -}}
+{{- range site.Data.calligraphy -}}
+  {{- /* Jump to the reader or the gallery card, never the large original. */ -}}
+  {{- $url := printf "calligraphy/#%s" .slug -}}
+  {{- if .pages }}{{ $url = printf "calligraphy/preview/#%s/1" .slug }}{{ end -}}
+  {{- $results = $results | append (dict
+    "t" .title "k" (printf "书法 · %s" (default .dynasty .author))
+    "x" (printf "楷书名帖 %s %s%s %s %s %s" .dynasty (default "" .author) .title (default "" .edition) .slug (default "" (index $aliases .slug)))
+    "u" ($url | relURL)) -}}
+{{- end -}}
+{{- $paintings := slice
+  (dict "title" "千里江山图" "artist" "王希孟" "path" "qianli-cloth/" "keywords" "北宋 千里江山圖 青绿山水 手卷")
+  (dict "title" "溪山行旅图" "artist" "范宽" "path" "xishan-cloth/" "keywords" "北宋 范寬 溪山行旅圖 山水")
+  (dict "title" "富春山居图" "artist" "黄公望" "path" "fuchun-cloth/" "keywords" "元 黃公望 富春山居圖 无用师卷 水墨 山水 手卷")
+  (dict "title" "早春图" "artist" "郭熙" "path" "zaochun-cloth/" "keywords" "北宋 早春圖 山水")
+  (dict "title" "清明上河图" "artist" "张择端" "path" "qingming-cloth/" "keywords" "北宋 張擇端 清明上河圖 汴河 手卷") -}}
+{{- range $paintings -}}
+  {{- $results = $results | append (dict
+    "t" .title "k" (printf "绘画 · %s" .artist)
+    "x" (printf "绢本之上 名画 国画 %s%s %s" .artist .title .keywords)
+    "u" (.path | relURL)) -}}
+{{- end -}}
 {{- $pages := slice
   (dict "title" "索隐" "path" "posts/" "keywords" "技术手记 技术文章 全部文章 文章索引")
   (dict "title" "躬行" "path" "demos/" "keywords" "互动实验室 科学实验 实验目录 交互演示")
   (dict "title" "游目" "path" "art/" "keywords" "数字书画 绢本之上 楷书名帖 画展")
   (dict "title" "应手" "path" "projects/" "keywords" "工具与源码 项目目录")
   (dict "title" "文章系列" "path" "series/")
+  (dict "title" "文章分类" "path" "categories/" "keywords" "文章主题 按主题阅读")
+  (dict "title" "文章标签" "path" "tags/" "keywords" "按标签阅读")
+  (dict "title" "RSS 订阅" "path" "subscribe/" "keywords" "RSS订阅 订阅文章 订阅源 Feed")
+  (dict "title" "年度发布记录" "path" "review/" "keywords" "年度回顾 年度记录 年度归档 按年归档")
+  (dict "title" "名帖逐页预览" "path" "calligraphy/preview/" "keywords" "书法 碑帖 PDF 阅读器")
   (dict "title" "生活框架" "path" "frameworks/")
   (dict "title" "关于穷佐罗" "path" "about/") -}}
 {{- range $pages -}}

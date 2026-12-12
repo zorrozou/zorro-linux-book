@@ -9,7 +9,9 @@ import subprocess
 import tempfile
 
 
-SITE = Path("/etc/nginx/sites-enabled/default").resolve()
+DEFAULT_SITE = Path("/etc/nginx/sites-enabled/default").resolve()
+MAIN_SITE = Path("/etc/nginx/snippets/parallax-main-site.conf")
+SITE = MAIN_SITE if f"include {MAIN_SITE};" in DEFAULT_SITE.read_text() else DEFAULT_SITE
 SNIPPET = Path("/etc/nginx/snippets/parallax-public-routes.conf")
 ROOT_LINE = "    root /var/www/zorro-linux-book/public;\n"
 INCLUDE = f"    include {SNIPPET};\n"
@@ -56,16 +58,18 @@ def main():
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
     backup = Path("/var/backups/parallax-site-routes") / stamp
     backup.mkdir(parents=True, mode=0o700)
-    shutil.copy2(SITE, backup / "default")
+    shutil.copy2(SITE, backup / SITE.name)
     if original_snippet is not None:
         shutil.copy2(SNIPPET, backup / SNIPPET.name)
     try:
         write_atomically(SNIPPET, rules)
-        write_atomically(SITE, candidate)
+        if original_site != candidate:
+            write_atomically(SITE, candidate)
         nginx("nginx", "-t")
         nginx("nginx", "-s", "reload")
     except BaseException:
-        write_atomically(SITE, original_site)
+        if original_site != candidate:
+            write_atomically(SITE, original_site)
         if original_snippet is not None:
             write_atomically(SNIPPET, original_snippet)
         else:

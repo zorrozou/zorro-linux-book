@@ -5,6 +5,8 @@ defaultContentLanguage = 'zh'
 title = '视差手记 · Parallax'
 theme = 'zorro-book'
 enableRobotsTXT = true
+# A cold build of the long NFS/Ceph posts creates hundreds of responsive images.
+timeout = '4m'
 
 [pagination]
   pagerSize = 12
@@ -70,3 +72,8 @@ enableRobotsTXT = true
 [[module.mounts]]
   source = 'static/home-orbit/media/storage.webp'
   target = 'assets/journal/covers/030.webp'
+
+# Keep the original files at /journal/figures/ and let Hugo resize them for reading.
+[[module.mounts]]
+  source = 'static/journal/figures'
+  target = 'assets/journal/figures'

@@ -1,3 +1,4 @@
 User-agent: *
 Allow: /
+Disallow: /calligraphy/originals/
 Sitemap: {{ "sitemap.xml" | absURL }}

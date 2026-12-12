@@ -20,3 +20,19 @@
 生产 Nginx 的域名词航入口由 `ops/vocab-location.conf` 定义。在站点服务器上运行 `sudo python3 ops/install-vocab-route.py` 可安装该路由并验证代理。
 
 公共 IP 的 HTTP 和 HTTPS 网页入口使用同一套路由。安装词航代理后，在服务器运行 `sudo python3 ops/install-ip-entry.py`，访问 IP 首页或文章会带着原路径、查询参数转到主域名。旧 IP 词航继续在原来源读取游客进度，并可加载同源字体。
+
+## 首页与阅读
+
+首页《晨光》使用 `static/home-orbit/media/earth.mp4` 与同名 WebP 首帧。触屏、节流和减少动态效果模式默认显示封面，播放或拖动进度时才请求视频。更换素材时同步更新首页预加载、视频和分享图的版本参数。
+
+正文配图的原始路径保存在 `data/articlefigures.json`。Hugo 按阅读宽度生成 WebP，保留原图下载地址。首次构建会生成多种宽度的图片，后续可复用 `resources/_gen`。合并手记时在正式稿的 `aliases` 中保留旧文章地址，并同步更新 `ops/public-routes.conf`。
+
+## 自动发布
+
+服务器每天 03:30 以 blog-sync 运行 `sync-from-github-pages.py`。先快进到 GitHub main，再补充 Pages 稿件。新增导入稿保存在 `.deploy/imports/`，由主仓库同名文章或旧地址覆盖。备份时包含此目录。Pages 暂时无法读取时继续检查主仓库变更，保留以往导入稿，任务以失败退出以便重试。
+
+脚本在 Linux 同一文件系统内构建候选目录，核验文章、RSS、搜索索引、封面和名帖原件及分页后，用 renameat2 原子交换 public 目录。最近一次替换前的版本保存在 `.deploy/previous/`。线上版本记录在 `public/.release`，构建失败不会更新它。手动发布使用 `sudo systemctl start parallax-blog-sync.service`。
+
+将 `ops/parallax-blog-sync-retry.conf` 安装到 `/etc/systemd/system/parallax-blog-sync.service.d/retry.conf`，执行 `sudo systemctl daemon-reload`。失败后每隔十分钟重试，两小时内最多启动三次。可通过 `journalctl -u parallax-blog-sync.service -p err` 和 `/var/log/sync-blog.log` 查看错误。
+
+主域、www 和 blog 共用 Certbot 的 parallax-web 证书。www 和 blog 的 HTTPS 入口永久跳转至主域并保留路径和查询参数。ACME 验证仍由独立的 HTTP webroot 提供。运行 `sudo certbot renew --cert-name parallax-web --dry-run --run-deploy-hooks` 验证续期与 Nginx 重载。

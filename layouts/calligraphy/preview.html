@@ -17,7 +17,7 @@
         <a href="{{ printf "calligraphy/pages/%s/1.webp" .slug | relURL }}"
            data-book="{{ .slug }}" data-pages="{{ .pages }}" data-size="{{ partial "calligraphy/file-size.html" .bytes }}"
            data-original="{{ $original }}" data-filename="{{ .filename }}">{{ .title }}</a>
-        <noscript><a class="calligraphy-open-original" href="{{ $original }}">PDF 原件</a></noscript>
+        <noscript><a class="calligraphy-open-original" href="{{ $original }}" rel="nofollow">PDF 原件</a></noscript>
       </li>
     {{ end }}
   </ul>
@@ -26,8 +26,8 @@
     <h2 id="reader-title" tabindex="-1"></h2>
     <p class="calligraphy-format" data-file-info></p>
     <div class="calligraphy-links">
-      <a data-open-pdf>打开完整 PDF</a>
-      <a data-download-pdf>下载原件</a>
+      <a data-open-pdf rel="nofollow">打开完整 PDF</a>
+      <a data-download-pdf rel="nofollow">下载原件</a>
     </div>
     <nav class="calligraphy-pagination" aria-label="翻页">
       <a data-prev>上一页</a>

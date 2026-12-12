@@ -39,21 +39,28 @@
   function drawResults() {
     if (!index) return;
     const terms = input.value
+      .normalize("NFKC")
+      .replace(/[《》〈〉]/g, " ")
       .trim()
       .toLocaleLowerCase()
       .split(/\s+/)
       .filter(Boolean);
     const includesTerms = (text) => {
-      const searchable = text.toLocaleLowerCase();
+      const searchable = text.normalize("NFKC").toLocaleLowerCase();
       return terms.every((term) => searchable.includes(term));
     };
     const matches = terms.length
       ? index.filter((item) => includesTerms([item.t, item.k, item.x].join(" ")))
       : index.slice(0, 5);
+    // Enter opens the first result. Prefer named works over mentions in other entries.
+    if (terms.length) {
+      const rank = (item) => includesTerms(item.t) ? 2 : includesTerms(item.k) ? 1 : 0;
+      matches.sort((a, b) => rank(b) - rank(a));
+    }
     status.textContent = terms.length
       ? matches.length
         ? "找到 " + matches.length + " 个结果"
-        : "没有找到结果，试试「内核」「Cgroup」或「太阳系」。"
+        : "没有找到结果，试试「内核」「灵飞经」或「太阳系」。"
       : "从这些文章开始";
     const items = matches.map((item) => {
       const link = document.createElement("a");
@@ -97,7 +104,7 @@
   dialog.addEventListener("click", (event) => {
     if (event.target === dialog) dialog.close();
   });
-  dialog.addEventListener("close", () => searchButton.focus());
+  dialog.addEventListener("close", () => searchButton.focus({ preventScroll: true }));
   document.addEventListener("keydown", (e) => {
     if (e.isComposing || e.keyCode === 229 || composing) return;
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
@@ -142,7 +149,7 @@
   if (!video) return;
   const controls = document.querySelector(".film-controls");
   const toggle = document.querySelector("#film-toggle");
-  const progress = document.querySelector(".film-track i");
+  const progress = document.querySelector(".film-track");
   const elapsed = document.querySelector(".film-time");
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
   const mobile = matchMedia("(max-width: 760px), (pointer: coarse)");
@@ -157,9 +164,15 @@
     toggle.title = label;
     toggle.setAttribute("aria-label", label);
   }
+  function loadFilm() {
+    if (!video.hasAttribute("src")) {
+      video.preload = "metadata";
+      video.src = video.dataset.src;
+    }
+  }
   function sync() {
     if (wanted && onScreen && !document.hidden) {
-      if (!video.getAttribute("src")) video.src = video.dataset.src;
+      loadFilm();
       video.play().catch(refresh);
     } else video.pause();
   }
@@ -172,11 +185,28 @@
     controls.hidden = true;
     video.classList.remove("ready");
   });
+  let pendingSeek = null;
+  function displayTime(seconds) {
+    progress.value = seconds;
+    progress.style.setProperty("--progress", (seconds / progress.max) * 100 + "%");
+    progress.setAttribute("aria-valuetext", Math.floor(seconds) + " 秒，共 " + progress.max + " 秒");
+    elapsed.textContent = "00:" + String(Math.floor(seconds)).padStart(2, "0");
+  }
+  function seek() {
+    if (pendingSeek === null || video.readyState < 1) return;
+    video.currentTime = Math.min(pendingSeek, video.duration - 0.04);
+    pendingSeek = null;
+  }
+  progress.addEventListener("input", () => {
+    pendingSeek = progress.valueAsNumber;
+    displayTime(pendingSeek);
+    loadFilm();
+    seek();
+  });
+  video.addEventListener("loadedmetadata", seek);
+  video.addEventListener("seeked", () => video.classList.add("ready"));
   video.addEventListener("timeupdate", () => {
-    const duration = Number.isFinite(video.duration) ? video.duration : 1;
-    progress.style.transform = "scaleX(" + video.currentTime / duration + ")";
-    elapsed.textContent =
-      "00:" + String(Math.floor(video.currentTime)).padStart(2, "0");
+    if (pendingSeek === null) displayTime(video.currentTime);
   });
   toggle.addEventListener("click", () => {
     wanted = video.paused;

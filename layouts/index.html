@@ -8,29 +8,29 @@
   <meta name="theme-color" content="#141614">
   <link rel="icon" href="{{ "home-orbit/media/mark.png" | relURL }}">
   <link rel="alternate" type="application/rss+xml" title="视差手记" href="{{ "index.xml" | relURL }}">
-  <link rel="preload" as="image" href="{{ "home-orbit/media/earth.webp" | relURL }}">
+  <link rel="preload" as="image" href="{{ "home-orbit/media/earth.webp" | relURL }}?v=dawn1">
   <link rel="preload" as="font" type="font/woff2" crossorigin href="{{ "home-orbit/fonts/instrument-regular.woff2" | relURL }}">
   <link rel="stylesheet" href="{{ "home-orbit/type/han-v1.css" | relURL }}">
-  <link rel="stylesheet" href="{{ "home-orbit/shell.css" | relURL }}?v=261210-icp">
-  <link rel="stylesheet" href="{{ "home-orbit/atlas.css" | relURL }}?v=261207-ceer">
-  <script defer src="{{ "home-orbit/home.js" | relURL }}?v=261208"></script>
+  <link rel="stylesheet" href="{{ "home-orbit/shell.css" | relURL }}?v=261212-dawn">
+  <link rel="stylesheet" href="{{ "home-orbit/atlas.css" | relURL }}?v=261212-dawn">
+  <script defer src="{{ "home-orbit/home.js" | relURL }}?v=261212-search"></script>
 </head>
 <body class="home-page" id="top">
 <a class="skip" href="#main">跳到正文</a>
 {{ partial "shared/mast.html" . }}
 <main id="main">
 <section class="hero" aria-labelledby="cover-title">
-  <div class="hero-frame" aria-hidden="true"><img class="hero-film" src="{{ "home-orbit/media/earth.webp" | relURL }}" alt="" fetchpriority="high" width="1536" height="704"><video class="hero-film" id="orbit-film" data-src="{{ "home-orbit/media/earth.mp4" | relURL }}" loop muted playsinline preload="none" disablepictureinpicture></video></div>
+  <div class="hero-frame" aria-hidden="true"><img class="hero-film" src="{{ "home-orbit/media/earth.webp" | relURL }}?v=dawn1" alt="" fetchpriority="high" width="1728" height="792"><video class="hero-film" id="orbit-film" data-src="{{ "home-orbit/media/earth.mp4" | relURL }}?v=dawn1" loop muted playsinline preload="none" disablepictureinpicture></video></div>
   <div class="wrap hero-inner">
     <div class="cover-type">
       <div class="cover-kicker"><span></span>穷佐罗 / ZORRO</div>
       <h1 id="cover-title" aria-label="视差手记，Parallax"><span class="name-cn">视差手记</span><i class="name-en" lang="en">Parallax</i></h1>
-      <p>Linux 技术文章、英语学习工具、天文模拟与数字书画。</p>
+      <p class="motto">{{ site.Params.motto }}。</p>
       <div class="cover-actions"><a class="read-button" href="#writing">翻阅手记 <span aria-hidden="true">↓</span></a><a class="lab-link" href="{{ $vocab }}">打开侧耳 <span aria-hidden="true">↗</span></a></div>
     </div>
     <a class="sight" href="{{ "solar-system/" | relURL }}?region=earth" aria-label="进入太阳系观测台，观察地月系统"><i aria-hidden="true"></i><span>地月系统</span><em lang="en">Earth–Moon</em></a>
-    <div class="film-strip"><div class="film-caption"><i aria-hidden="true"></i><b lang="en">ORBITAL FILM</b><span class="caption-rule"></span><span>地球自转延时</span></div>
-      <div class="film-controls" hidden><span class="film-rate">1 恒星日 / 24 秒</span><button type="button" id="film-toggle" aria-label="播放延时" title="播放延时"><span aria-hidden="true"></span></button><div class="film-track" aria-hidden="true"><i></i></div><span class="film-time" aria-hidden="true">00:00</span></div>
+    <div class="film-strip"><div class="film-caption"><i aria-hidden="true"></i><b lang="en">ORBITAL FILM</b><span class="caption-rule"></span><span>地球自转 · 晨光</span></div>
+      <div class="film-controls" hidden><span class="film-rate">自转一周 / 24 秒</span><button type="button" id="film-toggle" aria-label="播放延时" title="播放延时"><span aria-hidden="true"></span></button><input class="film-track" type="range" min="0" max="24" step="0.1" value="0" aria-label="调整晨光播放进度" aria-valuetext="0 秒，共 24 秒"><span class="film-time" aria-hidden="true">00:00</span></div>
     </div>
   </div>
 </section>
