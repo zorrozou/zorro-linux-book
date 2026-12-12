@@ -67,14 +67,38 @@ def run(*args):
     return result.stdout.strip()
 
 
+def remote_main():
+    """Only short-circuit a Git request on a verified match for this public origin."""
+    if run("git", "remote", "get-url", "origin") != "https://github.com/zorrozou/zorro-linux-book.git":
+        return None
+    request = Request(
+        "https://api.github.com/repos/zorrozou/zorro-linux-book/git/ref/heads/main",
+        headers={"User-Agent": "Parallax-article-sync/1.0", "Cache-Control": "no-cache"},
+    )
+    try:
+        with urlopen(request, timeout=12) as response:
+            result = json.load(response)
+        item = result["object"]
+        if result["ref"] == "refs/heads/main" and item["type"] == "commit":
+            if re.fullmatch("[0-9a-f]{40}", item["sha"]):
+                return item["sha"]
+    except (OSError, KeyError, TypeError, ValueError) as exc:
+        log(f"GitHub API 暂不可用，改用 Git 检查 main。{exc}")
+    return None
+
+
 def update_repository():
     if run("git", "branch", "--show-current") != "main":
         raise RuntimeError("部署目录当前分支不是 main")
     if run("git", "status", "--porcelain", "--untracked-files=no"):
         raise RuntimeError("部署目录有未提交的修改，已停止更新")
+    expected = remote_main()
+    if expected and expected == run("git", "rev-parse", "HEAD"):
+        log(f"GitHub API 已确认 main 与本地一致 {expected[:12]}")
+        return expected
     run("git", "pull", "--ff-only", "origin", "main")
     revision = run("git", "rev-parse", "HEAD")
-    if revision != run("git", "rev-parse", "FETCH_HEAD"):
+    if revision != run("git", "rev-parse", "FETCH_HEAD") or (expected and revision != expected):
         raise RuntimeError("本地 main 与本次获取的远端版本不一致")
     return revision
 

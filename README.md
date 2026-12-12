@@ -29,7 +29,7 @@
 
 ## 自动发布
 
-服务器每天 03:30 以 blog-sync 运行 `sync-from-github-pages.py`。先快进到 GitHub main，再补充 Pages 稿件。新增导入稿保存在 `.deploy/imports/`，由主仓库同名文章或旧地址覆盖。备份时包含此目录。Pages 暂时无法读取时继续检查主仓库变更，保留以往导入稿，任务以失败退出以便重试。
+服务器每天 03:30 以 blog-sync 运行 `sync-from-github-pages.py`。先向 GitHub API 核对 main 提交号，确认与本地一致时直接检查 Pages 稿件。版本有变或 API 不可用时，先通过 Git 快进并核对结果，失败会退出并按计划重试。新增导入稿保存在 `.deploy/imports/`，由主仓库同名文章或旧地址覆盖。备份时包含此目录。Pages 暂时无法读取时继续检查主仓库变更，保留以往导入稿，任务以失败退出以便重试。
 
 脚本在 Linux 同一文件系统内构建候选目录，核验文章、RSS、搜索索引、封面和名帖原件及分页后，用 renameat2 原子交换 public 目录。最近一次替换前的版本保存在 `.deploy/previous/`。线上版本记录在 `public/.release`，构建失败不会更新它。手动发布使用 `sudo systemctl start parallax-blog-sync.service`。
 
