@@ -24,6 +24,7 @@ node artwork/qingming/serve.cjs
 
 ```sh
 node artwork/qingming/cast-test.cjs
+node artwork/qingming/branches-test.cjs
 node artwork/qingming/scenes-test.cjs
 node artwork/qingming/tour-test.cjs
 node artwork/qingming/test.cjs
@@ -32,4 +33,4 @@ node artwork/qingming/premiere-test.cjs
 WEBKIT=1 node artwork/qingming/premiere-test.cjs
 ```
 
-固定镜头抽样检查每个有动作的人物或动物在原位附近是否有像素变化。密集人群仍须结合「原画定位」人工检查相邻遮挡。分镜测试检查静区、明暗、主体和不同宽高比下的取景。有声测试从头实际加载音轨，加速到结尾并核对首次观看、刷新、切到后台、回访和重播。
+固定镜头抽样检查每个有动作的人物或动物在原位附近是否有像素变化。密集人群仍须结合「原画定位」人工检查相邻遮挡。枝梢测试关掉光照、人物和船只动画，单独检查各处风动和邻近静区。分镜测试检查静区、明暗、主体和不同宽高比下的取景。有声测试从头实际加载音轨，加速到结尾并核对首次观看、刷新、切到后台、回访和重播。
