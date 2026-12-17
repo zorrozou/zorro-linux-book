@@ -1,4 +1,4 @@
-import {W,H} from './atlas.js?v=bian1';
+import {W,H} from './atlas.js?v=bian2';
 
 // Two itineraries share the river crossings but linger over different lives.
 // Widths are the minimum span required to keep the action together on phones.

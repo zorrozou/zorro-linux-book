@@ -67,7 +67,8 @@ const url=process.argv[2]||'http://127.0.0.1:8786/qingming-cloth/';
     await page.selectOption('#landmark',{index:27});
     assert.equal((await step(.25))[0],5.6);
     const places=await page.locator('#landmark option[data-scene]').evaluateAll(all=>all.map(e=>e.value));
-    assert.equal(places.length,28);
+    assert.equal(places.length,44);
+    assert.equal(await page.locator('#landmark option[data-scene^="seal-"]').count(),16);
     for(const val of places) {
       await page.selectOption('#landmark',{value:val});
       const [zoom,x,y]=await step(.25);

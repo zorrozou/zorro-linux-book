@@ -1,119 +1,279 @@
 <!doctype html>
-<html lang="zh-CN"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>清明上河图 · 解说与画记 · 视差手记</title>
-<link rel="stylesheet" href="/home-orbit/type/han-v1.css">
-<link rel="stylesheet" href="/collection-ui/collection.css?v=scroll1">
-<style>
-main,nav{width:min(44em,88%);margin:auto}
-main{font:400 clamp(16px,1.7vw,19px)/1.98 var(--serif);padding:2.5em 0 5em}
-header{background:#281f19;color:var(--ivory)}
-nav{display:flex;align-items:center;justify-content:space-between;min-height:60px}
-main a,summary{color:#824329;text-decoration:underline;text-underline-offset:.25em}
-main a:hover,summary:hover{color:#344f43}
-h1,h2,h3{font-weight:500;letter-spacing:.09em;line-height:1.5}
-h1{font-size:clamp(32px,5vw,52px);margin:.4em 0}
-h2{font-size:1.5em;border-top:1px solid var(--rule);padding-top:1.4em;margin-top:2.2em}
-h3{font-size:1.14em;margin:1.7em 0 .35em;scroll-margin:25px} h3:target{color:#843719}
-small,time{color:#795336;font:14px var(--sans);font-variant-numeric:tabular-nums;letter-spacing:.12em}
-time{margin-left:1em}
-summary{cursor:pointer;line-height:2.9}
-details{border-bottom:1px solid var(--rule)}
-blockquote{background:#eae5d9;margin:1em 0;padding:.6em 1.1em;line-height:2}
-p{margin:.7em 0}strong{font-weight:600}
-ol{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:.6em 1.6em;padding-left:1.68em;font-size:.89em}
-ol li::marker{color:#a0734f}a{white-space:normal}
-@media(max-width:540px){blockquote{padding:.45em .65em;font-size:15px}}
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>清明上河图 · 一卷画的身世 · 解说与画记</title>
+  <meta name="description" content="对读张著原跋，循着十六处印迹寻找一卷画的下落。附《清明上河图》十四章导览全文、十三家题跋与递藏年表。">
+  <link rel="stylesheet" href="/home-orbit/type/han-v1.css">
+  <link rel="stylesheet" href="/collection-ui/collection.css?v=scroll1">
+  <style>
+body {background:#f6f2e9;color:#302b23;--red:#8c412b;--olive:#24372e;--soft:#635744;--line:#cfc4b1}
+a {text-underline-offset:.22em}
+.mast-inner {width:min(1120px,90%);min-height:54px}
+.mast nav {gap:1.1em}
+main,footer {width:min(1024px,88%);margin:auto}
+main {font:400 clamp(17px,1.5vw,19px)/1.93 var(--serif)}
+p {margin:.58em 0;text-wrap:pretty}
+h1,h2,h3 {font-weight:500;line-height:1.45;letter-spacing:.055em}
+h1 {font-size:clamp(36px,5.2vw,69px);letter-spacing:.12em;margin:.16em 0 .3em}
+h2 {font-size:clamp(27px,3.1vw,38px);margin:.25em 0 .55em}
+h3 {font-size:1.25em;margin:0}
+[lang=en] {font-family:Instrument,Georgia,serif;font-style:italic}
+.head {display:grid;grid-template-columns:1.04fr 1fr;gap:6%;align-items:center;padding:clamp(40px,5vw,78px) 0 32px}
+.head p {line-height:1.94}
+.head .entry {display:inline-flex;font:500 14px/1.5 var(--sans);align-items:center;background:var(--olive);color:#fffdf7;letter-spacing:.08em;padding:11px 18px;gap:1.1em}
+.entry:hover {background:#3c5442}
+.topline,.num,.label,.credit,.ink figcaption small, .record small {font:500 13px/1.72 var(--sans);letter-spacing:.10em;color:var(--red)}
+time {font:normal 13px/1.3 var(--sans);font-variant-numeric:tabular-nums;letter-spacing:.06em}
+.hero {margin:0;overflow:hidden}
+.crop {display:block;position:relative;overflow:hidden;background:#e6decd}
+.crop img {position:absolute;max-width:none;display:block}
+.credit {margin-top:.6em;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;color:var(--soft);gap:.4em;letter-spacing:.025em}
+.refs {display:flex;flex-wrap:wrap;gap:.17em 1.05em;font:400 13px/1.8 var(--sans);color:var(--red);letter-spacing:.01em}
+.refs a {text-decoration:underline;text-decoration-color:#b6937c}
+.refs a:hover {color:#1d4434;text-decoration-color:currentColor}
+.jump {border-block:1px solid var(--line);display:flex;align-items:center;gap:.5em 2.3em;flex-wrap:wrap;margin-top:1.65em;padding:.9em 0;font-size:.92em}
+.jump a {padding:.14em 0}
+.jump a:hover,.index a:hover,footer a:hover {color:var(--red);text-decoration:underline}
+.label {display:block;letter-spacing:.24em}
+section {padding:3.4em 0 0;scroll-margin-top:-.9em}
+section>p {max-width:41em}
+.index {display:grid;grid-template-columns:repeat(auto-fit,minmax(11em,1fr));gap:.3em 1.8em;padding:0 0 1em;list-style:none;font-size:.92em}
+.index a {display:flex;align-items:baseline;gap:.9em;padding:.25em 0}
+.index time {color:var(--red)}
+.chapter,.record,.foot {display:grid;grid-template-columns:23% minmax(0,1fr);gap:5%;padding:1.7em 0;border-top:1px solid var(--line);scroll-margin:20px}
+.chapter:target h3,.record:target h3 {color:var(--red)}
+.chapter time {display:block;margin-top:1em;color:var(--red)}
+.chapter p:first-child,.record p:first-child,.foot p:first-child {margin-top:0}
+.chapter p:last-child {margin-bottom:0}
+.note {font:400 14px/1.9 var(--sans);color:var(--soft);border-left:2px solid #b07a5c;padding-left:1em;margin-top:1.2em}
+.note p {margin:0 0 .33em}
+.chapter .refs {margin-top:.4em}
+.zhu {display:grid;grid-template-columns:34% 1fr;gap:9%;align-items:center;padding:3% 7% 3% 3%;margin:1.75em 0;color:#f8efd9;background:#293a31}
+.zhu img {display:block;width:100%;height:auto}
+.zhu h3 {font-size:1.45em}
+.zhu .label,.zhu .refs a {color:#ead0a9}
+.zhu .label {margin-bottom:1.1em}
+.zhu .refs {margin-top:1em}
+.record {padding:1.25em 0;gap:4%;grid-template-columns:24% minmax(0,1fr)}
+.record small {display:block;margin-top:.5em}
+.record h3 {font-size:1.15em}
+.record p {font-size:.95em}
+.grid {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1.6em 2.4%;margin:1.5em 0}
+.ink {margin:0}
+.ink .spot {display:inline-block;font:14px/1.7 var(--sans);color:var(--red);text-decoration:underline;text-underline-offset:4px;text-decoration-color:#ac967d80}
+.ink .spot:hover {text-decoration-color:currentColor}
+.ink figcaption small {display:block;margin-top:.8em;font-size:12px;letter-spacing:.08em}
+.ink h3 {font-size:1.06em;margin:.26em 0}
+.ink p {color:var(--soft);font:400 14px/1.8 var(--sans);margin:.45em 0}
+.inset {margin:2em 0;padding:1.3em 1.65em;background:#ede6d7}
+.inset p {font-size:.93em}
+#life .record h3 {color:var(--red)}
+details {border-top:1px solid var(--line)}
+details:last-of-type {border-bottom:1px solid var(--line)}
+summary {cursor:pointer;padding:1em 0;font-size:1.06em;color:var(--red)}
+details p {margin:0 0 .8em;max-width:40em}
+details .refs {padding-bottom:1.5em}
+.foot {padding:1.3em 0}
+.foot p {font:15px/1.93 var(--sans);color:var(--soft)}
+footer {padding:2em 0 3em;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;border-top:1px solid var(--line);color:var(--red)}
+@media(max-width:810px){
+  .head {grid-template-columns:1fr;gap:1em;padding:32px 0 22px}
+  .chapter,.record,.foot {grid-template-columns:auto;gap:.85em}
+  .chapter header,.record header {display:flex;gap:1em;align-items:baseline;flex-wrap:wrap}
+  .chapter time,.record small {margin:0}
+  .grid {grid-template-columns:repeat(3,minmax(0,1fr));gap:1.6em 4%}
+  .jump {gap:.3em 1.45em}
+  .jump a {padding:.43em 0}
+}
+@media(max-width:600px){
+  .mast-inner {width:90%}
+  main,footer {width:90%}
+  .grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .zhu {display:block;padding:7%}
+  .zhu img {width:75%;margin:0 auto 1.25em}
+  .index {grid-template-columns:repeat(2,minmax(0,1fr));font-size:15px;gap:.35em .75em}
+  .index a {gap:.55em;padding:.36em 0}
+  .index time {font-size:12px;letter-spacing:0}
+  .hero .crop {width:162%;margin-left:-31%}
+  .inset {padding:1em}
+  .ink figcaption small {letter-spacing:0}
+  .ink h3 {font-size:17px}
+  .mast nav a {font-size:12px}
+  .mast nav {gap:12px}
+  .mast .signature {font-size:17px;letter-spacing:.07em}
+  section {padding-top:2.3em}
+}
+@media(max-width:360px){.index a{font-size:14px;gap:.35em}.index time{font-size:11px}.jump{font-size:15px;column-gap:1em}}
+@media print{
+  nav,.jump,.entry,footer,.mast {display:none}
+  body {background:white}
+  main {width:100%;font-size:12pt}
+  .ink,.record,.chapter,.zhu,.foot,details {break-inside:avoid}
+  .zhu,.zhu .label,.zhu .refs a {color:inherit}
+  .headline,h2,h3 {break-after:avoid}
+}
 </style>
 </head>
-<body><header><nav><a href="./">← 返回画卷</a><span>视差手记 · 画展</span></nav></header>
+<body id="top">
+<header class="mast">
+  <div class="mast-inner"><a class="signature" href="./">← 返回画卷</a>
+    <nav aria-label="画展导航"><a href="./cast.html">汴河百态</a><a href="./assets/painting.jpg" target="_blank" rel="noopener">看原图 ↗</a></nav>
+  </div>
+</header>
 <main>
-<small>北宋　张择端　／　观展札记</small>
-<h1>清明上河图</h1>
-<p>城外的小桥，窄得只能容一个人走。到了虹桥，桥上车马相逢，桥下大船要过，一城的目光挤到了栏杆边。沿着汴河走一趟，再回头去找那个从船篷里探出身来、往外倒水的人。</p>
-<p><a href="./cast.html">汴河百态 · 逐处看动作</a>　 <a href="#voice">十一章解说</a>　 <a href="./assets/painting.jpg" target="_blank" rel="noopener">对照原图 ↗</a>　 <a href="./?screening=1">听完整导览</a></p>
-<h2>画里有三条路</h2>
-<details open><summary>一　水路，跟着一支长橹</summary>
-<blockquote>从水里那片宽宽的橹叶开始，目光顺着木柄往回走，穿过树梢，便遇见一排向同一边使劲的肩膀。</blockquote>
-<p>汴河把城市和远处的产粮地连起来。岸边有人背着大包，袋里的东西却看不清。讲到江淮的粮食，是为交代当时的漕运背景。可参看<a href="https://www.cssn.cn/lsx/lsx_zgs/202303/t20230330_5616972.shtml">中国社会科学网的宋代仓储研究</a>及<a href="https://sys.cufe.edu.cn/content.jsp?urltype=news.NewsContentUrl&amp;wbnewsid=1529&amp;wbtreeid=1054">《运河粮路》</a>。</p></details>
-<details><summary>二　桥面，跟着看船的人</summary>
-<blockquote>在桥的最高处，看客把手肘搭在栏杆上。隔着几步，骑马的人和抬轿的人，正为谁先让路犯难。</blockquote>
-<p>这里依照<a href="https://www.dpm.org.cn/collection/paint/228226.html">故宫博物院藏品档案</a>，沿用人们熟悉的“虹桥”一名。大船斜对桥孔，船上水手正在应对。悬念留在画中。展卷让船身随水微调，桅杆在绳索牵引下倾斜，没有替画家续画过桥的结局。</p>
-<p>再看桥头的高竿，顶上一笔很像一只鸟。<a href="https://www.dpm.org.cn/study_detail/100185.html">故宫博物院刊载的研究</a>提到风向标和华表两种解释。这次让鹤形竿饰留在原处。</p></details>
-<details><summary>三　街巷，跟着两块小招牌</summary>
-<blockquote>桥边的“脚店”藏在高高的门面底下。进了城，伞旁的牌子换成了“正店”。</blockquote>
-<p>孟元老《东京梦华录》写到了这两类酒店。可参看<a href="https://www.dpm.org.cn/forum_detail/99722.html">故宫博物院关于画中店铺的讲座</a>。画上每个人的身份和去向，很难一一说准。具体的对话、脚步和风雨留给想象。</p></details>
-<h2>画与声音</h2>
-<p>据故宫博物院著录，北宋张择端《清明上河图》卷，绢本淡设色，纵 24.8 厘米，横 528 厘米。展台使用的图像为<a href="https://commons.wikimedia.org/wiki/File:Alongtheriver_QingMing.jpg">维基共享资源所载公有领域扫描图</a>。网页中的画面止于画心两端的装裱，不含完整卷后题跋。</p>
-<p>配乐《汴水一程》从一阵蹄声动身，借桨声、鼓点和急弦写虹桥的忙乱，入城后让唢呐和笛子应答。器乐与环境声由程序合成，普通话旁白使用合成女声。乐器选择和声音设计是当代配乐创作。人物的动作、行进路线、天气和具体时间均属数字演绎。自由展卷时关掉“市井生趣”，可以对照静态原画。</p>
-<section id="voice"><h2>十一章解说</h2><ol><li><a href="#take0">城外 · 初声</a></li><li><a href="#take5">春行 · 两条路</a></li><li><a href="#take10">水岸 · 歇脚</a></li><li><a href="#take15">汴河 · 合力</a></li><li><a href="#take22">虹桥 · 过船</a></li><li><a href="#take30">桥市 · 脚店</a></li><li><a href="#take35">长街 · 车辙</a></li><li><a href="#take39">城门 · 驼铃</a></li><li><a href="#take44">城中 · 百业</a></li><li><a href="#take51">卷末 · 回望</a></li><li><a href="#take56">尾声 · 归野</a></li></ol><h3 id="take0">城外 · 初声<time datetime="PT0S">00′00″</time></h3>
-<p>要是闭上眼睛，听一座城，你猜，最先传来的，会是什么声音？</p>
-<p>沿着这条小路，往树丛里找。看见了么？树干后面，露出两只长耳朵。一队驮货的牲口，正从田野里走来。</p>
-<p>今天，咱们跟着这阵蹄声，走进张择端的清明上河图。画里的城，是北宋的东京汴梁，也就是今天的河南开封。</p>
-<p>这幅绢本长卷，只有二十多厘米高，展开却有五米多长。眼前这一段，水面空着，树影很淡，连过水的小桥，也只用寥寥几笔。</p>
-<p>桥这么窄，刚好容一人走过。请记住它。再走一程，我们还会遇见一座桥。到了那儿，想找个落脚的空当，可就难了。</p>
-<h3 id="take5">春行 · 两条路<time datetime="PT80S">01′20″</time></h3>
-<p>茅屋藏在树后。往左看，地上几道浅浅的线，时断时续。一头连着田埂，一头，通向了村口。</p>
-<p>你看这几棵老柳树。树干上疙疙瘩瘩，像握紧的拳头。一到梢头，笔锋一松，细枝就一根根地散开了。</p>
-<p>柳树后头，还有一条路。先从高处找，几个人抬着一顶轿子。轿顶上，插着花枝。前面有人引路，后面还有人骑着马。</p>
-<p>再把目光放低。近处也有人骑着牲口，前后相随。两队人隔着一排树，远处的，仿佛从树杈里穿了过去。</p>
-<p>在书案上看手卷，两手一收一放，一回只看一小段。刚才的人走出了眼前，接下来，轮到谁了呢？</p>
-<h3 id="take10">水岸 · 歇脚<time datetime="PT158S">02′38″</time></h3>
-<p>路忽然宽了。这里摆着几张方桌，长凳收在桌边，棚前有人挑担子。走了半天，正好在这儿歇歇脚。</p>
-<p>近旁两个人，手伸到了一起。是在递东西，还是在作别？凑近了也难说。倒是旁边那位，已经停下来，朝他们看了。</p>
-<p>顺着屋檐往下，第一条大船，几乎把船尾送到了眼前。篷子一节套着一节，弧形的竹骨架，贴着船身弯下去。</p>
-<p>到汴河了。你看这一排泊船，船头挨着船尾。货从船上卸下来，过了岸上那一排屋子，很快就能搬到路边。</p>
-<p>北宋的汴京，吃饭的人多。江淮一带的粮食，沿水路运来。城里人家灶上的一锅饭，很可能在这条河上，走过好长一程。</p>
-<h3 id="take15">汴河 · 合力<time datetime="PT238S">03′58″</time></h3>
-<p>找一找，船篷上面露出了什么？一个鼓鼓的口袋。再往岸上看，第二个，第三个。每个口袋底下，都有一双走路的腿。</p>
-<p>人背着沉甸甸的东西，头往前探，背弯下去，步子迈不开。画家没给咱们看袋子里装的什么，分量，倒是叫人看见了。</p>
-<p>这会儿，水面上有一支特别长的橹。先看它伸到水里的那一头，再沿着长长的木柄，往树丛边上找。</p>
-<p>好几个人，肩膀挨着肩膀，合力摇这一支橹。船身叫树挡住了大半，偏偏把最吃劲的这几个人，留在了亮处。</p>
-<p>对岸，还有一队人，身子斜得更厉害。看他们身后那根绳子，一直绷到画面右边。他们在拉纤，脚踩着岸上的土，使的劲，却落在水里的船上。</p>
-<p>水上摇橹的，岸边拉纤的，刚才背口袋的，身子都弯着。等一会儿再看桥上，你会发现，还有人也弯下了腰。</p>
-<p>先别急着过桥。低头看，近岸的小篷底下，有个人探出半个身子，端起一只桶，哗的一下，把水倒进了汴河。</p>
-<h3 id="take22">虹桥 · 过船<time datetime="PT355S">05′55″</time></h3>
-<p>来了。远远看过去，一道弧线，从水的这头搭到那头。人们给这座木桥，取了个好听的名字，虹桥。</p>
-<p>桥下找不着一根落在水里的桥墩。粗大的木料，一根压着一根，交错着架起一道拱。水面全让给了船。</p>
-<p>可你看，桥栏上这一长排人，怎么都弯下腰了？有的用胳膊撑着栏杆，有的索性把半个身子，都探了出去。</p>
-<p>循着他们的目光，往下看。一艘大船，斜斜地逼近桥孔。桅杆正在放倒。水还在走，船还在走。</p>
-<p>瞧，靠近咱们这一边，几个人，把长篙探进水里。再往上，几双手正攥着绳索。船上这么多人，得把劲儿使到一处。</p>
-<p>桥下忙成这样，桥上呢？一个骑马的，迎面碰上一顶轿子。两边的人伸出手去，像在争着叫对方让一让。</p>
-<p>你先前担心的是船。抬一次头，又惦记起桥上这条路。张择端让咱们在同一座桥上，悬了两回心。</p>
-<p>大船到底怎么过的桥？画家把笔停在了最紧要的那一刻。往后每一次打开画卷，咱们还得替他们捏一把汗。</p>
-<h3 id="take30">桥市 · 脚店<time datetime="PT474S">07′54″</time></h3>
-<p>跟着挑担的人下桥。伞底下，摊子一个挨着一个，货物从棚子里，一直摆到了行人脚边。</p>
-<p>留意这双伸开的手。挑子要过，小车也要过，偏偏牲口还把头横了过来。要是一人肯侧一侧身，整条街就又通了。</p>
-<p>前面那座高高的架子，一层一层扎得多细密。沿着挑出来的木竿往下，有块小牌子，上面写着，脚店。</p>
-<p>记住这两个字。等进了城，咱们再去找它的一个同行。眼下，先到这扇敞开的窗前，听一听，桥头的喧闹远了没有。</p>
-<p>从楼边望出去，汴河在这里拐了个弯。刚才挤成一团的船，到了这片开阔的水面，终于拉开了距离。</p>
-<h3 id="take35">长街 · 车辙<time datetime="PT550S">09′10″</time></h3>
-<p>再往前，就得离开水路，跟着车轮走了。你看，一头牛把绳子拉得笔直，后头的车厢盖得严严实实。</p>
-<p>轮子有多高呢？拿旁边推车的人比一比。再抬眼，树边地上，竟平放着另一只车轮。有人俯下身子，手边还搁着木料。</p>
-<p>刚在路上见到的车，走得久了，总得找地方修。一个人赶路的地方，恰好是另一个人，安身立业的地方。</p>
-<p>树荫下，几顶轿子已经停住了。有人把身子靠在一边，腿脚松下来。看了那么多弓着背赶路的人，咱们也跟着，喘口气。</p>
-<h3 id="take39">城门 · 驼铃<time datetime="PT615S">10′15″</time></h3>
-<p>前面人又多了。往人头上方看，几乎看不见路的尽头。有一座城楼，把这条横着走了好久的长街，忽然截住了。</p>
-<p>先把目光送到楼顶，顺着长长的台阶，一步一步，走到城墙底下。刚才觉得挺高的骆驼，到这里，也只到墙脚。</p>
-<p>看门洞里。这一头骆驼，脑袋已经藏到墙后去了，驼峰还在门外。咱们等一等，到城墙的另一边去找它。</p>
-<p>这边果然还有骆驼。它们的脖子伸得老长，额头几乎要碰上前一头的行李。两边的队伍，被一堵墙，接在了一起。</p>
-<p>你有没有发现，咱们刚看过城外，转眼又看到了城里，连城楼上的台阶也瞧得清。这一路，画家带着咱们，换了好几次站脚的地方。</p>
-<h3 id="take44">城中 · 百业<time datetime="PT694S">11′34″</time></h3>
-<p>进城了。先别往大街当中挤。抬头看这家店，门面上又是花饰，又是栏杆。再往下找，伞边的招牌上，写着哪两个字？</p>
-<p>正店。还记得桥边的脚店吗？孟元老在东京梦华录里，记下了京城酒店的这两个名目。小小两块招牌，一块在河边，一块在城里。</p>
-<p>店里等着客人，门外却已经围了好几层。提篮的迎着抬轿的，骑马的从人缝里过。隔着这么远，好像都听见了街上的一声，借过！</p>
-<p>再往里走，路旁的人，忽然站成了半圈。有的正对着咱们，有的只露出一个后脑勺。猜猜，圈里头，正有什么好看的？</p>
-<p>画里没有声音。可只消有人停下脚，再转过头去，咱们就忍不住，要越过他的肩膀，跟着听一听。</p>
-<p>顺着这条斜街看进去。一辆车从巷子深处出来，前头是牲口，后头有人使劲。再瞧那只车轮，跟城外躺在地上的那一只，多像。</p>
-<p>把眼光收回来。这位骑马的人，背朝着咱们，恰好在路当中。要是跟着他往前走，这幅画，还能往里头，再画多远呢？</p>
-<h3 id="take51">卷末 · 回望<time datetime="PT818S">13′38″</time></h3>
-<p>满街都是赶路的人。再看一眼屋檐下，有人围着井口，身边一排木桶。一天里，要来这儿打多少回水，才够这条街用呢？</p>
-<p>隔壁门口，有人正往里走。街上最后一副担子，还在往前。咱们已经走到了绢的尽头，他的路，可还长着呢。</p>
-<p>从头走到这里，画里有五百多个人。真要问，刚才记住了哪一个，或许，是汴河边上，那个往外倒水的人。</p>
-<p>桥上的人，还在低头看船。桥下的人，腾不出手来看咱们。再听一会儿，喧闹声里，有脚夫的喘息，有船工的吆喝。还有人，正赶着回家。</p>
-<p>现在，把长卷轻轻收回来。屋顶退到树后，大路又窄成一条田埂。咱们给画添的这些声音，也该慢慢地，交还给安静的绢面了。</p>
-<h3 id="take56">尾声 · 归野<time datetime="PT908S">15′08″</time></h3>
-<p>听。还是那阵蹄声。城，还在前头。</p>
+
+<div class="head">
+  <div><span class="topline">清明上河图　／　解说与画记</span><h1>一卷画的身世</h1>
+  <a class="entry" href="./?screening=1">听完整导览 <time>09:37</time> →</a></div>
+  <p>五米多长的画卷里，找不到画家自己的署名。先别急着去看虹桥，抬头留意树梢上的一方朱印。沿着这点红往下走，桥边的船夫、卷后的读书人，还有一个曾经装着三方玉玺的紫檀匣，会把画里的汴京和画外的九百多年接在一起。</p>
+</div>
+<figure class="hero"><span class="crop" role="img" aria-label="虹桥上众人倚栏，桥下大船斜对桥孔" style="aspect-ratio:954/290"><img src="./assets/detail/18.webp" fetchpriority="high" alt="" style="left:-5.26753%;width:46.13832%;top:-17.93103%;height:264.82759%"><img src="./assets/detail/19.webp" fetchpriority="high" alt="" style="left:40.51313%;width:46.13832%;top:-17.93103%;height:264.82759%"><img src="./assets/detail/20.webp" fetchpriority="high" alt="" style="left:86.29378%;width:46.13832%;top:-17.93103%;height:264.82759%"></span>
+<figcaption class="credit"><span>《清明上河图》卷，北宋张择端，绢本淡设色，纵 24.8 厘米，横 528 厘米。北京故宫博物院藏，文物号新00087177。</span><span class="refs"><a href="https://www.dpm.org.cn/collection/paint/228226.html" target="_blank" rel="noopener noreferrer">故宫博物院藏品档案<span aria-hidden="true"> ↗</span></a><a href="https://digicol.dpm.org.cn/cultural/detail?id=4e1f69d35f7d419e9f1269e3a5fa2271" target="_blank" rel="noopener noreferrer">数字文物库<span aria-hidden="true"> ↗</span></a></span></figcaption></figure>
+<nav class="jump" aria-label="手册目录">
+<a href="#voice">十四章解说</a><a href="#posts">卷后题跋</a><a href="#seals">十六处印迹</a><a href="#life">递藏年表</a><a href="#questions">疑案与传闻</a><a href="#sound">画与声音</a>
+</nav>
+<section id="voice"><span class="label">一　／　画记</span><h2>十四章解说</h2>
+<p>时间从正片开头算起。正文是旁白，细线旁的文字补上出处和画外的线索。</p>
+<ol class="index"><li><a href="#take0"><time datetime="PT0S">00:00</time>开卷 · 寻名</a></li><li><a href="#take5"><time datetime="PT62S">01:02</time>东武 · 汴京</a></li><li><a href="#take9"><time datetime="PT112S">01:52</time>四水 · 一城</a></li><li><a href="#take12"><time datetime="PT149S">02:29</time>汴河 · 合力</a></li><li><a href="#take16"><time datetime="PT193S">03:13</time>虹桥 · 悬念</a></li><li><a href="#take22"><time datetime="PT261S">04:21</time>桥市 · 旧梦</a></li><li><a href="#take24"><time datetime="PT284S">04:44</time>长街 · 辨画</a></li><li><a href="#take27"><time datetime="PT320S">05:20</time>城门 · 印记</a></li><li><a href="#take29"><time datetime="PT342S">05:42</time>正店 · 百业</a></li><li><a href="#take31"><time datetime="PT366S">06:06</time>卷外 · 题跋</a></li><li><a href="#take34"><time datetime="PT419S">06:59</time>聚散 · 人家</a></li><li><a href="#take38"><time datetime="PT467S">07:47</time>内府 · 藏印</a></li><li><a href="#take42"><time datetime="PT513S">08:33</time>沈阳 · 重逢</a></li><li><a href="#take45"><time datetime="PT560S">09:20</time>尾声 · 蹄音</a></li></ol>
+<article id="take0" class="chapter"><header><h3>开卷 · 寻名</h3><time datetime="PT0S">00:00</time></header><div>
+<p>故宫这卷《清明上河图》，盖了九十六方印。偏偏有一个人的名字，在画里怎么找也找不到。</p>
+<p>树梢上方，「嘉庆御览之宝」。清朝皇帝，在北宋的天空里，留下了自己的年号。画家呢？</p>
+<p>答案在画后接的纸上。公元一一八六年，清明过后第一天，金朝人张著，写下八十五个字。</p>
+<p>开头一句，翰林张择端，字正道，东武人也。东武，就是今天的山东诸城。他从小读书，到京城游学，后来才学画。</p>
+<p>张著说，他擅长界画，尤其爱画船、车、桥和街道。还提到另一卷《西湖争标图》。两卷画，都曾被评为神品。</p>
+<aside class="note"><p>九十六方是馆方给全卷的数字。画心看不见张择端的落款。把画家和卷名连在一起的关键几行字，在卷后另接的纸上。</p><span class="refs"><a href="https://www.dpm.org.cn/collection/paint/228226.html" target="_blank" rel="noopener noreferrer">故宫博物院藏品档案<span aria-hidden="true"> ↗</span></a><a href="https://img.dpm.org.cn/Uploads/File/2018/06/04/u5b150c65d4a66.pdf#page=17" target="_blank" rel="noopener noreferrer">《跋文考释》第 67 页<span aria-hidden="true"> ↗</span></a></span></aside></div></article>
+<article id="take5" class="chapter"><header><h3>东武 · 汴京</h3><time datetime="PT62S">01:02</time></header><div>
+<p>顺着驮队的脚印，咱们也去一回他求学的京城。北宋的东京，今天的河南开封。</p>
+<p>这幅绢画高二十四点八厘米，长五米二十八厘米。把眼光从树枝挪到桥板，笔锋也换了性子。枝条曲曲折折，木板却笔直、齐整。</p>
+<p>轿顶上，那一簇是什么？孟元老在《东京梦华录》里说，清明出城，回来时人们拿杨柳和杂花，装点轿顶。</p>
+<p>他还记得，大家会捎上鸭蛋、小鸡，带给家里人。这顶花轿，给画名里的清明，添了一条春天的线索。究竟是哪一天，画上没写。</p>
+<aside class="note"><p>孟元老回忆汴京旧俗，出郊归来，用花柳装点轿顶，还会捎回门外买的小物。画中人究竟去了哪里，轿上没有答案。</p><span class="refs"><a href="https://zh.wikisource.org/zh-hans/東京夢華錄/卷七" target="_blank" rel="noopener noreferrer">《东京梦华录》卷七<span aria-hidden="true"> ↗</span></a><a href="https://www.dpm.org.cn/study_detail/100179.html" target="_blank" rel="noopener noreferrer">故宫所刊研究综述<span aria-hidden="true"> ↗</span></a></span></aside></div></article>
+<article id="take9" class="chapter"><header><h3>四水 · 一城</h3><time datetime="PT112S">01:52</time></header><div>
+<p>隔着树，远处能看见轿顶，近处能看见驴背。再往前走，连船舱里面都看得见。站在哪儿，才看得这么全？</p>
+<p>手卷摊在桌上，左手放，右手收。眼睛跟着双手走，刚才还站在田埂上，转眼，已经到了汴河岸边。</p>
+<p>孟元老数过，穿过东京的河有四条。汴河把东南的粮食和各地物产送进京城。一船货靠岸，得靠多少双肩膀？</p>
+<aside class="note"><p>横穿都城的蔡河、汴河、五丈河与金水河，各有各的用途。汴河接通江淮，桥梁、仓场、脚夫常在同一段水边相遇。</p><span class="refs"><a href="https://zh.wikisource.org/zh-hans/東京夢華錄/卷一" target="_blank" rel="noopener noreferrer">《东京梦华录》卷一<span aria-hidden="true"> ↗</span></a></span></aside></div></article>
+<article id="take12" class="chapter"><header><h3>汴河 · 合力</h3><time datetime="PT149S">02:29</time></header><div>
+<p>看这排鼓鼓的口袋，底下各露出两条腿。我们看不见袋子里装着什么，倒从弯下去的腰背上，看出了分量。</p>
+<p>柳树后面，几个人正合力摇一支长橹。对岸的人，身子往前倾，手里的纤绳，却一直绷到身后。</p>
+<p>金朝人郦权看这段水路，想到江淮的财富，怎么都往京城里流。他还惦记着远方百姓，为此出了多少力。</p>
+<p>这边，有人从船篷底下探出身来。木桶一翻，哗，水倒进河里。趁着水纹还没散，抬头看桥。</p>
+<aside class="note"><p>郦权的诗从漕运写到了征运花石的民力负担。画面能让人看出包袱沉重，袋里装的东西却无从辨认。</p><span class="refs"><a href="https://img.dpm.org.cn/Uploads/File/2018/06/04/u5b150c65d4a66.pdf#page=17" target="_blank" rel="noopener noreferrer">《跋文考释》第 67 页<span aria-hidden="true"> ↗</span></a><a href="https://img.dpm.org.cn/Uploads/File/2018/06/04/u5b150c65d4a66.pdf#page=18" target="_blank" rel="noopener noreferrer">《跋文考释》第 68 页<span aria-hidden="true"> ↗</span></a></span></aside></div></article>
+<article id="take16" class="chapter"><header><h3>虹桥 · 悬念</h3><time datetime="PT193S">03:13</time></header><div>
+<p>虹桥。《东京梦华录》说，东水门外七里，有座木桥，水里不立一根柱子。粗大的木料交错架起来，远看像一道飞虹。</p>
+<p>桥下留给船的地方够宽了。可桥上的人，怎么都探出了半个身子？</p>
+<p>看船头，已经斜对着桥孔了。再看船尾，有人在放绳。桅杆慢慢往下落，船还在往前走。</p>
+<p>长篙入水。明朝的李东阳，看到这儿，仿佛听见桥上岸边，上百张嘴，同时喊了一声。</p>
+<p>偏偏桥面上，骑马的跟抬轿的迎头碰上。谁先让路？船过得去吗？两件事，画家都没给结局。</p>
+<p>有人看见繁华，有人读出警告。元朝的李祁，就劝君臣把它和告诫人别贪安逸的《无逸图》，放在一起看。</p>
+<aside class="note"><p>展卷沿用「虹桥」这一通称。故宫档案称画中桥为上土桥。《东京梦华录》另记东水门外七里的虹桥，并说上、下土桥也用这种无柱木桥的做法。书中里数只用来说明那段记载。</p><span class="refs"><a href="https://www.dpm.org.cn/collection/paint/228226.html" target="_blank" rel="noopener noreferrer">故宫博物院藏品档案<span aria-hidden="true"> ↗</span></a><a href="https://zh.wikisource.org/zh-hans/東京夢華錄/卷一" target="_blank" rel="noopener noreferrer">《东京梦华录》卷一<span aria-hidden="true"> ↗</span></a><a href="https://img.dpm.org.cn/Uploads/File/2018/06/04/u5b150c65d4a66.pdf#page=19" target="_blank" rel="noopener noreferrer">《跋文考释》第 69 页<span aria-hidden="true"> ↗</span></a></span></aside></div></article>
+<article id="take22" class="chapter"><header><h3>桥市 · 旧梦</h3><time datetime="PT261S">04:21</time></header><div>
+<p>桥边酒楼的牌子上，写着脚店。记住它，待会儿进城，咱们去找它的同行。</p>
+<p>汴河一转弯，船散了。公元一一二七年，北宋覆亡。后来，张世积对着满桥的人，写下的却是，繁华梦断两桥空。</p>
+<aside class="note"><p>张世积把眼前的瓦砾和画里的两岸人家放在一首诗里。那句写空桥的诗，读到人最多的地方，意思就变了。</p><span class="refs"><a href="https://img.dpm.org.cn/Uploads/File/2018/06/04/u5b150c65d4a66.pdf#page=18" target="_blank" rel="noopener noreferrer">《跋文考释》第 68 页<span aria-hidden="true"> ↗</span></a></span></aside></div></article>
+<article id="take24" class="chapter"><header><h3>长街 · 辨画</h3><time datetime="PT284S">04:44</time></header><div>
+<p>牛车刚过去，路旁修车铺，就躺着一只车轮。明朝人吴宽说，看这画，仿佛进了汴京，只差尘土扑到脸上。</p>
+<p>枝头这两点墨，像不像小鸟？有个辨画的故事，说一幅《清明上河图》里，屋角的麻雀，一只脚竟踩了两片瓦，露了假。</p>
+<p>传说还牵涉到权臣严嵩。故事有几个版本，不能凭它断案。倒是前面树梢上，真留着藏家的记号。</p>
+<aside class="note"><p>屋瓦上的麻雀来自辨画传说。树梢的墨点借来引出这桩公案。故事说的是一幅可疑的摹本，观众不必在眼前的宋卷上找那片瓦。</p><span class="refs"><a href="https://collection.sina.cn/yejie/2017-10-25/detail-ifymzzpw1993758.d.html?wm=3049_0015" target="_blank" rel="noopener noreferrer">黄苗子辑录的传说<span aria-hidden="true"> ↗</span></a><a href="https://xb.gxau.edu.cn/gkll/2022n/202202q/content_283088" target="_blank" rel="noopener noreferrer">陈婧莎考辨伪画案<span aria-hidden="true"> ↗</span></a></span></aside></div></article>
+<article id="take27" class="chapter"><header><h3>城门 · 印记</h3><time datetime="PT320S">05:20</time></header><div>
+<p>这枚圆印，叫「嘉庆鉴赏」。它和另外两方玉玺，同住一个紫檀木匣。盖到画上，却隔开了好几条街。</p>
+<p>骆驼的头进了城，驼峰还在门外。绕过城墙，刚才能俯看车马，现在又能平视店门的招牌。</p>
+<aside class="note"><p>这方圆印直径 3.1 厘米，和卷尽头的一长一方合成一组。翻到下方印谱，对读第九至第十一方。</p><span class="refs"><a href="https://www.dpm.org.cn/collection/seal/233004.html" target="_blank" rel="noopener noreferrer">嘉庆三玺实物与钤样<span aria-hidden="true"> ↗</span></a></span></aside></div></article>
+<article id="take29" class="chapter"><header><h3>正店 · 百业</h3><time datetime="PT342S">05:42</time></header><div>
+<p>正店。《东京梦华录》记载，京城有七十二户正店。其余叫脚店，多得数不过来。隔了半卷画，两块招牌对上了。</p>
+<p>提篮的，抬轿的，还有个孩子往摊前跑。要听这条街上最忙的一句话，大概就是，借过！</p>
+<aside class="note"><p>孟元老写到酒楼门首的彩楼欢门，还把正店和脚店分开计数。旁白里的那声「借过」是为街市写的对白。</p><span class="refs"><a href="https://zh.wikisource.org/zh-hans/東京夢華錄/卷二" target="_blank" rel="noopener noreferrer">《东京梦华录》卷二<span aria-hidden="true"> ↗</span></a><a href="https://www.dpm.org.cn/forum_detail/99722.html" target="_blank" rel="noopener noreferrer">故宫讲座答问<span aria-hidden="true"> ↗</span></a></span></aside></div></article>
+<article id="take31" class="chapter"><header><h3>卷外 · 题跋</h3><time datetime="PT366S">06:06</time></header><div>
+<p>最后一副担子，还往前走。画家收笔了，卷尾却有十三个人，陆续提起了笔。</p>
+<p>再看这两个姓张的人。右边，张择端，是画家。左边，张著，是写跋的人。宋徽宗朝的《宣和画谱》，竟没收录张择端。</p>
+<p>哪一年画的呢？故宫研究员余辉推测，大约在宋徽宗年间，公元一一〇五年，或是第二年。画上没写日期，还不能定论。</p>
+<p>据后人记载，画曾进过北宋宫廷。杨准和李东阳都写到，卷首有宋徽宗题字。瘦金体五个字，一枚双龙小印。如今都不见了。</p>
+<aside class="note"><p>1186 年是张著写跋的年份。画成于 1105 至 1106 年前后，是余辉在 2025 年发表的研究判断。宋徽宗的五字签和双龙印，只能从后人的文字里追索。</p><span class="refs"><a href="https://www.dpm.org.cn/journal/378530.html" target="_blank" rel="noopener noreferrer">余辉论绘制时间<span aria-hidden="true"> ↗</span></a><a href="https://img.dpm.org.cn/Uploads/File/2018/06/04/u5b150c65d4a66.pdf#page=3" target="_blank" rel="noopener noreferrer">《跋文考释》第 53 页<span aria-hidden="true"> ↗</span></a><a href="https://img.dpm.org.cn/Uploads/File/2018/06/04/u5b150c65d4a66.pdf#page=18" target="_blank" rel="noopener noreferrer">《跋文考释》第 68 页<span aria-hidden="true"> ↗</span></a><a href="https://img.dpm.org.cn/Uploads/File/2018/06/04/u5b150c65d4a66.pdf#page=19" target="_blank" rel="noopener noreferrer">《跋文考释》第 69 页<span aria-hidden="true"> ↗</span></a></span></aside></div></article>
+<article id="take34" class="chapter"><header><h3>聚散 · 人家</h3><time datetime="PT419S">06:59</time></header><div>
+<p>杨准听说，元朝宫里的装裱匠，用摹本换走了原画。掉包的事，是转述。他掏空钱袋买下这卷画，却是自己的经历。</p>
+<p>还记得劝人别贪安逸的李祁吗？一百多年后，李东阳在卷尾，认出了这位族中长辈的笔迹。</p>
+<p>就为了这几行字，藏画的徐溥，临终嘱咐孙子，把画送给李东阳。他算了算，四十多年，见了三回，终于得手。</p>
+<p>画经严家收藏，后来进了明宫。万历六年，太监冯保在卷尾夸它，说就连传说中的随侯珠、和氏璧，也比不上这一卷画。</p>
+<aside class="note"><p>李祁是李东阳的族祖。李东阳两次题跋，落笔相隔二十四年。他所说的四十多年，算的是初见这件作品到收藏入手的日子。</p><span class="refs"><a href="https://img.dpm.org.cn/Uploads/File/2018/06/04/u5b150c65d4a66.pdf#page=19" target="_blank" rel="noopener noreferrer">《跋文考释》第 69 页<span aria-hidden="true"> ↗</span></a><a href="https://img.dpm.org.cn/Uploads/File/2018/06/04/u5b150c65d4a66.pdf#page=20" target="_blank" rel="noopener noreferrer">《跋文考释》第 70 页<span aria-hidden="true"> ↗</span></a></span></aside></div></article>
+<article id="take38" class="chapter"><header><h3>内府 · 藏印</h3><time datetime="PT467S">07:47</time></header><div>
+<p>左下角，看方印中间的两个字，毕沅。毕家被抄，画又进了宫，藏在紫禁城的延春阁。</p>
+<p>骑在绢和绫的接缝上，「三希堂精鉴玺」，「宜子孙」。一长一方，正是城门外那枚圆印的两个老邻居。</p>
+<p>这枚椭圆印，「宣统御览之宝」。溥仪退位后，以赏赐弟弟溥杰的名义，把画带出了宫。它辗转天津、长春，一度下落不明。</p>
+<p>把卷子倒回开头。「石渠宝笈」，「宝笈三编」。这两方印，能把画和清宫的书画目录对起来。</p>
+<aside class="note"><p>左下角的方印读作「娄东毕沅鉴藏」。毕沅在卷首、卷尾都留了印。画收入清宫后，书画目录和玺印互相印证。第三编成书于嘉庆二十一年，即 1816 年。</p><span class="refs"><a href="https://www.dpm.org.cn/classify_detail/258040.html" target="_blank" rel="noopener noreferrer">故宫《我们的清明上河图》<span aria-hidden="true"> ↗</span></a><a href="https://www.dpm.org.cn/collection/seal/233008.html" target="_blank" rel="noopener noreferrer">青玉「宝笈三编」印<span aria-hidden="true"> ↗</span></a><a href="https://www.dpm.org.cn/collection/seal/233004.html" target="_blank" rel="noopener noreferrer">嘉庆三玺实物与钤样<span aria-hidden="true"> ↗</span></a></span></aside></div></article>
+<article id="take42" class="chapter"><header><h3>沈阳 · 重逢</h3><time datetime="PT513S">08:33</time></header><div>
+<p>再往右，看白绫最下边。「东北博物馆珍藏之印」。这一站，到了沈阳。</p>
+<p>一九五〇年，东北博物馆接到一批书画。杨仁恺一看，《清明上河图》，竟有三卷。原以为是常见的仿本，没想到，张择端的真迹，就在其中。</p>
+<p>翻开北京故宫博物院一九五八年新收文物的记录。北宋，张择端，《清明上河图》卷，一件。</p>
+<p>后来，画家冯忠莲用笔把这座城，又走了一遍。从接下临摹任务，到交出摹本，中间几经停顿，过了十八年。</p>
+<aside class="note"><p>1950 年指东北博物馆接收书画，1958 年指故宫年度记录。接收、整理、鉴定和拨交各有时间，几份资料留下的年份并不完全一致。</p><span class="refs"><a href="https://www.dpm.org.cn/Uploads/File/2024/01/29/u65b7138df3f59.pdf" target="_blank" rel="noopener noreferrer">吴峰风《回归疑案》<span aria-hidden="true"> ↗</span></a><a href="https://www.dpm.org.cn/lemmas/240819.html" target="_blank" rel="noopener noreferrer">故宫 1958 年入藏记录<span aria-hidden="true"> ↗</span></a><a href="https://www.dpm.org.cn/donate/104056.html" target="_blank" rel="noopener noreferrer">故宫冯忠莲小传<span aria-hidden="true"> ↗</span></a></span></aside></div></article>
+<article id="take45" class="chapter"><header><h3>尾声 · 蹄音</h3><time datetime="PT560S">09:20</time></header><div>
+<p>从九十六方印里，咱们找到了一个没在画上署名的人。听，蹄声又响了。他画的那队人，才刚刚上路。</p>
+<aside class="note"><p>走回卷首，试着只看驮队的脚。沿这条路往左，有人低头赶路，有人回头张望，画家把自己藏在了这些一闪而过的动作里。</p><span class="refs"><a href="https://commons.wikimedia.org/wiki/File:Alongtheriver_QingMing.jpg" target="_blank" rel="noopener noreferrer">长卷扫描图 · 维基共享资源<span aria-hidden="true"> ↗</span></a></span></aside></div></article>
 </section>
-<p><a href="./">返回画卷</a></p>
-</main></body></html>
+<section id="posts"><span class="label">二　／　画记</span><h2>十三位看画人，十四篇题跋</h2>
+<p>卷尾依次接上观画人的文字，称为题跋。现存十三人十四篇，李东阳先后写了两次。这里按现卷次序读，年月指题跋写成的时间。每一篇下方都附了故宫所刊录文的页码。</p>
+<figure class="zhu"><a href="./assets/zhang-zhu.jpg" target="_blank" rel="noopener"><img loading="lazy" width="1396" height="2715" src="./assets/zhang-zhu.jpg" alt="张著跋影像，右端起笔为翰林张择端，左端署张著跋"></a>
+<figcaption><span class="label">金　／　大定丙午</span><h3>两个姓张的人</h3><p>右起第一行，「翰林张择端」写的是画家。移到最左一行，能读到写跋人张著的名字。再往前倒一行，年款「大定丙午」换算成公元纪年就是 1186 年。</p><span class="refs"><a href="./assets/zhang-zhu.jpg" target="_blank" rel="noopener">放大张著跋 ↗</a></span><span class="refs"><a href="https://old.shuge.org/ebook/qing-ming-shang-he-tu/" target="_blank" rel="noopener noreferrer">跋文与诸本图版 · 书格<span aria-hidden="true"> ↗</span></a><a href="https://www.dpm.org.cn/journal/246988.html" target="_blank" rel="noopener noreferrer">余辉《卷跋文考释》<span aria-hidden="true"> ↗</span></a></span></figcaption></figure>
+<article class="record"><header><h3>张著</h3><small>金 · 1186</small></header><div><p>从右向左，先读到张择端的字、籍贯和游学经历，再读到他精于界画。张著还引向氏旧录，把《西湖争标图》和这一卷并列。画家的生卒、师承和作画缘起，依旧没有定说。</p><span class="refs"><a href="https://img.dpm.org.cn/Uploads/File/2018/06/04/u5b150c65d4a66.pdf#page=17" target="_blank" rel="noopener noreferrer">《跋文考释》第 67 页<span aria-hidden="true"> ↗</span></a></span></div></article>
+<article class="record"><header><h3>张公药</h3><small>金</small></header><div><p>满街的车马声，像是从宣和年间传来的。他先问宣和哪一年，再将故都的荒墟写进诗里。这个问句不能拿来给画定年。</p><span class="refs"><a href="https://img.dpm.org.cn/Uploads/File/2018/06/04/u5b150c65d4a66.pdf#page=17" target="_blank" rel="noopener noreferrer">《跋文考释》第 67 页<span aria-hidden="true"> ↗</span></a></span></div></article>
+<article class="record"><header><h3>郦权</h3><small>金</small></header><div><p>诗人沿着繁忙水路想到江淮，先算京城收进多少财货，再问远方的百姓怎样担得起花石之役。</p><span class="refs"><a href="https://img.dpm.org.cn/Uploads/File/2018/06/04/u5b150c65d4a66.pdf#page=17" target="_blank" rel="noopener noreferrer">《跋文考释》第 67 页<span aria-hidden="true"> ↗</span></a><a href="https://img.dpm.org.cn/Uploads/File/2018/06/04/u5b150c65d4a66.pdf#page=18" target="_blank" rel="noopener noreferrer">《跋文考释》第 68 页<span aria-hidden="true"> ↗</span></a></span></div></article>
+<article class="record"><header><h3>王磵</h3><small>金</small></header><div><p>他在小注里留下了东门两座桥的俗称。眼前荒草成片，只有再把画打开，才能重看旧日的酒市歌楼。</p><span class="refs"><a href="https://img.dpm.org.cn/Uploads/File/2018/06/04/u5b150c65d4a66.pdf#page=18" target="_blank" rel="noopener noreferrer">《跋文考释》第 68 页<span aria-hidden="true"> ↗</span></a></span></div></article>
+<article class="record"><header><h3>张世积</h3><small>金元之际</small></header><div><p>桥空了，汴水照旧东流。画里的人家和诗人眼前的瓦砾，隔着故都的兴亡。</p><span class="refs"><a href="https://img.dpm.org.cn/Uploads/File/2018/06/04/u5b150c65d4a66.pdf#page=18" target="_blank" rel="noopener noreferrer">《跋文考释》第 68 页<span aria-hidden="true"> ↗</span></a></span></div></article>
+<article class="record"><header><h3>杨准</h3><small>元 · 1352</small></header><div><p>他把听来的内府调包说和自己倾囊买画的经历都记了下来，还记得北宋皇帝的题字。他想，画家或许想让后世看看当日的太平气象。</p><span class="refs"><a href="https://img.dpm.org.cn/Uploads/File/2018/06/04/u5b150c65d4a66.pdf#page=18" target="_blank" rel="noopener noreferrer">《跋文考释》第 68 页<span aria-hidden="true"> ↗</span></a></span></div></article>
+<article class="record"><header><h3>刘汉</h3><small>元 · 1354</small></header><div><p>两年前，他避乱到西昌，杨准取出画卷给他看。学画四十年的人还要反复细看，最后郑重叮嘱杨家子孙收好这件宝物。</p><span class="refs"><a href="https://img.dpm.org.cn/Uploads/File/2018/06/04/u5b150c65d4a66.pdf#page=18" target="_blank" rel="noopener noreferrer">《跋文考释》第 68 页<span aria-hidden="true"> ↗</span></a></span></div></article>
+<article class="record"><header><h3>李祁</h3><small>元 · 1365</small></header><div><p>这时卷子已在静山周家。他看到商贾和货财充盈，也想到盛极而衰，劝君臣把它和告诫人勤勉的《无逸图》并看。</p><span class="refs"><a href="https://img.dpm.org.cn/Uploads/File/2018/06/04/u5b150c65d4a66.pdf#page=18" target="_blank" rel="noopener noreferrer">《跋文考释》第 68 页<span aria-hidden="true"> ↗</span></a><a href="https://img.dpm.org.cn/Uploads/File/2018/06/04/u5b150c65d4a66.pdf#page=19" target="_blank" rel="noopener noreferrer">《跋文考释》第 69 页<span aria-hidden="true"> ↗</span></a></span></div></article>
+<article class="record"><header><h3>吴宽</h3><small>明</small></header><div><p>吴宽在朱家看画，恍如走进汴京，只少了车马扬起的尘土。他的疑问后来有人接着答，为什么《宣和画谱》漏了张择端？</p><span class="refs"><a href="https://img.dpm.org.cn/Uploads/File/2018/06/04/u5b150c65d4a66.pdf#page=19" target="_blank" rel="noopener noreferrer">《跋文考释》第 69 页<span aria-hidden="true"> ↗</span></a></span></div></article>
+<article class="record"><header><h3>李东阳</h3><small>明 · 1491</small></header><div><p>朱家藏卷里有族祖李祁的笔迹。李东阳想起三十年前看过这卷画，又由画里各人的苦乐想到《流民图》。</p><span class="refs"><a href="https://img.dpm.org.cn/Uploads/File/2018/06/04/u5b150c65d4a66.pdf#page=19" target="_blank" rel="noopener noreferrer">《跋文考释》第 69 页<span aria-hidden="true"> ↗</span></a></span></div></article>
+<article class="record"><header><h3>李东阳再跋</h3><small>明 · 1515</small></header><div><p>他听见桥上的助威声，又注意到牲口把半个脑袋探进草料袋，最后才讲徐溥让孙子把画交给自己的缘故。</p><span class="refs"><a href="https://img.dpm.org.cn/Uploads/File/2018/06/04/u5b150c65d4a66.pdf#page=19" target="_blank" rel="noopener noreferrer">《跋文考释》第 69 页<span aria-hidden="true"> ↗</span></a><a href="https://img.dpm.org.cn/Uploads/File/2018/06/04/u5b150c65d4a66.pdf#page=20" target="_blank" rel="noopener noreferrer">《跋文考释》第 70 页<span aria-hidden="true"> ↗</span></a></span></div></article>
+<article class="record"><header><h3>陆完</h3><small>明 · 1524</small></header><div><p>接着吴宽的疑问，他提出两个猜想。蔡京有意排挤异己，或者张择端在画谱编成后才出名。两说都缺乏定论。</p><span class="refs"><a href="https://img.dpm.org.cn/Uploads/File/2018/06/04/u5b150c65d4a66.pdf#page=20" target="_blank" rel="noopener noreferrer">《跋文考释》第 70 页<span aria-hidden="true"> ↗</span></a></span></div></article>
+<article class="record"><header><h3>冯保</h3><small>明 · 1578</small></header><div><p>看完树木舟车，冯保心情大畅，把眼前一卷看得比随侯珠、和氏璧还珍贵。他列出了自己的官职，却没有记画是如何离开明宫的。</p><span class="refs"><a href="https://img.dpm.org.cn/Uploads/File/2018/06/04/u5b150c65d4a66.pdf#page=20" target="_blank" rel="noopener noreferrer">《跋文考释》第 70 页<span aria-hidden="true"> ↗</span></a></span></div></article>
+<article class="record"><header><h3>鹭津如寿</h3><small>未署年</small></header><div><p>想到徽、钦二帝北去，诗人问这卷画到底换过多少主人。最后一首诗，把读者引向卷上密密疏疏的收藏印。</p><span class="refs"><a href="https://img.dpm.org.cn/Uploads/File/2018/06/04/u5b150c65d4a66.pdf#page=20" target="_blank" rel="noopener noreferrer">《跋文考释》第 70 页<span aria-hidden="true"> ↗</span></a></span></div></article>
+</section>
+<section id="seals"><span class="label">三　／　画记</span><h2>沿着朱印，把卷子再走一遍</h2>
+<p>长卷两端浅色的绫叫隔水。以下依次看右端隔水、画心、左端隔水。朱文字红，白文字留白。十六处均取自展台扫描图，放大倍率各异，保留原有的褪色和模糊。印文用通行简体标注。</p>
+<p>故宫档案记全卷九十六方印，单国强的研究摘要讨论七十余方，部分印迹漫漶，印主也有未定的。两份材料没有逐方对照。同一人可用多方印，一方印也可钤在多处。这里只列画心与两端隔水上可以对照的十六处。</p><span class="refs"><a href="https://www.dpm.org.cn/collection/paint/228226.html" target="_blank" rel="noopener noreferrer">故宫博物院藏品档案<span aria-hidden="true"> ↗</span></a><a href="https://www.dpm.org.cn/study_detail/100178.html" target="_blank" rel="noopener noreferrer">单国强论鉴藏印<span aria-hidden="true"> ↗</span></a><a href="https://m.sohu.com/a/981176993_523187/" target="_blank" rel="noopener noreferrer">戴立强《异本考述》<span aria-hidden="true"> ↗</span></a><a href="https://collection.sina.cn/cangshi/2018-05-30/detail-ihcffhsv4348711.d.html?vt=4" target="_blank" rel="noopener noreferrer">杨仁恺论收藏与流传<span aria-hidden="true"> ↗</span></a><a href="https://commons.wikimedia.org/wiki/File:Alongtheriver_QingMing.jpg" target="_blank" rel="noopener noreferrer">长卷扫描图 · 维基共享资源<span aria-hidden="true"> ↗</span></a></span>
+<div class="grid">
+<figure class="ink" id="seal1"><span class="crop" role="img" aria-label="东北博物馆珍藏之印印迹" style="aspect-ratio:132/132"><img src="./assets/detail/37.webp" loading="lazy" alt="" style="left:-68.97797%;width:171.25070%;top:-450.75758%;height:581.81818%"></span><figcaption><small>01　卷首隔水 · 右下</small><h3>东北博物馆珍藏之印</h3><p>九字分三列。卷子刚展开，先遇到它在沈阳留下的记号。</p><a class="spot" aria-label="在原卷中查看东北博物馆珍藏之印" href="./#seal-1">在卷中看 →</a></figcaption></figure>
+<figure class="ink" id="seal2"><span class="crop" role="img" aria-label="毕泷审定印迹" style="aspect-ratio:83/83"><img src="./assets/detail/36.webp" loading="lazy" alt="" style="left:-429.27513%;width:530.31268%;top:-70.48193%;height:925.30120%"><img src="./assets/detail/37.webp" loading="lazy" alt="" style="left:96.92660%;width:272.35050%;top:-70.48193%;height:925.30120%"></span><figcaption><small>02　卷首隔水 · 上</small><h3>毕泷审定</h3><p>毕泷是毕沅的弟弟。兄弟两人的印也出现在卷后接纸处。</p><a class="spot" aria-label="在原卷中查看毕泷审定" href="./#seal-2">在卷中看 →</a></figcaption></figure>
+<figure class="ink" id="seal3"><span class="crop" role="img" aria-label="硻士宝玩印迹" style="aspect-ratio:66/66"><img src="./assets/detail/36.webp" loading="lazy" alt="" style="left:-549.69448%;width:666.90837%;top:-765.15152%;height:1163.63636%"></span><figcaption><small>03　卷首隔水 · 下</small><h3>硻士宝玩</h3><p>这方小印字口较密。首字从戴立强的释读，归于陆费墀。</p><a class="spot" aria-label="在原卷中查看硻士宝玩" href="./#seal-3">在卷中看 →</a></figcaption></figure>
+<figure class="ink" id="seal4"><span class="crop" role="img" aria-label="审定名迹印迹" style="aspect-ratio:80/80"><img src="./assets/detail/36.webp" loading="lazy" alt="" style="left:-444.74794%;width:550.19941%;top:-737.50000%;height:960.00000%"></span><figcaption><small>04　卷首隔水 · 下</small><h3>审定名迹</h3><p>紧贴在上一印下方，同据戴立强的考释归于陆费墀。</p><a class="spot" aria-label="在原卷中查看审定名迹" href="./#seal-4">在卷中看 →</a></figcaption></figure>
+<figure class="ink" id="seal5"><span class="crop" role="img" aria-label="嘉庆御览之宝印迹" style="aspect-ratio:145/145"><img src="./assets/detail/36.webp" loading="lazy" alt="" style="left:-100.20576%;width:303.55829%;top:-5.17241%;height:529.65517%"></span><figcaption><small>05　画心 · 右上</small><h3>嘉庆御览之宝</h3><p>树梢上方的大方印。印文细，绢色深，近看才分得清六个红字。</p><a class="spot" aria-label="在原卷中查看嘉庆御览之宝" href="./#seal-5">在卷中看 →</a></figcaption></figure>
+<figure class="ink" id="seal6"><span class="crop" role="img" aria-label="石渠宝笈印迹" style="aspect-ratio:112/112"><img src="./assets/detail/36.webp" loading="lazy" alt="" style="left:-181.06996%;width:392.99958%;top:-291.07143%;height:685.71429%"></span><figcaption><small>06　画心 · 右缘</small><h3>石渠宝笈</h3><p>清宫编书画目录用的玺。往下看另一方，就知道收入了哪一编。</p><a class="spot" aria-label="在原卷中查看石渠宝笈" href="./#seal-6">在卷中看 →</a></figcaption></figure>
+<figure class="ink" id="seal7"><span class="crop" role="img" aria-label="宝笈三编印迹" style="aspect-ratio:111/111"><img src="./assets/detail/36.webp" loading="lazy" alt="" style="left:-182.25077%;width:396.54011%;top:-430.18018%;height:691.89189%"></span><figcaption><small>07　画心 · 右缘</small><h3>宝笈三编</h3><p>故宫藏有这方青玉印，印面 3 厘米见方。</p><a class="spot" aria-label="在原卷中查看宝笈三编" href="./#seal-7">在卷中看 →</a></figcaption></figure>
+<figure class="ink" id="seal8"><span class="crop" role="img" aria-label="毕沅秘藏印迹" style="aspect-ratio:91/91"><img src="./assets/detail/36.webp" loading="lazy" alt="" style="left:-254.17402%;width:483.69179%;top:-735.71429%;height:843.95604%"></span><figcaption><small>08　画心 · 右下</small><h3>毕沅秘藏</h3><p>字挨着画绢的下边缘。记住这个名字，在卷尾还能见到他。</p><a class="spot" aria-label="在原卷中查看毕沅秘藏" href="./#seal-8">在卷中看 →</a></figcaption></figure>
+<figure class="ink" id="seal9"><span class="crop" role="img" aria-label="嘉庆鉴赏印迹" style="aspect-ratio:119/119"><img src="./assets/detail/8.webp" loading="lazy" alt="" style="left:-1.87106%;width:369.88195%;top:-16.38655%;height:645.37815%"></span><figcaption><small>09　画心 · 城门外</small><h3>嘉庆鉴赏</h3><p>青玉圆玺，白文。和下一长一方本来同装在一个紫檀匣里。</p><a class="spot" aria-label="在原卷中查看嘉庆鉴赏" href="./#seal-9">在卷中看 →</a></figcaption></figure>
+<figure class="ink" id="seal10"><span class="crop" role="img" aria-label="三希堂精鉴玺印迹" style="aspect-ratio:165/165"><img src="./assets/detail/0.webp" loading="lazy" alt="" style="left:-157.27273%;width:265.72938%;top:-68.78788%;height:465.45455%"></span><figcaption><small>10　画尾 · 接缝上</small><h3>三希堂精鉴玺</h3><p>白玉长方玺，字在绫和绢上各占一半。嘉庆的这套玺仿乾隆旧制。</p><a class="spot" aria-label="在原卷中查看三希堂精鉴玺" href="./#seal-10">在卷中看 →</a></figcaption></figure>
+<figure class="ink" id="seal11"><span class="crop" role="img" aria-label="宜子孙印迹" style="aspect-ratio:122/122"><img src="./assets/detail/0.webp" loading="lazy" alt="" style="left:-232.78689%;width:359.38810%;top:-228.68852%;height:629.50820%"></span><figcaption><small>11　画尾 · 接缝下</small><h3>宜子孙</h3><p>青玉方玺。看红底上留白的字，和城门外那枚圆印对照。</p><a class="spot" aria-label="在原卷中查看宜子孙" href="./#seal-11">在卷中看 →</a></figcaption></figure>
+<figure class="ink" id="seal12"><span class="crop" role="img" aria-label="宣统御览之宝印迹" style="aspect-ratio:162/162"><img src="./assets/detail/0.webp" loading="lazy" alt="" style="left:-43.82716%;width:270.65030%;top:-14.81481%;height:474.07407%"></span><figcaption><small>12　卷尾隔水 · 上</small><h3>宣统御览之宝</h3><p>椭圆形，六个字顺着印面舒展。往下还有两处同朝印迹。</p><a class="spot" aria-label="在原卷中查看宣统御览之宝" href="./#seal-12">在卷中看 →</a></figcaption></figure>
+<figure class="ink" id="seal13"><span class="crop" role="img" aria-label="宣统鉴赏印迹" style="aspect-ratio:99/99"><img src="./assets/detail/0.webp" loading="lazy" alt="" style="left:-221.71717%;width:442.88230%;top:-428.78788%;height:775.75758%"></span><figcaption><small>13　卷尾隔水 · 中</small><h3>宣统鉴赏</h3><p>朱文方印，钤在画尾绫上，离着接缝只有一点距离。</p><a class="spot" aria-label="在原卷中查看宣统鉴赏" href="./#seal-13">在卷中看 →</a></figcaption></figure>
+<figure class="ink" id="seal14"><span class="crop" role="img" aria-label="无逸斋精鉴玺印迹" style="aspect-ratio:174/174"><img src="./assets/detail/0.webp" loading="lazy" alt="" style="left:-104.59770%;width:251.98476%;top:-301.14943%;height:441.37931%"></span><figcaption><small>14　卷尾隔水 · 下</small><h3>无逸斋精鉴玺</h3><p>无逸斋在养心殿东院。故宫保存着同文玺，单凭字样还不能确定是哪一方。</p><a class="spot" aria-label="在原卷中查看无逸斋精鉴玺" href="./#seal-14">在卷中看 →</a></figcaption></figure>
+<figure class="ink" id="seal15"><span class="crop" role="img" aria-label="太华主人印迹" style="aspect-ratio:104/104"><img src="./assets/detail/0.webp" loading="lazy" alt="" style="left:-2.88462%;width:421.58989%;top:-496.15385%;height:738.46154%"></span><figcaption><small>15　卷尾隔水 · 左下</small><h3>太华主人</h3><p>这是毕沅用过的别号。隔着一小段素绫，下面便是他的姓名印。</p><a class="spot" aria-label="在原卷中查看太华主人" href="./#seal-15">在卷中看 →</a></figcaption></figure>
+<figure class="ink" id="seal16"><span class="crop" role="img" aria-label="娄东毕沅鉴藏印迹" style="aspect-ratio:104/104"><img src="./assets/detail/0.webp" loading="lazy" alt="" style="left:-2.88462%;width:421.58989%;top:-609.61538%;height:738.46154%"></span><figcaption><small>16　卷尾隔水 · 左下</small><h3>娄东毕沅鉴藏</h3><p>三列六字，中间一列就是毕沅的名字。与画心右下的「毕沅秘藏」遥遥相对。</p><a class="spot" aria-label="在原卷中查看娄东毕沅鉴藏" href="./#seal-16">在卷中看 →</a></figcaption></figure>
+</div><span class="refs"><a href="https://www.dpm.org.cn/Uploads/File/2024/01/29/u65b7138df3f59.pdf" target="_blank" rel="noopener noreferrer">吴峰风《回归疑案》<span aria-hidden="true"> ↗</span></a><a href="https://www.dpm.org.cn/collection/seal/233008.html" target="_blank" rel="noopener noreferrer">青玉「宝笈三编」印<span aria-hidden="true"> ↗</span></a><a href="https://www.dpm.org.cn/collection/seal/233004.html" target="_blank" rel="noopener noreferrer">嘉庆三玺实物与钤样<span aria-hidden="true"> ↗</span></a><a href="https://www.dpm.org.cn/collection/seal/233660.html" target="_blank" rel="noopener noreferrer">无逸斋同文玺<span aria-hidden="true"> ↗</span></a></span>
+<aside class="inset"><h3>只剩半边的印</h3><p>一枚骑缝印横跨两张纸，纸一分开，印也断成两半。张著跋纸开头有残印，别处接纸上却能看到完整的「翰林」「珍赏」。单国强考为李贤用印，戴立强仍有保留。毕沅、毕泷的印迹又跨到了明人跋纸上，至少能知道兄弟二人盖印时，哪些纸已接在一起。</p><span class="refs"><a href="https://img.dpm.org.cn/Uploads/File/2018/06/04/u5b150c65d4a66.pdf#page=5" target="_blank" rel="noopener noreferrer">《跋文考释》第 55 页<span aria-hidden="true"> ↗</span></a><a href="https://m.sohu.com/a/981176993_523187/" target="_blank" rel="noopener noreferrer">戴立强《异本考述》<span aria-hidden="true"> ↗</span></a><a href="https://www.dpm.org.cn/study_detail/100178.html" target="_blank" rel="noopener noreferrer">单国强论鉴藏印<span aria-hidden="true"> ↗</span></a></span></aside></section>
+<section id="life"><span class="label">四　／　画记</span><h2>这卷画到过谁手里</h2>
+<article class="record"><header><h3>北宋至金</h3></header><div><p>故宫展览记此画曾藏北宋宫廷。靖康之变后，卷子辗转到了金人手里。到 1186 年，燕山张著已在卷后写下识别画家的关键题跋。</p><span class="refs"><a href="https://www.dpm.org.cn/vr/stone-moat/wyd_17.html" target="_blank" rel="noopener noreferrer">故宫《石渠宝笈》特展<span aria-hidden="true"> ↗</span></a><a href="https://img.dpm.org.cn/Uploads/File/2018/06/04/u5b150c65d4a66.pdf#page=17" target="_blank" rel="noopener noreferrer">《跋文考释》第 67 页<span aria-hidden="true"> ↗</span></a></span></div></article>
+<article class="record"><header><h3>1351 至 1365</h3></header><div><p>杨准回忆在蓟地访画、购画，次年落笔。到 1354 年刘汉还在嘱咐杨家好好收画，十一年后，李祁已经记它归了周家。</p><span class="refs"><a href="https://img.dpm.org.cn/Uploads/File/2018/06/04/u5b150c65d4a66.pdf#page=18" target="_blank" rel="noopener noreferrer">《跋文考释》第 68 页<span aria-hidden="true"> ↗</span></a><a href="https://img.dpm.org.cn/Uploads/File/2018/06/04/u5b150c65d4a66.pdf#page=19" target="_blank" rel="noopener noreferrer">《跋文考释》第 69 页<span aria-hidden="true"> ↗</span></a></span></div></article>
+<article class="record"><header><h3>明代中叶</h3></header><div><p>画上的蓝、吴两家私印，连李东阳也说不清主人籍贯。到了朱家、徐溥和李东阳手里，往来细节才又能在文字里接上。</p><span class="refs"><a href="https://img.dpm.org.cn/Uploads/File/2018/06/04/u5b150c65d4a66.pdf#page=19" target="_blank" rel="noopener noreferrer">《跋文考释》第 69 页<span aria-hidden="true"> ↗</span></a><a href="https://img.dpm.org.cn/Uploads/File/2018/06/04/u5b150c65d4a66.pdf#page=20" target="_blank" rel="noopener noreferrer">《跋文考释》第 70 页<span aria-hidden="true"> ↗</span></a></span></div></article>
+<article class="record"><header><h3>严家与明宫</h3></header><div><p>严家遭抄后，藏画进入明宫。1578 年冯保题跋。后人有冯保携画出宫之说，题跋本身只记宫中观画。</p><span class="refs"><a href="https://www.dpm.org.cn/vr/stone-moat/wyd_17.html" target="_blank" rel="noopener noreferrer">故宫《石渠宝笈》特展<span aria-hidden="true"> ↗</span></a><a href="https://img.dpm.org.cn/Uploads/File/2018/06/04/u5b150c65d4a66.pdf#page=14" target="_blank" rel="noopener noreferrer">《跋文考释》第 64 页<span aria-hidden="true"> ↗</span></a><a href="https://img.dpm.org.cn/Uploads/File/2018/06/04/u5b150c65d4a66.pdf#page=20" target="_blank" rel="noopener noreferrer">《跋文考释》第 70 页<span aria-hidden="true"> ↗</span></a></span></div></article>
+<article class="record"><header><h3>清代中后期</h3></header><div><p>毕沅身后，毕家遭抄，画入清宫延春阁。清宫画目《石渠宝笈三编》和卷首著录印，能彼此对读。</p><span class="refs"><a href="https://www.dpm.org.cn/classify_detail/258040.html" target="_blank" rel="noopener noreferrer">故宫《我们的清明上河图》<span aria-hidden="true"> ↗</span></a><a href="https://www.dpm.org.cn/collection/seal/233008.html" target="_blank" rel="noopener noreferrer">青玉「宝笈三编」印<span aria-hidden="true"> ↗</span></a></span></div></article>
+<article class="record"><header><h3>1923 至 1945</h3></header><div><p>溥仪借赏赐弟弟溥杰的名义转出书画。赏单上 1923 年 1 月 4 日、24 日各有一卷题作张择端《清明上河图》。同名同款，哪一条才是眼前这一卷？画经天津、长春，此后战乱中的去向仍有不同说法。</p><span class="refs"><a href="https://culture.cnjiwang.com/ccws/202004/3118527.html" target="_blank" rel="noopener noreferrer">中国吉林网所录赏单<span aria-hidden="true"> ↗</span></a><a href="https://www.dpm.org.cn/Uploads/File/2024/01/29/u65b7138df3f59.pdf" target="_blank" rel="noopener noreferrer">吴峰风《回归疑案》<span aria-hidden="true"> ↗</span></a></span></div></article>
+<article class="record"><header><h3>1950 年代</h3></header><div><p>1950 年 6 月，东北银行移交一批书画给东北博物馆。杨仁恺回忆，整理时遇见三卷同名画，在其中认出了宋本。1953 年画在沈阳展出，后来送往北京。故宫把它列入 1958 年的入藏记录。</p><span class="refs"><a href="https://www.dpm.org.cn/Uploads/File/2024/01/29/u65b7138df3f59.pdf" target="_blank" rel="noopener noreferrer">吴峰风《回归疑案》<span aria-hidden="true"> ↗</span></a><a href="https://www.dpm.org.cn/lemmas/240819.html" target="_blank" rel="noopener noreferrer">故宫 1958 年入藏记录<span aria-hidden="true"> ↗</span></a></span></div></article>
+<article class="record"><header><h3>1962 至 1980</h3></header><div><p>冯忠莲接下临摹任务，中途停笔多年。绢、色和腕力都变了，怎样让新落下的一笔接上当年的旧笔？到 1980 年 9 月，这件摹本才完成。她的学生祖莪还记得原卷与摹本同桌对读的情景。</p><span class="refs"><a href="https://www.dpm.org.cn/donate/104056.html" target="_blank" rel="noopener noreferrer">故宫冯忠莲小传<span aria-hidden="true"> ↗</span></a><a href="https://www.dpm.org.cn/Uploads/File/2023/01/03/u63b3a0ca7d015.pdf" target="_blank" rel="noopener noreferrer">祖莪谈临摹<span aria-hidden="true"> ↗</span></a></span></div></article>
+</section>
+<section id="questions"><span class="label">五　／　画记</span><h2>题签、传闻与三个年份</h2>
+<details><summary>卷首的题签和双龙印，去哪儿了？</summary><p>元人杨准记得卷前有徽宗题字。明人李东阳进一步写到五字签和双龙小印。今天打开画卷，这两样都已不见。余辉提出过磨损后重裱裁去的推测，究竟何时动过手、少了多少，还没有确切答案。</p><span class="refs"><a href="https://img.dpm.org.cn/Uploads/File/2018/06/04/u5b150c65d4a66.pdf#page=3" target="_blank" rel="noopener noreferrer">《跋文考释》第 53 页<span aria-hidden="true"> ↗</span></a><a href="https://img.dpm.org.cn/Uploads/File/2018/06/04/u5b150c65d4a66.pdf#page=18" target="_blank" rel="noopener noreferrer">《跋文考释》第 68 页<span aria-hidden="true"> ↗</span></a><a href="https://img.dpm.org.cn/Uploads/File/2018/06/04/u5b150c65d4a66.pdf#page=19" target="_blank" rel="noopener noreferrer">《跋文考释》第 69 页<span aria-hidden="true"> ↗</span></a></span></details>
+<details><summary>一只麻雀，真能引出一场命案？</summary><p>传说王忬向严家献上摹本，屋角雀足踩瓦露出破绽，竟因此获罪。不同版本里，辨假的人和露出的破绽都变过。陈婧莎比勘明人材料后，认为整桩因画致祸的故事都是传闻。</p><span class="refs"><a href="https://collection.sina.cn/yejie/2017-10-25/detail-ifymzzpw1993758.d.html?wm=3049_0015" target="_blank" rel="noopener noreferrer">黄苗子辑录的传说<span aria-hidden="true"> ↗</span></a><a href="https://xb.gxau.edu.cn/gkll/2022n/202202q/content_283088" target="_blank" rel="noopener noreferrer">陈婧莎考辨伪画案<span aria-hidden="true"> ↗</span></a></span></details>
+<details><summary>这卷画究竟哪一年回到故宫？</summary><p>故宫旧展页写 1957 年，吴峰风的考察则区分了 1957 年送京鉴定和 1959 年拨交。故宫年度入藏记录把这件画列在 1958 年。讲述采用记录上的年份，保留其他环节的时间差。</p><span class="refs"><a href="https://www.dpm.org.cn/vr/stone-moat/wyd_17.html" target="_blank" rel="noopener noreferrer">故宫《石渠宝笈》特展<span aria-hidden="true"> ↗</span></a><a href="https://www.dpm.org.cn/Uploads/File/2024/01/29/u65b7138df3f59.pdf" target="_blank" rel="noopener noreferrer">吴峰风《回归疑案》<span aria-hidden="true"> ↗</span></a><a href="https://www.dpm.org.cn/lemmas/240819.html" target="_blank" rel="noopener noreferrer">故宫 1958 年入藏记录<span aria-hidden="true"> ↗</span></a></span></details>
+</section>
+<section id="sound"><span class="label">六　／　画记</span><h2>画与声音</h2>
+<article class="foot"><header><h3>看画</h3></header><div><p>展台取用维基共享资源所载公有领域扫描图，范围止于画心两端隔水。卷后张著跋另据书格所载图版。同页还可对照乾隆年间的清院本，人物和场景都与眼前这件宋卷有别。</p><span class="refs"><a href="https://commons.wikimedia.org/wiki/File:Alongtheriver_QingMing.jpg" target="_blank" rel="noopener noreferrer">长卷扫描图 · 维基共享资源<span aria-hidden="true"> ↗</span></a><a href="https://old.shuge.org/ebook/qing-ming-shang-he-tu/" target="_blank" rel="noopener noreferrer">跋文与诸本图版 · 书格<span aria-hidden="true"> ↗</span></a></span></div></article>
+<article class="foot"><header><h3>入戏</h3></header><div><p>倒水、摇橹、放桅、跑动和阵雨是根据画面设计的数字演绎。桥上的人还在看，船也仍在桥前。桥头高竿上的鹤形装饰有过风向标、华表等解释，展台让它留在原处。自由展卷时可关掉「市井生趣」对照静态画面。</p><span class="refs"><a href="https://www.dpm.org.cn/collection/paint/228226.html" target="_blank" rel="noopener noreferrer">故宫博物院藏品档案<span aria-hidden="true"> ↗</span></a><a href="https://www.dpm.org.cn/study_detail/100185.html" target="_blank" rel="noopener noreferrer">故宫所刊桥头竿饰研究<span aria-hidden="true"> ↗</span></a></span></div></article>
+<article class="foot"><header><h3>听声</h3></header><div><p>原创配乐《汴水一程》从蹄声起，摇橹时有呼应声，桥前把弦声收紧，进城以后，唢呐接住街上一声「借过」。讲到题印，乐声让出余地。器乐、环境声由程序合成，旁白采用普通话合成女声。</p></div></article>
+</section></main>
+<footer><a href="./">← 返回画卷</a><a href="#top">回到页首 ↑</a><a href="./?screening=1">重温导览 →</a></footer>
+</body></html>

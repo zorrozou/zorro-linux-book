@@ -13,7 +13,7 @@ const base=process.argv[2]||'http://127.0.0.1:8786/qingming-cloth/';
       const response=await request.fetch(),src=await response.text();
       const body=src.replace('requestAnimationFrame(frame);','')
         .replace('frame(performance.now());','window.q={view,display,book,focus,mid,climateStep,frame};')
-        .replace("audio.src='./assets/bian-journey.mp3';","started=true;return;")
+        .replace("audio.src='./assets/bian-journey.mp3?v=bian2';","started=true;return;")
         .replace('const t=elapsed;','const t=window.testTime;');
       await request.fulfill({response,body});
     });
@@ -21,6 +21,9 @@ const base=process.argv[2]||'http://127.0.0.1:8786/qingming-cloth/';
     await page.waitForFunction(()=>!!window.q);
     const result=await page.evaluate(async()=>{
       const {display,book,view:v,focus,mid,climateStep}=q;
+      const {takes,lines}=await import('./program.js?v=bian2');
+      const at=(i,f=0)=>takes[i][0]+f*(takes[i][1]-takes[i][0]);
+      const line=(i,phrase)=>lines.find(([t,s])=>t>=at(i)&&t<at(i,1)&&s.includes(phrase))[0];
       if(display.flat)throw Error('Unexpected fallback');
       const {canvas,render}=display;
       const out=new OffscreenCanvas(canvas.width,canvas.height);
@@ -42,24 +45,24 @@ const base=process.argv[2]||'http://127.0.0.1:8786/qingming-cloth/';
         for(let i=0;i<9;i++){capture(t);await new Promise(r=>setTimeout(r,70))}
       };
       v.screening=true;
-      await settle(6760,384,1,521);
-      const light=[522,541,566].map(t=>{capture(t);return mean(rect(6725,242,118,35))});
+      await settle(6760,384,1,at(23)-6);
+      const light=[at(23)-6,at(23,.5),at(24)+4].map(t=>{capture(t);return mean(rect(6725,242,118,35))});
       const motion={};
       for(const [x,y,t,patches] of [
-        [15584,353,18,{train:[15585,355,115,65]}],
-        [13785,218,99,{willow:[13785,218,90,70]}],
-        [10425,165,247,{loads:[10425,165,112,75]}],
-        [9457,396,290,{scull:[9457,389,67,48]}],
-        [9644,698,347,{pour:[9640,716,26,38]}],
-        [8374,135,391,{spectators:[8351,94,104,52],bridge:[8355,154,52,9]}],
-        [8567,148,408,{spar:[8571,154,38,38]}],
-        [7462,438,475,{banner:[7464,464,73,37],pole:[7456,386,40,4]}],
-        [5830,326,575,{wheelwright:[5799,300,34,60]}],
-        [2642,472,666,{camels:[2642,472,136,80]}],
-        [1920,509,740,{sedan:[1920,509,100,54]}],
-        [1595,366,755,{crowd:[1595,366,97,75]}],
-        [887,344,821,{well:[887,344,80,50]}],
-        [196,380,205,{margin:[196,380,95,70]}]
+        [15584,353,at(5),{train:[15585,355,115,65]}],
+        [13785,218,at(7),{willow:[13785,218,90,70]}],
+        [10425,165,at(12),{loads:[10425,165,112,75]}],
+        [9457,396,at(13)-1,{scull:[9457,389,67,48]}],
+        [9644,698,line(15,'哗')-.35,{pour:[9640,716,26,38]}],
+        [8374,135,at(17),{spectators:[8351,94,104,52],bridge:[8355,154,52,9]}],
+        [8567,148,line(18,'桅杆')-1.5,{spar:[8571,154,38,38]}],
+        [7462,438,at(22),{banner:[7464,464,73,37],pole:[7456,386,40,4]}],
+        [5830,326,at(24),{wheelwright:[5799,300,34,60]}],
+        [2642,472,at(28),{camels:[2642,472,136,80]}],
+        [1920,509,at(30),{sedan:[1920,509,100,54]}],
+        [1595,366,at(30,.45),{crowd:[1595,366,97,75]}],
+        [887,344,at(31),{well:[887,344,80,50]}],
+        [196,380,at(38),{margin:[196,380,95,70]}]
       ]) {
         await settle(x,y,8,t);
         const refs={};
@@ -89,15 +92,27 @@ const base=process.argv[2]||'http://127.0.0.1:8786/qingming-cloth/';
     for(const viewport of [{width:390,height:844},{width:1366,height:820}]) {
       await page.setViewportSize(viewport);
       await page.waitForTimeout(180);
-      const missed=await page.evaluate(()=>{
-        const points=[[23,15594,352],[69,15540,453],[121,13178,206],[136,12933,605],
-          [180,12010,289],[250,10420,171],[279,9741,451],[294,9450,385],[310,9354,115],
-          [350,9644,716],[369,8355,112],[393,8353,92],[410,8512,215],[423,8387,279],
-          [439,8161,106],[493,7789,435],[517,7262,687],[530,6822,570],[542,6758,187],
-          [562,5697,578],[580,5808,315],[594,5441,111],[596,5346,70],[598,5424,119],[606,4588,305],[635,2942,103],[652,3150,497],
-          [668,2641,497],[711,1925,359],[744,1930,431],[746,1919,509],[748,1806,408],[763,1594,364],[791,1529,173],
-          [829,888,344],[845,679,460],[865,9644,697],[916,15584,344]];
-        return points.filter(([t,x,y])=>{
+      const missed=await page.evaluate(async()=>{
+        const {takes}=await import('./program.js?v=bian2');
+        const points=[
+          [1,.4,15939,80],[5,.48,15590,352],[6,.76,15540,453],[7,.57,13178,206],[9,.45,12933,605],
+          [10,.29,12010,289],[12,.38,10420,171],[13,.21,9450,385],[13,.76,9354,115],
+          [15,.53,9644,716],[16,.6,8355,112],[17,.86,8353,92],[18,.72,8512,215],[19,.35,8387,279],
+          [20,.27,8161,106],[22,.45,7262,687],[23,.35,6758,187],[24,.06,5617,591],[24,.46,5808,315],
+          [25,.2,5441,111],[25,.36,5346,70],[25,.41,5424,119],[26,.48,4588,305],[27,.41,3548,79],
+          [28,.21,3150,497],[28,.69,2641,497],[29,.22,1925,359],[30,.15,1930,431],[30,.4,1919,509],
+          [30,.64,1806,408],[31,.35,888,344],[31,.67,679,460],[38,.34,55,686],[39,.27,342,196],
+          [39,.52,345,340],[40,.19,152,105],[41,.29,15980,382],[41,.48,15979,533],
+          [42,.64,16316,661],[45,.7,15584,344]
+        ];
+        for(const id of [2,3,4,32,34,36,37]) {
+          const [start,end]=takes[id];
+          window.testTime=(start+end)/2;q.frame(1000*window.testTime);
+          const plate=document.querySelector('.folio');
+          if(plate.hidden||plate.width<280||plate.height<280)throw Error('Missing colophon '+id);
+        }
+        return points.filter(([id,f,x,y])=>{
+          const t=takes[id][0]+f*(takes[id][1]-takes[id][0]);
           window.testTime=t;q.frame(1000*t);
           const v=q.view;
           return x<v.x+3||x>v.x+v.w-3||y<v.y+3||y>v.y+v.h-3;

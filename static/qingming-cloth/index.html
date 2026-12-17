@@ -5,17 +5,17 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#221c18">
   <title>清明上河图 · 视差手记</title>
-  <meta name="description" content="从城外的驮铃到虹桥下的船声。听着《汴水一程》，沿张择端的长卷走入汴京街市。">
+  <meta name="description" content="一卷画的身世。从卷首的一枚红印，走到汴河的虹桥，再从张著的墨迹与藏家的题印里，追寻张择端。">
   <link rel="canonical" href="https://zorrozou.online/qingming-cloth/">
   <meta property="og:title" content="清明上河图 · 视差手记">
-  <meta property="og:description" content="从城外的驮铃到虹桥下的船声。听着《汴水一程》，沿张择端的长卷走入汴京街市。">
+  <meta property="og:description" content="一卷画的身世。从卷首的一枚红印，走到汴河的虹桥，再从张著的墨迹与藏家的题印里，追寻张择端。">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://zorrozou.online/qingming-cloth/">
   <meta property="og:image" content="https://zorrozou.online/paintings/assets/thumb_qingming.jpg">
   <meta property="og:site_name" content="视差手记">
   <link rel="stylesheet" href="/home-orbit/type/han-v1.css">
   <link rel="stylesheet" href="/collection-ui/collection.css?v=scroll1">
-  <link rel="stylesheet" href="./scroll.css?v=bian1">
+  <link rel="stylesheet" href="./scroll.css?v=bian2">
   <script>
     // Keep navigation out of the first paint, including a slow module fetch.
     const key = 'qingming-cloth:premiere:v1:complete';
@@ -79,6 +79,24 @@
           <option data-scene="circle" value="1590,385,4.5">街头围观</option>
           <option data-scene="well" value="891,344,5.6">井边汲水</option>
           <option data-scene="porters" value="713,486,4.2">卷尾挑担</option>
+          <optgroup label="题印寻踪">
+            <option data-scene="seal-1" value="16315,661,4.2">东北博物馆珍藏之印</option>
+            <option data-scene="seal-2" value="16119,100,6.7">毕泷审定</option>
+            <option data-scene="seal-3" value="16117,538,6.8">硻士宝玩</option>
+            <option data-scene="seal-4" value="16117,630,6.8">审定名迹</option>
+            <option data-scene="seal-5" value="15939,80,3.9">嘉庆御览之宝</option>
+            <option data-scene="seal-6" value="15980,382,5.0">石渠宝笈</option>
+            <option data-scene="seal-7" value="15979,533,5.0">宝笈三编</option>
+            <option data-scene="seal-8" value="15998,715,6.2">毕沅秘藏</option>
+            <option data-scene="seal-9" value="3554,79,4.7">嘉庆鉴赏</option>
+            <option data-scene="seal-10" value="342,196,3.4">三希堂精鉴玺</option>
+            <option data-scene="seal-11" value="345,340,4.6">宜子孙</option>
+            <option data-scene="seal-12" value="152,105,3.5">宣统御览之宝</option>
+            <option data-scene="seal-13" value="269,474,5.7">宣统鉴赏</option>
+            <option data-scene="seal-14" value="269,611,3.2">无逸斋精鉴玺</option>
+            <option data-scene="seal-15" value="55,568,5.4">太华主人</option>
+            <option data-scene="seal-16" value="55,686,5.4">娄东毕沅鉴藏</option>
+          </optgroup>
         </select></label>
       </div>
       <button type="button" id="panorama" aria-pressed="false" title="自动展卷时保持全景">只看全景</button>
@@ -116,6 +134,6 @@
   };
   window.addEventListener('art-unavailable', fallback);
   document.getElementById('loading').hidden = false;
-  import('./scroll.js?v=bian1').then(m => m.openScroll()).catch(e => {console.error(e);window.dispatchEvent(new Event('art-unavailable'))});
+  import('./scroll.js?v=bian2').then(m => m.openScroll()).catch(e => {console.error(e);window.dispatchEvent(new Event('art-unavailable'))});
 </script>
 </body></html>

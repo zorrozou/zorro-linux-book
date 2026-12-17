@@ -16,7 +16,7 @@ const base=process.argv[2]||'http://127.0.0.1:8786/qingming-cloth/';
         .replace("drawScene(ctx,view);","")
         .replace('requestAnimationFrame(frame);','')
         .replace('frame(performance.now());','window.q={view,display,book,focus,mid,climateStep,frame};')
-        .replace("audio.src='./assets/bian-journey.mp3';","started=true;return;")
+        .replace("audio.src='./assets/bian-journey.mp3?v=bian2';","started=true;return;")
         .replace('const t=elapsed;','const t=window.testTime;');
       await request.fulfill({response,body});
     });

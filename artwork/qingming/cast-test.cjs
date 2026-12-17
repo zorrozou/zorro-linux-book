@@ -14,7 +14,7 @@ const base=process.argv[2]||'http://127.0.0.1:8786/qingming-cloth/';
     await p.waitForSelector('#list button');
     const report=await p.evaluate(async()=>{
       const {rows,layout}=await import('./cast.js'),{catalogue}=await import('./index-data.js');
-      const {prepareScene,drawScene}=await import('./scene.js'),{climate}=await import('./air.js?v=bian1');
+      const {prepareScene,drawScene}=await import('./scene.js?v=bian2'),{climate}=await import('./air.js?v=bian2');
       const {width,height,list}=layout();
       const ref=new Image();ref.src='./assets/painting.jpg';await ref.decode();
       const [silk,ink]=await Promise.all(['silk','ink'].map(async s=>{

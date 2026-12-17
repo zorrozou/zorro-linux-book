@@ -1,9 +1,9 @@
-import {tour} from './tour.js?v=bian1';
-import {atlas,W,H} from './atlas.js?v=bian1';
-import {climate} from './air.js?v=bian1';
-import {premiere} from './premiere.js?v=bian1';
-import {takes} from './program.js?v=bian1';
-import {silk,paperView} from './silk.js?v=bian1';
+import {tour} from './tour.js?v=bian2';
+import {atlas,W,H} from './atlas.js?v=bian2';
+import {climate} from './air.js?v=bian2';
+import {premiere} from './premiere.js?v=bian2';
+import {takes} from './program.js?v=bian2';
+import {silk,paperView} from './silk.js?v=bian2';
 
 const byId=id=>document.getElementById(id);
 const clamp=(x,lo,hi)=>Math.max(lo,Math.min(x,hi));
@@ -250,7 +250,7 @@ export async function openScroll() {
       stopPull();
       points.clear();tap=lastTap=null;
       autoScroll(false);
-      climateStep=climate(view,{from:takes[33][1]-3,to:takes[35][0]+1.6,x:6760});
+      climateStep=climate(view,{from:takes[23][0]-5,to:takes[24][0]+3,x:6760});
     },
     finish() {
       // Carry the final composition and animation phase into free viewing.

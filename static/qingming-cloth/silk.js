@@ -1,7 +1,7 @@
 import * as THREE from 'three';
-import {createGroves} from './groves.js?v=bian1';
-import {ground, texture} from './atlas.js?v=bian1';
-import {prepareScene,drawScene} from './scene.js';
+import {createGroves} from './groves.js?v=bian2';
+import {ground, texture} from './atlas.js?v=bian2';
+import {prepareScene,drawScene} from './scene.js?v=bian2';
 
 // Under tension the silk is a damped membrane with a fixed border. Only
 // displacement is simulated. A flat mesh has exactly uniform sampling.

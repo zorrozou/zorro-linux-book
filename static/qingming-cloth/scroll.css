@@ -168,3 +168,6 @@
   .links,.links .full-image {font-size:11px}
 }
 @media(max-width:340px){.pan-tools button,.jump select{padding-inline:5px}}
+
+#stage canvas.folio {position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;box-shadow:none}
+html:not(.premiere) #stage .folio,.premiere #stage .folio[hidden] {display:none}

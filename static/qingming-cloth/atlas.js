@@ -1,5 +1,5 @@
 import {loadJoints} from './gestures.js';
-import {prepareScene} from './scene.js';
+import {prepareScene} from './scene.js?v=bian2';
 // The stable coordinate system is the site's original "看原图", in pixels from
 // the top left. Strip edges have 4 extra source pixels for bilinear filtering.
 export const W = 16384, H = 768;

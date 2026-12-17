@@ -541,11 +541,12 @@ commute(errand,[7813,636],[8007,620],25.5,-.5,3.4,2.9,
   a(-15,201,-10,-12,15,beat(1,7.22),[-25,187,-18,186,-13,186,-10,191,-14,203,-22,203]);
   a(30,232,9,13,2,beat(2.3,7.22),[20,220,25,212,32,211,39,218,35,230,28,231]);
 }
-export function drawCrowd(c,v,t=v.t){
+export function drawCrowd(c,v,t=v.t,childTime=t){
   c.save();
   c.lineCap='round';c.lineJoin='round';
   caravan(c,v,t);wharf(c,v,t);bridgeTraffic(c,v,t);barrow(c,v,t);
-  for(const p of paths)passage(c,v,t,p);
+  // Assign the spoken cue to the child only. A pan must never reset a walker.
+  for(const p of paths)passage(c,v,p.unit===apprentice?childTime:t,p);
   for(const {x,y,a,motion,cut} of pieces){
     if(!inView(v,cut.x-12,cut.y-12,cut.w+24,cut.h+24))continue;
     c.save();turn(c,x,y,a*motion(t));ink(c,v,cut);c.restore();

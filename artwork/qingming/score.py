@@ -1,11 +1,11 @@
 """汴水一程 | original, through-scored music for 清明上河图.
 
-Usage: python score.py 0 <ten chapter changes in seconds> <end time>
+Usage: python score.py 0 <ten musical transitions> <end time>
 Writes strings.wav at 32 kHz stereo, unmastered, ready for dialogue.
 Python 3.10+, NumPy, SciPy and SoundFile. All timbres are synthesized here.
 
 Edition matched to the spoken master. Rebuild from an empty working directory:
-    python score.py 0 80.436 158.132 238.136 354.867 474.419 550.274 615.088 694.375 817.631 908.28 924.05
+    python score.py 0 61.515 112.376 148.774 193.261 260.717 283.656 320.139 341.567 366.244 560.28 576.795
 
 Only the market uses the suona. The repeated note at the very beginning
 and the final answer are hooves. The oarsmen and the crowd are formant
@@ -835,7 +835,7 @@ def section(index, start, stop, pairs=None, anchor=None):
         if index == 4 and last:
             inst = "huqin"
         if index == 8:
-            if i in (0, 1, pivot, pivot + 1, count - 4, count - 3, count - 2):
+            if i in (0, pivot, pivot + 1):
                 inst = "suona"
             if i == pivot - 1:
                 left, right = "3.56.8.6", "5.32____"
@@ -890,9 +890,9 @@ def arrange(times):
         if k == 0:
             air(s, d, 0.0068)
             caravan(0.19, 7.1, 0.171, 1.28)
-            caravan(s + d * 0.27, min(17, d * 0.24), 0.155, 1.24)
-            sparrows(s + d * 0.46, -0.63, 2470)
-            sparrows(s + d * 0.52, 0.54, 1990)
+            caravan(s + d * 0.18, 9, 0.135, 1.24)
+            sparrows(s + d * 0.24, -0.63, 2470)
+            sparrows(s + d * 0.30, 0.54, 1990)
             s += min(1.85, d * 0.09)
         if k == 1:
             caravan(s + d * 0.4, d * 0.51, 0.126, 0.916)
@@ -901,13 +901,13 @@ def arrange(times):
             air(s + d * 0.44, d * 0.59, 0.009, True)
         if k == 3:
             air(s, d, 0.011, True)
-            spill(s + d * 0.949, 0.077)  # 倒水，348.9 s
-            section(k, s, e - d * 0.056, anchor=s + d * 0.534)
+            spill(s + d * 0.847, 0.077)  # 水声
+            section(k, s, e - d * 0.056, anchor=s + d * 0.304)
             continue
         if k == 4:
             air(s, d, 0.0126, True)
-            tension = s + d * 0.245
-            crisis = s + d * 0.632  # shoulder-to-shoulder at the poles, 430.4 s
+            tension = s + d * 0.31
+            crisis = s + d * 0.624  # shoulder-to-shoulder at the poles
             section(11, s, tension)
             section(k, tension, crisis)
             metal(crisis + 0.085, 0.108, 0.22, "gong")
@@ -925,20 +925,18 @@ def arrange(times):
         if k == 7:
             caravan(s + d * 0.27, d * 0.51, 0.126, 1.16)
         if k == 8:
-            cue = s + d * 0.434  # after 借过, before the next voice cue at 754.46 s
+            cue = s + d * 0.81  # leave room for the last cry of 借过
             murmur(s, 11, 0.0087)
-            murmur(cue - 8, 18, 0.011)
-            murmur(cue + 21, 11, 0.0082)
+            murmur(cue - 8, 12, 0.011)
             metal(e - 0.41, 0.071, 0.17, "gong")
             section(k, s, e, anchor=cue)
             continue
         if k == 9:
-            air(s + d * 0.5, d * 0.64, 0.0065)
-            murmur(s + d * 0.63, 13, 0.0055)
-            spill(s + d * 0.53, 0.049)
-            heave(s + d * 0.718, 0.045, 1, 0.35, True)
-            heave(s + d * 0.734, 0.054, 3, -0.36)
-            e -= d * 0.039
+            # The colophon, the collectors and the return to Shenyang.
+            air(s, d, 0.0047)
+            for a, b in ((0, 0.255), (0.26, 0.533), (0.54, 0.748), (0.755, 0.993)):
+                section(k, s + a * d, s + b * d)
+            continue
         if k == 10:
             caravan(s + 0.46, d - 0.46, 0.194, 1.29, returning=True)
             section(k, s, e, pairs=2)
