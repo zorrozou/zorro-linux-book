@@ -1,0 +1,73 @@
+/* All controls sit outside the painting, including at phone sizes. */
+.links {display:flex;align-items:center;gap:24px}
+.work-head,.label-strip {padding-inline:max(3.4vw,16px)}
+.work-head {padding-block:clamp(8px,1.5vh,18px)}
+#stage {background:#1b211e;display:grid;place-items:center}
+#stage canvas {position:relative;inset:auto;box-shadow:0 2px 12px #0004}
+#stage.interactive {cursor:grab}
+#stage.dragging {cursor:grabbing}
+.label-strip {padding-block:12px;gap:16px;min-height:76px}
+.pan-tools {flex:1;gap:clamp(12px,2vw,36px);max-width:865px;flex-wrap:nowrap}
+.pan-actions {gap:8px;align-items:center}
+.pan-tools button,.jump select {
+  font:500 14px/1.2 var(--serif);letter-spacing:.02em;white-space:nowrap;
+  background:none;color:var(--ink);min-height:40px;padding:0 12px;border:1px solid var(--rule);
+  border-radius:2px;cursor:pointer;touch-action:manipulation;
+}
+.pan-tools button:disabled {opacity:.4;cursor:default}
+.pan-tools button:enabled:hover,.jump select:hover {border-color:#716851}
+.pan-tools #animate-scene[aria-pressed=true] {color:#fcf7e9;background:#364c41;border-color:#364c41}
+#play-scroll::before {content:"";display:inline-block;width:0;height:0;border:5px solid transparent;border-right:0;border-left:7px solid var(--accent);margin:0 8px 0 1px}
+#play-scroll[aria-pressed=true]::before {width:3px;height:10px;border:0;border-inline:2px solid var(--accent)}
+.pan-tools .jump {position:relative;min-height:0}
+.jump select {appearance:none;width:74px;padding-right:24px}
+.jump::after {position:absolute;content:"";right:14px;top:41%;width:5px;height:5px;border:solid currentColor;border-width:0 1px 1px 0;transform:rotate(45deg);pointer-events:none}
+.zoom {display:flex;align-items:center}
+.zoom button {border-radius:0;min-width:40px;font-size:18px;padding:0 6px}
+.zoom button+button {margin-left:-1px}
+.zoom #reset {font:14px/1 var(--sans);min-width:54px;font-variant-numeric:tabular-nums}
+.pan-tools .position {flex:1;min-width:70px;color:#62594d;gap:12px}
+.position span {white-space:nowrap}
+.pan-tools input {width:100%;min-width:48px;margin:0;cursor:pointer}
+@media(max-width:1020px) {
+  .position span {display:none}
+  .pan-tools {gap:10px}
+  .label-strip {padding-block:8px}
+}
+@media(max-width:880px), (any-pointer:coarse) and (max-width:1020px) {
+  .label-strip {flex-wrap:wrap;gap:4px}
+  .legend {flex:1 1 100%;display:flex;align-items:center;justify-content:space-between}
+  .pan-tools {flex:1 1 100%;max-width:none}
+}
+@media(any-pointer:coarse) {
+  .pan-tools button,.jump select {min-height:44px}
+}
+@media(max-width:680px) {
+  .links {gap:12px}
+  .wiki,.full-image {font-size:12px}
+  .label-strip {padding-block:7px max(7px,env(safe-area-inset-bottom))}
+  .legend>span {display:none}
+  .hint {font-size:12px}
+  .pan-tools {flex-wrap:wrap;gap:6px 12px}
+  .pan-actions {flex:1 1 100%;gap:5px}
+  .pan-actions button,.pan-tools .jump {flex:1 1 auto}
+  .pan-actions button,.jump select {font-size:13px;padding-inline:5px}
+  .jump select {width:100%;padding-left:9px}
+  .jump::after {right:10px}
+  .zoom button {min-width:44px}
+}
+@media(max-width:370px) {
+  .pan-actions button {font-size:12px}
+  .jump select {max-width:54px}
+  #play-scroll::before {margin-right:4px}
+  .links .wiki {display:none}
+}
+@media(max-height:510px) and (orientation:landscape) {
+  .work-head {padding-block:2px}
+  .work-head .kicker,#stage.interactive+.label-strip .legend {display:none}
+  .pan-tools,.pan-actions {flex-wrap:nowrap;gap:4px}
+  .pan-actions {flex:0 1 auto}
+  .pan-tools button,.jump select {font-size:12px;padding-inline:5px;min-height:36px}
+  .jump select {width:60px}
+  .label-strip {padding:3px 10px}
+}

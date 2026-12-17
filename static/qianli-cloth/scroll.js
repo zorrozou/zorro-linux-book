@@ -1,0 +1,226 @@
+import {vesselAt} from './boats.js';
+import {atlas,W,H} from './atlas.js';
+import {climate} from './air.js';
+import {silk} from './silk.js';
+
+const byId=id=>document.getElementById(id);
+const clamp=(x,lo,hi)=>Math.max(lo,Math.min(x,hi));
+const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+const centre=(a,b)=>({x:(a.x+b.x)/2,y:(a.y+b.y)/2});
+const mid={x:.5,y:.5};
+const scenery=[15260,13780,11825,8935,7930,6500,5560,3700,3080,1750];
+
+export async function openScroll() {
+  const stage=byId('stage'),play=byId('play-scroll'),animate=byId('animate-scene'),
+    slide=byId('scroll-position'),touch=byId('touch-mode'),jump=byId('landmark'),
+    smaller=byId('smaller'),larger=byId('larger'),reset=byId('reset');
+  const motion=matchMedia('(prefers-reduced-motion: reduce)');
+  const mobile=matchMedia('(pointer:coarse)').matches||innerWidth<760;
+  const book=await atlas(mobile);
+  const display=silk(stage,mobile,book);
+  const view={x:W,y:0,w:0,h:H,t:0,zoom:1,source:book.source};
+  const climateStep=climate(view);
+  let aspect=2.6, auto, living, panTo, endPause=0, previous=0;
+  const points=new Map();
+  let grip, tap, lastTap;
+  function autoScroll(on) {
+    auto=on;
+    play.setAttribute('aria-pressed',String(on));
+    play.textContent=on?'暂停展卷':'自动展卷';
+    panTo=null;
+    endPause=0;
+  }
+  function paint(on) {
+    living=on;
+    animate.setAttribute('aria-pressed',String(on));
+    animate.title=on?'切换到静态原画':'让画中景物动起来';
+  }
+  function hint() {
+    const near=view.zoom>1;
+    touch.disabled=near;
+    smaller.disabled=!near;
+    larger.disabled=view.zoom>=8;
+    reset.textContent=Number(view.zoom.toFixed(1))+'×';
+    reset.setAttribute('aria-label','当前 '+reset.textContent+'，恢复原倍率');
+    document.querySelector('.mouse-hint').textContent=near
+      ? '滚轮缩放，拖动细看，按 Esc 复位。':'滚动展卷，双击放大，拖拽绢面。';
+    document.querySelector('.touch-hint').textContent=near
+      ? '单指移动，双指缩放，点倍率复位。':touch.ariaPressed==='true'
+        ? '拖动感受绢面回弹，再点「拖拽绢面」可展卷。':'左右滑动展卷，双指或双击放大。';
+  }
+  function move(x,y) {
+    view.x=clamp(x,0,W-view.w);
+    view.y=clamp(y,0,H-view.h);
+    const value=Math.round((1-view.x/(W-view.w))*1000);
+    if(slide.valueAsNumber!==value) slide.valueAsNumber=value;
+    const label=Math.round(value/10)+'%';
+    if(slide.getAttribute('aria-valuetext')!==label) slide.setAttribute('aria-valuetext',label);
+  }
+  function at(point) {
+    return {x:view.x+point.x*view.w,y:view.y+point.y*view.h};
+  }
+  function focus(zoom,point=mid,anchor=at(point)) {
+    view.zoom=clamp(zoom,1,8);
+    view.h=H/view.zoom;
+    view.w=view.h*aspect;
+    move(anchor.x-point.x*view.w,anchor.y-point.y*view.h);
+    hint();
+  }
+  function resize() {
+    const anchor=at(mid);
+    aspect=display.resize();
+    focus(view.zoom,mid,anchor);
+    panTo=null;
+  }
+  const local=e=>{
+    const r=display.canvas.getBoundingClientRect();
+    return {x:(e.clientX-r.left)/r.width,y:(e.clientY-r.top)/r.height};
+  };
+  const stopPull=()=>{
+    display.cloth.release();
+    stage.classList.remove('dragging');
+  };
+  function begin(point,mode) {
+    grip={start:point,mode,x:view.x,y:view.y};
+    if(mode==='cloth') display.cloth.start(point.x,point.y);
+    stage.classList.add('dragging');
+  }
+  function pinch() {
+    const [a,b]=points.values(), m=centre(a,b);
+    stopPull();
+    tap=lastTap=null;
+    grip={mode:'pinch',zoom:view.zoom,distance:Math.max(.01,dist(a,b)),anchor:at(m)};
+  }
+  stage.addEventListener('pointerdown',e=>{
+    if (e.button!==0 || points.size>=2) return;
+    const p=local(e);
+    autoScroll(false);
+    stage.setPointerCapture(e.pointerId);
+    points.set(e.pointerId,p);
+    if(points.size===2) {pinch();return}
+    const finger=e.pointerType==='touch';
+    tap={x:e.clientX,y:e.clientY,when:e.timeStamp};
+    begin(p,view.zoom>1 || (finger && touch.ariaPressed!=='true')?'pan':'cloth');
+  });
+  stage.addEventListener('pointermove',e=>{
+    if(!points.has(e.pointerId)) return;
+    const p=local(e);
+    points.set(e.pointerId,p);
+    if(tap && Math.hypot(tap.x-e.clientX,tap.y-e.clientY)>7) tap=lastTap=null;
+    if(points.size===2) {
+      const [a,b]=points.values();
+      focus(grip.zoom*dist(a,b)/grip.distance,centre(a,b),grip.anchor);
+    } else if(grip.mode==='pan') {
+      move(grip.x-(p.x-grip.start.x)*view.w,grip.y-(p.y-grip.start.y)*view.h);
+    } else display.cloth.pull(p.x,p.y);
+  });
+  function end(e) {
+    if(!points.delete(e.pointerId)) return;
+    stopPull();
+    if(points.size) {begin(points.values().next().value,'pan');return}
+    if(e.type==='pointerup' && tap && e.timeStamp-tap.when<365) {
+      if(lastTap && tap.when-lastTap.when<385 && dist(tap,lastTap)<28) {
+        focus(view.zoom>=7.99?1:view.zoom*2,local(e));
+        lastTap=null;
+      } else lastTap=tap;
+    }
+    tap=null;
+  }
+  for(const name of ['pointerup','pointercancel','lostpointercapture']) stage.addEventListener(name,end);
+  stage.addEventListener('contextmenu',e=>e.preventDefault());
+  stage.addEventListener('wheel', e=>{
+    if(e.ctrlKey || e.metaKey || points.size) return;
+    e.preventDefault();
+    const delta=(Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY)
+      *(e.deltaMode===1?18:e.deltaMode===2?360:1);
+    if(view.zoom>1) {
+      autoScroll(false);
+      focus(view.zoom*Math.exp(-clamp(delta*.0025,-.48,.48)),local(e));
+    } else {
+      const x=panTo??view.x;
+      autoScroll(false);
+      panTo=clamp(x-delta*view.w/display.canvas.clientWidth*1.65,0,W-view.w);
+    }
+  },{passive:false});
+
+  slide.addEventListener('input',()=>{
+    autoScroll(false);
+    move((W-view.w)*(1-slide.valueAsNumber/1000),view.y);
+  });
+  play.onclick=()=>{
+    if(view.zoom>1) focus(1);
+    if(!auto) {touch.ariaPressed='false';hint()}
+    autoScroll(!auto);
+  };
+  animate.onclick=()=>paint(!living);
+  touch.onclick=()=>{
+    autoScroll(false);touch.ariaPressed=String(touch.ariaPressed!=='true');hint();
+  };
+  function visit(option) {
+    if(!option?.value) return;
+    const [x,y,z]=option.value.split(',').map(Number);
+    autoScroll(false);
+    const moorings={ferry:11923,sails:13908,lake:8952};
+    const origin=moorings[option.dataset.scene];
+    if(origin) {
+      const point=living ? vesselAt(origin,view.t) : {x:origin,y};
+      focus(z,mid,{x:point.x,y:point.y-(z>4?12:48)});
+    } else focus(z,mid,{x,y});
+  }
+  function fromLink() {
+    visit([...jump.options].find(o=>o.dataset.scene===location.hash.slice(1)));
+  }
+  jump.onchange=()=>{
+    visit(jump.selectedOptions[0]);
+    jump.value='';
+    stage.focus({preventScroll:true});
+  };
+  smaller.onclick=()=>{autoScroll(false);focus(view.zoom/2)};
+  larger.onclick=()=>{autoScroll(false);focus(view.zoom*2)};
+  reset.onclick=()=>{autoScroll(false);focus(1)};
+  window.addEventListener('keydown',e=>{
+    if(e.ctrlKey||e.metaKey||e.altKey||e.target===jump) return;
+    if(e.key==='Escape' && view.zoom>1) {autoScroll(false);focus(1);return}
+    if(e.target!==stage) return;
+    const {x,y,w,h,zoom}=view;
+    const key={
+      ArrowRight:()=>move(x+w*.2,y),ArrowLeft:()=>move(x-w*.2,y),
+      ArrowUp:()=>move(x,y-h*.2),ArrowDown:()=>move(x,y+h*.2),
+      Home:()=>move(W-w,y),End:()=>move(0,y),
+      '+':()=>focus(zoom*2),'=':()=>focus(zoom*2),'-':()=>focus(zoom/2),'0':()=>focus(1)
+    }[e.key];
+    if(typeof key==='function'){e.preventDefault();autoScroll(false);key()}
+  });
+  motion.addEventListener('change',()=>{if(motion.matches){autoScroll(false);paint(false)}});
+  document.addEventListener('visibilitychange',()=>{previous=0});
+  function frame(now) {
+    const dt=previous?Math.min(.25,(now-previous)/1000):0;
+    previous=now;
+    if(auto && !points.size) {
+      const centreX=view.x+view.w*.5;
+      const distance=Math.min(...scenery.map(n=>Math.abs(n-centreX)));
+      const pace=.33+.67*Math.min(1,(distance/(view.w*.29))**2);
+      if(view.x<=0) {
+        endPause+=dt;
+        if(endPause>3) {move(W,0);endPause=0}
+      } else move(view.x-dt*pace*Math.min(99,view.w*.077),0);
+    } else if(panTo!==null) {
+      move(panTo+(view.x-panTo)*Math.exp(-dt*13),view.y);
+      if(Math.abs(view.x-panTo)<.1) {move(panTo,view.y);panTo=null}
+    }
+    if(living) view.t+=dt;
+    climateStep();
+    display.render(view,dt,living);
+    requestAnimationFrame(frame);
+  }
+  stage.classList.add('interactive');
+  stage.tabIndex=0;stage.setAttribute('aria-describedby','stage-hint');
+  document.querySelector('.pan-tools').hidden=false;
+  byId('loading').hidden=true;
+  autoScroll(!motion.matches);paint(!motion.matches);
+  resize();
+  fromLink();
+  window.addEventListener('hashchange',fromLink);
+  new ResizeObserver(resize).observe(stage);
+  frame(performance.now());
+}
