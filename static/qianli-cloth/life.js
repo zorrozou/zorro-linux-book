@@ -65,7 +65,6 @@ const crossing = road([
   [11599,11601],[11603.5,11606],[11635.7,11636.6],[11641.8,11642.7],
   [11648.8,11650.8],[11654,11655.5],[11665,11666.2],[11669,11671],
   [11676.8,11677.8],[11696,11700.5],[11775,11776.5],[11787,11788.4],
-  [11788.6,11790,528.2,533.3],
   [11799.4,11822.6],[11829.7,11830.6],[11839.7,11840.6],
   [11985.5,11988],[11993,11995.1],[11998,12000.1],[12022,12024]
 ]);
@@ -128,20 +127,20 @@ function traveller(path, height, speed, phase, coat, load = '', gap = 0, span = 
 const flax='#e1cd9d', jade='#9eaf9b', mauve='#a38785', blue='#92a0a0', ivory='#e1dcc2';
 traveller(inlet,5.9,3.65,16,flax,'staff');
 traveller(covered,5.2,3.1,22,jade);
-traveller(crossing,5.3,3.4,190,flax,'yoke',0,0,-1);
-traveller(crossing,5.5,3.55,12,blue);
+traveller(crossing,5.3,3.4,158,flax,'yoke',0,0,-1);
+traveller(crossing,5.5,3.55,300,blue);
 traveller(crossing,5.9,3.85,47,ivory,'staff',0,0,1);
 traveller(courtyard,4.7,2.4,8,ivory);
-traveller(cataract,5.7,3.3,12,blue,'staff');
+traveller(cataract,5.7,3.3,71,blue,'staff');
 traveller(terrace,4.9,2.7,5,ivory);
-traveller(shore,5.8,3.3,19,jade,'staff',0,11);
-traveller(shore,4.7,3.3,19,mauve,'',11,11);
+traveller(shore,5.8,3.3,60,jade,'staff',0,11);
+traveller(shore,4.7,3.3,60,mauve,'',11,11);
 traveller(grove,5.7,3.7,26,blue);
-traveller(pass,5.3,3.25,8,ivory,'',0,30);
-traveller(pass,5.6,3.25,8,blue,'',7,30);
-traveller(pass,5.1,3.25,8,flax,'staff',13,30);
-traveller(pass,5.4,3.25,8,ivory,'',23,30);
-traveller(pass,5.2,3.25,8,mauve,'yoke',30,30);
+traveller(pass,5.3,3.25,17,ivory,'',0,30);
+traveller(pass,5.6,3.25,17,blue,'',7,30);
+traveller(pass,5.1,3.25,17,flax,'staff',13,30);
+traveller(pass,5.4,3.25,17,ivory,'',23,30);
+traveller(pass,5.2,3.25,17,mauve,'yoke',30,30);
 
 function line(ctx, colour, width, x,y, ...xy) {
   ctx.strokeStyle=colour;
@@ -515,6 +514,231 @@ function birds(ctx,v,dt) {
   }
 }
 
+// Figures who stay in place. Each outline encloses just the original brush
+// marks above a belt, seat or sill. The offset locates clean silk in that
+// same room or bank, leaving the painted feet, posts and railings untouched.
+function piece(dx,dy,...points) {
+  const path=new Path2D();
+  let x=Infinity,y=Infinity,right=-Infinity,bottom=-Infinity;
+  for(let i=0;i<points.length;i+=2) {
+    const a=points[i],b=points[i+1];
+    if(i)path.lineTo(a,b);else path.moveTo(a,b);
+    x=Math.min(a,x);right=Math.max(a,right);
+    y=Math.min(b,y);bottom=Math.max(b,bottom);
+  }
+  path.closePath();
+  return {path,dx,dy,x:x-.25,y:y-.25,w:right-x+.5,h:bottom-y+.5};
+}
+function paintPiece(ctx,v,{x,y,w,h,path,dx,dy},erase=false) {
+  ctx.save();
+  ctx.clip(path);
+  v.source(ctx,x+(erase?dx:0),y+(erase?dy:0),w,h,x,y,w,h);
+  ctx.restore();
+}
+function pivot(ctx,x,y,angle) {
+  ctx.translate(x,y);ctx.rotate(angle);ctx.translate(-x,-y);
+}
+// Different lengths for reaching, looking and returning. Rest between gestures.
+const gesture=(t,period,up,hold,down)=>{
+  const u=t%period;
+  return ease(u/up)*ease((up+hold+down-u)/down);
+};
+function lean(ctx,v,body,x,y,angle,arm) {
+  paintPiece(ctx,v,body,true);
+  ctx.save();
+  pivot(ctx,x,y,angle);
+  paintPiece(ctx,v,body);
+  if(arm)arm();
+  ctx.restore();
+}
+// Irregular taper and interrupted ink under the cuff. Match the surrounding
+// silk by keeping the painted shoulder visible through the new strokes.
+function sleeve(ctx,tone,x,y,elbowX,elbowY,wristX,wristY,width=.47) {
+  ctx.save();
+  ctx.globalAlpha*=.54;
+  line(ctx,'#4c3a24',width*.65,x-.08,y+.12,elbowX,elbowY+.16,wristX,wristY+.13);
+  ctx.globalAlpha*=.84;
+  line(ctx,tone,width,x,y,elbowX,elbowY);
+  line(ctx,tone,width*.82,elbowX,elbowY,wristX,wristY);
+  line(ctx,'#f1e7ca',.15,elbowX,elbowY-.095,mix(elbowX,wristX,.86),mix(elbowY,wristY,.86)-.07);
+  ctx.globalAlpha*=1.4;
+  dot(ctx,'#c5a480',wristX,wristY,.16,.13);
+  ctx.restore();
+}
+
+const scout=piece(4,0,6443,470.6,6442.7,469.2,6443,468.4,6442.9,466.8,
+  6443.8,466.4,6444.5,466.7,6444.2,468.1,6445.2,468,6445,469.2,6444.3,469.7,6444.4,470.7);
+const guest=piece(-2.5,0,6441,471.8,6440.7,469.7,6440.9,467.9,6441.6,467.7,
+  6442.2,468,6442.2,469.1,6442.8,469.5,6442.7,470.2,6442,470.5,6442.1,471.9);
+const follower=piece(2.6,0,6436.6,472.7,6436.5,471.7,6436.9,470.2,6436.8,469.6,
+  6437.5,469.2,6438,469.8,6438,470.3,6439,471,6439,471.5,6438,471.1,6438,472.8);
+
+function falls(ctx,v,t) {
+  const point=gesture(t+1,11.8,1.4,1.7,1.7);
+  const follow=gesture(t,11.8,1.1,3,1.6);
+  // The guide points upstream. The two below him look up in succession.
+  lean(ctx,v,scout,6443.7,470.5,.07-.21*point,()=>{
+    sleeve(ctx,'#b8a495',6443.7,468.65,6444.55,469.42-.72*point,6445.2,469.2-1.48*point);
+    line(ctx,'#57422b9a',.14,6445.16,469.18-1.48*point,6445.8,469.07-1.73*point);
+  });
+  lean(ctx,v,guest,6441.7,471.65,.11-.25*follow+.05*gesture(t+4.5,11.8,.5,.2,.7));
+  const look=gesture(t+10.35,11.8,1.3,2.4,1.6);
+  const theta=.13-.22*look, x=6438.72, y=471.14-.33*look;
+  lean(ctx,v,follower,6437.5,472.55,theta,()=>{
+    sleeve(ctx,'#b6b8a4',6437.48,470.87,6438.1,471.58,x,y);
+  });
+  // The staff turns around a fixed point on the narrow ledge.
+  const gripX=6437.5+(x-6437.5)*Math.cos(theta)-(y-472.55)*Math.sin(theta);
+  const gripY=472.55+(x-6437.5)*Math.sin(theta)+(y-472.55)*Math.cos(theta);
+  line(ctx,'#4d3825ac',.15,6439.2,474.56,gripX,gripY,gripX-.06,gripY-.48);
+}
+
+const miller=piece(-.5,-3.82,6127.4,557.2,6127.44,556.66,6128.23,555.63,
+  6128.16,554.86,6128.79,554.51,6129.1,555.03,6129.02,555.62,
+  6129.5,556.33,6128.86,557.16,6128.05,557.36);
+const reader=piece(4.1,-.72,15232.76,499.81,15232.64,498.35,15233.26,497.52,
+  15233.1,496.49,15233.98,496.1,15234.65,496.62,15234.64,497.65,15235.22,498.48,
+  15234.53,499.02,15233.94,499.72);
+const atRail=piece(3,0,11788.5,531.2,11788.3,530,11788.75,529.46,11788.7,528.86,
+  11789.4,528.54,11789.92,529.13,11790.17,530.17,11789.52,530.9,11789.42,531.3);
+const belowRail=piece(0,0,11788.52,530.8,11789.47,530.8,11789.52,532,11788.55,532);
+const inBay=piece(-2.33,0,11816.5,537.42,11816.31,536.73,11816.72,535.99,11816.29,535.35,
+  11816.9,534.65,11817.58,534.47,11818.28,535.18,11817.89,536.11,11818.14,537.4);
+
+function indoors(ctx,v,t,spot) {
+  if(spot===6128) {
+    // Bend from the waist towards the work surface, draw the hand back.
+    const bend=gesture(t+1.2,5.87,1.4,.5,1.8), reach=gesture(t+1,5.87,1.23,.8,1.44);
+    lean(ctx,v,miller,6128.18,557.13,.31*bend-.15,()=>{
+      sleeve(ctx,'#c5b389',6128.58,555.92,6129.01,556.61,6129.46+.81*reach,556.66-.33*reach,.38);
+    });
+  }
+  if(spot===15234) {
+    const rest=gesture(t+2.3,10.1,1.35,2.35,1.25);
+    const hand=gesture(t+1.85,10.1,1.17,1.8,1.4);
+    lean(ctx,v,reader,15233.58,499.59,.12-.29*rest,()=>{
+      sleeve(ctx,'#d9cfb4',15233.4,498.1,15233.9,499.14,
+        15235.17-.52*hand,498.78-1.35*hand,.48);
+    });
+  }
+  if(spot===11803) {
+    paintPiece(ctx,v,belowRail);
+    lean(ctx,v,atRail,11789.1,531.07,.24*gesture(t+3.1,9.2,1.7,2,1.45)-.06);
+
+    const talk=gesture(t,7.9,1.15,1.5,1.4);
+    lean(ctx,v,inBay,11817.45,537.32,-.2*talk,()=>{
+      sleeve(ctx,'#cfc5ae',11817.52,536.1,11817.2,536.92,11816.35-.46*talk,536.96-.95*talk,.41);
+    });
+  }
+}
+
+// The shore net has a fixed A-frame. The long lever swings at its foot,
+// shortening the haul line. The four ribs trail the knot as it rises.
+const haul=piece(2.25,0,3844.67,528.93,3845.35,528.67,3856.05,546.88,3854.64,547.15);
+const spar=piece(9,0,3842.75,542.22,3855.94,546.23,3855.2,547.59,3842.75,543.51);
+const ribs=piece(25,0,3843.05,549.32,3845.91,547.24,3851.2,546.05,3855.28,546.14,
+  3860.79,547.13,3862.7,549.47,3859.81,549.24,3859.47,550.67,3854.67,548.39,
+  3851.45,549.22,3850.18,548.62,3847.14,551.08,3846.9,550.28,3848.74,548.58,3843.32,550.13);
+const angler=piece(-2.4,0,3824.22,535.74,3824.14,534.52,3824.51,533.84,3824.36,532.91,
+  3825.36,532.54,3825.99,533.42,3826.26,534.31,3825.71,534.36,3825.69,535.72);
+const helper=piece(2.88,.4,3829.42,535.03,3828.23,535.08,3828.15,534.68,3829.23,534.14,
+  3828.53,533.28,3828.94,532.51,3829.91,532.88,3830.51,533.63,3830.72,534.49,3830.28,535.08);
+function wash(ctx,x,y,factor,age) {
+  const r=1.4+6*age;
+  ctx.save();
+  ctx.globalAlpha*=factor*Math.sin(PI*age);
+  ctx.lineWidth=.19;
+  ctx.strokeStyle='#d5c796';
+  ctx.beginPath();
+  ctx.ellipse(x,y,r,r*.16,0,.48,2.87);ctx.stroke();
+  ctx.strokeStyle='#423c26';
+  ctx.beginPath();
+  ctx.ellipse(x,y+.27,r,r*.19,0,.3,2.68);ctx.stroke();
+  ctx.restore();
+}
+function fishery(ctx,v,t) {
+  const pull=gesture(t+1.8,13.1,2.35,2.15,2.8);
+  const lift=gesture(t+1.23,13.1,2.34,2.25,2.86);
+  if(visible(v,3851,541,17)) {
+    for(const part of [haul,spar,ribs])paintPiece(ctx,v,part,true);
+    const a=.319-.275*lift;
+    const x=3842.64+12.92*Math.cos(a), y=542.58+12.92*Math.sin(a);
+    ctx.save();ctx.globalAlpha*=.69;
+    line(ctx,'#322d1c',.24,3845.06,528.83,x,y);
+    line(ctx,'#282416',.42,3842.52,542.59,x,y);
+    line(ctx,'#403326',.23,3842.62,542.85,x,y+.13);
+    const tip=y+3.18+.6*lift;
+    for(const [d,rise] of [[-11.5,.46],[-7.9,0],[4.1,0],[7,.46]]) {
+      ctx.beginPath();ctx.moveTo(x,y);
+      ctx.quadraticCurveTo(x+d*.78,y+.33,x+d,tip-rise);
+      ctx.strokeStyle='#241f13';ctx.lineWidth=.28;ctx.stroke();
+    }
+    if(lift>.16) {
+      ctx.globalAlpha*=lift;
+      ctx.beginPath();ctx.moveTo(x-11.5,tip-.46);ctx.quadraticCurveTo(x-2,tip+3.2,x+7,tip-.46);
+      ctx.quadraticCurveTo(x-1,tip-1.22,x-11.5,tip-.46);
+      ctx.fillStyle='#38342140';ctx.fill();
+      ctx.strokeStyle='#3b301db5';ctx.lineWidth=.18;ctx.stroke();
+    }
+    ctx.restore();
+    wash(ctx,3852.8,549.72,.53,Math.min(1,(t+1.15)%13.1/2.61));
+    wash(ctx,3853.6,549.18,.46,Math.min(1,(t+8.15)%13.1/2.95));
+  }
+  if(visible(v,3827,534,7)) {
+    const reach=gesture(t+11.34,13.1,1.15,2.42,1.6);
+    lean(ctx,v,helper,3830.06,534.93,.41*pull-.06,()=>{
+      sleeve(ctx,'#d6c9aa',3830,533.58,3829.24,534.36,3828.3+.7*pull,534.85-.48*pull,.46);
+    });
+    lean(ctx,v,angler,3825.08,535.5,.3*reach-.06,()=>{
+      sleeve(ctx,'#e1d7ba',3825.03,534,3825.21,534.92,3825.76+.88*reach,534.48+.57*reach,.43);
+    });
+  }
+}
+
+// The skiff stays between the closest bridge piles. Only the two passengers
+// and the short scull move. The oar returns clear of the water.
+const bow=piece(4.2,-1.1,1009.56,595.77,1008.18,595.53,1008.82,594.49,
+  1008.51,593.23,1008.91,592.49,1009.94,592.5,1010.48,593.42,1011.1,594.68,1010.85,595.68);
+const stern=piece(-3.23,0,999.75,591.84,999.53,590.8,999.9,589.95,999.72,588.91,
+  1000.94,588.56,1001.15,589.47,1001.44,590.59,1001.46,591.24,1000.88,591.99);
+const blade=piece(-.9,-.6,1004,597.89,1008.46,595.14,1008.61,595.58,1004.1,598.55);
+function skiff(ctx,v,t) {
+  const cycle=(t+1.6)%5.7;
+  const power=gesture(cycle,5.7,1.8,.28,1.7);
+  const air=gesture(cycle+3.94,5.7,.59,.91,.7);
+  paintPiece(ctx,v,blade,true);
+  lean(ctx,v,stern,1000.47,591.73,.27*gesture(t+2.3,8.7,1.2,1.4,1.9)-.05);
+  lean(ctx,v,bow,1009.95,595.57,.34*power-.07);
+  const x=1008.47+power*.74, y=595.22-.37*air;
+  const end=1003.45+1.4*power;
+  line(ctx,'#493724',.23,end,598.31-1.22*air,x,y,x+1.08,y-.69);
+  sleeve(ctx,'#ded199',1009.68+.38*power,593.88,x+.42,594.61,x,y);
+  wash(ctx,end-.13,598.5,.44,Math.min(1,cycle/2.35));
+}
+// Soften pen tips to the resolution of the painted figures when enlarged.
+const studies=[
+  [6441,471,falls],[6128,556,indoors],[15234,498,indoors],
+  [11803,534,indoors],[3844,541,fishery],[1006,594,skiff]
+];
+const detail=document.createElement('canvas');
+detail.width=528;detail.height=252;
+const fineInk=detail.getContext('2d');
+fineInk.lineCap=fineInk.lineJoin='round';
+function neighbours(stage,v) {
+  for(const [cx,cy,draw] of studies) {
+    if(!visible(v,cx,cy,40))continue;
+    if(v.scale<=6) {
+      draw(stage,v,v.t,cx);
+      continue;
+    }
+    const x=cx-44,y=cy-21;
+    fineInk.setTransform(6,0,0,6,-6*x,-6*y);
+    fineInk.clearRect(x,y,88,42);
+    draw(fineInk,v,v.t,cx);
+    stage.drawImage(detail,x,y,88,42);
+  }
+}
+
 let last = -1;
 export function life(ctx,view) {
   let dt=view.t-last;
@@ -530,6 +754,7 @@ export function life(ctx,view) {
   ctx.lineJoin='round';
   uncover(ctx,view);
   for (const person of walkers) walk(ctx,person,view,dt);
+  neighbours(ctx,view);
   birds(ctx,view,dt);
   ctx.restore();
 }

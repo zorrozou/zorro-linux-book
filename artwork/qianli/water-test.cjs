@@ -15,6 +15,8 @@ const url=process.argv[2]||process.env.URL||'http://127.0.0.1:8692/qianli-cloth/
     await page.route(/\/(scroll|silk|atlas)\.js\b/,async route=>{
       const response=await route.fetch();
       const body=(await response.text())
+        // Hold incident light constant to isolate geometry from cloud shadows.
+        .replace('if(living)c.rgb=illumination(p,c.rgb);','')
         .replace('frame(performance.now());','window.test={view,book,display,focus,mid,climateStep};')
         .replace(/(boats|smoke|life|rain)\(ctx,view\);/g,()=>{omitted++;return ''})
         .replace('return {request,source,','return {request,source,get loaded(){return fineOpacity===1},');

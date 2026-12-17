@@ -1,4 +1,4 @@
-import {duration,sections,takes,lines} from './program.js?v=1';
+import {duration,sections,takes,lines} from './program.js?v=2';
 import {W,H} from './atlas.js?v=4';
 
 const key='qianli-cloth:premiere:v1:complete';
@@ -18,67 +18,109 @@ function cue(take,...points) {
     shots.push({time,x,y,z,width,cut});
   }
 }
-// Prologue. Leave the distant ridge for the skiff, then open at the mounting.
-cue(0,[-3.7,12384,320,1.25],[2,12267,385,1.52],[7.8,11922,541,2.6,335],[10.1,11908,552,2.9,310]);
-cue(1,[-.8,16060,328,1,0,true],[5,15780],[12,15673,288,1.25]);
-cue(2,[2.4,15704,120,2.65,216],[6.6,15701,116,2.88,205],[13,15552,164,1.86,456]);
-cue(3,[3,15257,114,2.8,222],[10,15335,113,3.03,220],[15,15314,224,1.45]);
-cue(4,[4,15286,392,1.85],[11,15251,450,3.55,205]);
-cue(5,[4,15236,484,5.5,139],[10,15205,514,3.75,216]);
-cue(6,[6,14935],[11,14759,395,1.5]);
-cue(7,[4,14562,505,3.1,245],[9,14484,526,3.55,218],[14,14228,448,1.5]);
+// Prologue. Look into the valley, then open the actual mounting.
+cue(0,[-4.6,12362,330,1.12],[2,12230,367,1.32],[10,11911,538,2.68,326]);
+cue(1,[-1.16,16100,328,1,0,true],[7,15881],[14,15694,299,1.1]);
+cue('1b',[5,15512,368,1.24],[12,15542,279,1.32]);
+cue(2,[2.25,15696,129,2.52,229],[7.5,15693,124,2.65,220],[15.5,15499,164,1.99,407]);
+cue(3,[3.6,15368,132,2.55,248],[10,15317,127,2.71,229],[16,15229,119,2.77,208]);
+cue('3b',[4.3,15071,82,4.1,153],[10,15059,73,4.95,133],[16.7,15127,153,2.14]);
+cue(4,[4,15248,372,1.74],[11.7,15258,453,3.77,196]);
+cue(5,[4.6,15236,484,5.3,130],[10.7,15207,512,3.96,191]);
+cue(6,[6.7,14928,346,1.12],[13,14742,410,1.56]);
+cue(7,[4,14575,504,2.95,240],[10.8,14498,536,3.34,233],[16,14319,450,1.74]);
 // The near bank and the far bank give the two ends of the scale.
-cue(8,[3.5,13890,432,1.73,398],[9.6,13786,491,3.15,198]);
-cue(9,[3.8,13720,487,2.12],[9,13586],[11.7,13384]);
-cue(10,[5,12987,356,1.63],[10.8,12818,408,2.5,266]);
-cue(11,[1.3,12498,320,2.35],[7.2,12363,413,3.3,200],[12,12290,511,4.45,143]);
-// Bridge piers, the hidden boat, the cliff path and the bamboo fence.
-cue(12,[.6,11855,476,1.77,547],[5.8,11806,524,4.15,179],[11.6,11830,547,6.3,127]);
-cue(13,[3,11810],[9,11582],[14.8,11203,383,1.24]);
-cue(14,[4.6,11126,356,2.04,312],[7.1,10972,295,1.47],[12.3,10709,409,3.64,186]);
-cue(15,[2.3,10440,509,3.42,198],[5.5,10404,511,5,142],[9.9,10021,416,1.48],[13.3,9702,512,2.12,322]);
-cue(16,[.2,9250,389,1.1],[3.6,9068,441,2.74,257],[7,9013,501,2.62,247],[10.6,8639]);
-// Keep the complete rhythm of the peaks in frame for the shower.
-cue(17,[2.9,8040],[9,7770],[15,6948]);
-cue(18,[3.4,6726,359,2.8,264],[7,6577],[11.6,6528]);
-cue(19,[4.7,6622],[10.1,6585,278,1.15]);
-// Falls, mill, settlement, the two figures on the spit and the last bridge.
-cue(20,[1.4,6496,486,2.1],[5.1,6442,471,4.5,138],[9.6,6511,579,3.62,228]);
-cue(21,[.5,6206,516,2.25,287],[5.8,6131,556,5.8,151],[10.6,6125,566,6.25,128]);
-cue(22,[-.3,5810],[4.7,5428],[8.9,5222,491,2.72,274],[12.6,4580]);
-cue(23,[-.1,3950,431,1.23],[3.7,3763,540,4.6,166],[10,3755,539,5.25,142]);
-cue(24,[.7,3378,423,1.45],[6.3,3114,467,3.08,243],[11.9,2972,440,1.62]);
-cue(25,[3.6,2559,535,2.85,245],[8,2210],[12.5,1680]);
-cue(26,[3.1,1445,570,3.7,222],[5.75,1240,509,1.34],[9.15,1007,582,4.78,166]);
+cue(8,[2.7,13990,427,1.48,385],[10.9,13727,480,3.42,200]);
+cue(9,[3.3,13745,463,2.67],[10,13749,360,1.14]);
+cue('9b',[3,13772,465,2.5,252],[8.7,13784,475,2.97,213],[14.4,13531,381,1.23]);
+cue(10,[4,13057,354,1.58],[11.9,12860,394,2.25,249],[15,12785,403,2.0]);
+cue(11,[3.6,12412,365,2.16],[8.4,12360,418,2.91,224],[13.1,12298,501,3.15,210]);
+// The bridge is a road both above and below. Follow the bank into the hills.
+cue(12,[.9,11879,475,1.69,543],[7.8,11801,524,3.62,194],[14,11829,545,5.57,135]);
+cue('12b',[2.8,11828,548,5.72,128],[8,11817,535,4.35,169],[14,11815,502,2.37,350]);
+cue(13,[5.3,11750],[11,11548],[16.1,11292,368,1.2]);
+cue(14,[2.9,11175,408,2.7,232],[6.5,11108,344,2.15,281],[10.8,10922,314,1.41],[15,10757,392,2.62,219]);
+cue('14b',[3.6,10710,408,4.34,158],[7.7,10673,428,3.46,181],[12.2,10569,480,2.44,261]);
+cue(15,[1.9,10425,509,3.63,185],[4.9,10408,501,3.71,177],[10.7,10067,412,1.49],[15,9691,385,1.12]);
+cue(16,[.2,9373,365,1.11],[4.9,9097,446,2.31,255],[8.2,9009,505,2.42,247],[12.7,8699]);
+// Follow the retreating rain band. Keep the full vertical extent of the sky.
+cue(17,[3,8175],[9,7948],[14,7891]);
+cue('17b',[3,7830],[9.5,7716],[14.5,7487]);
+cue(18,[.4,6985],[4.4,6734,359,2.03,306],[10.5,6584],[13,6574]);
+cue(19,[6.4,6549],[13.3,6494,337,1.62]);
+// The scale of the cascade becomes clear beside the three visitors.
+cue(20,[2.7,6462,402,2.88,199],[7.8,6454,436,4.32,140],[12.2,6448,461,5.97,96]);
+cue('20b',[3.45,6446,466,6.65,99],[7,6448,459,6.29,102],[13.1,6460,434,3.14,178]);
+cue('20c',[3.4,6500,546,3.44,166],[8,6514,593,4.85,139],[11,6501,593,4.2,163]);
+// Go to a new bank between phrases instead of whipping a magnified view sideways.
+cue(21,[-1.91,6176,529,2.55,254,true],[4.6,6135,553,4.92,134],[10,6132,564,7.5,89]);
+cue('21b',[1.7,6131,566,8,74],[7.5,6131.5,565,7.85,80],[13.6,6144,550,4.22,164]);
+cue(22,[1.1,5830,379,1.26],[5.4,5461],[9.5,5148,438,1.71,311],[14.7,4597]);
+cue(23,[1.5,4078,365,1.15],[6.15,3812,518,3.15,214],[10,3805,539,4.97,158],[14,3801,538,5.14,153]);
+cue(24,[2.5,3475,399,1.37],[8.3,3124,464,2.42,251],[13.1,3009,458,1.8]);
+cue(25,[4.25,2597,537,2.46,248],[9,2274],[14.3,1704]);
+cue(26,[2.5,1455,558,2.84,213],[4.6,1419,545,2.65,234],[8.4,1199,458,1.39],[13.2,1009,581,4.57,152]);
 // Read each hand separately, following the vertical columns right to left.
-cue(27,[1.9,855],[7.8,680,381,1.52],[13.8,734,272,3.3]);
-cue(28,[4.5,739,397,2.55],[10,674,387,1.55]);
-cue(29,[4.8,612,470,2.98],[8.8,610,514,3.55],[13.4,670,408,1.68]);
-cue(30,[5.1,731,329,1.27],[12,638,391,2.14]);
-cue(31,[3.2,335,376,1.24,465],[8.4,451,285,2.68],[11.8,423,414,2.1]);
-cue(32,[2.9,348,295,1.85],[6.6,367,276,2.62],[12.8,230,402,1.24]);
-cue(33,[3.3,592,553,2.85,208],[9,599,592,4.8,173],[12,594,570,3.45]);
+cue(27,[2.6,847],[8.5,681,381,1.47],[15.3,732,272,3.04]);
+cue(28,[5.4,733,392,2.52],[12.2,683,387,1.55]);
+cue(29,[5,617,471,2.88],[10.3,611,493,3.33],[15.5,668,410,1.75]);
+cue(30,[5.8,720,330,1.24],[13,645,393,2.02]);
+cue(31,[4,361,376,1.24,461],[10.1,446,286,2.48],[13.4,422,393,2.08]);
+cue(32,[3.7,368,312,2.12],[8.1,366,269,2.67],[14.6,276,373,1.25]);
+cue('32b',[-1.65,11837,474,1.64,562,true],[6.5,11821,516,3.32,226],[12.9,11829,550,5.32,148]);
+cue(33,[-1.68,539,481,1.95,265,true],[4.2,587,545,2.84,208],[9.7,599,594,4.83,163],[13,599,577,3.7]);
 // Return to the opening seals through a short dip, never a pan across 15,000 px.
-cue(34,[-.9,16121,543,2.84,257,true],[6.9,16115,524,3.5,212],[12,16100,216,2.27]);
-cue(35,[1.8,16093,159,4.4,177],[6.5,15912,113,2.69,247],[11.2,15773]);
-cue(36,[4,15509],[9.4,15188],[12.9,14948]);
-cue(37,[-1.4,12287,363,1.07,0,true],[4.6,11876,415,1.38],[10.8,11829,486,1.85,571]);
+cue(34,[-1.8,16128,548,2.75,250,true],[7.2,16121,532,3.48,216],[15.5,16102,229,2.26]);
+cue(35,[2.7,16093,153,3.92,186],[8.2,15922,114,2.68,244],[13,15788]);
+cue(36,[4.5,15518],[10,15244],[15.5,14995]);
+cue(37,[-2,12255,350,1.04,0,true],[5.5,11918,393,1.28],[12.4,11827,479,1.74,571]);
 
-function sample(t,aspect,reduce) {
-  let i=1;
-  while(i<shots.length-1 && shots[i].time<=t)i++;
-  const a=shots[i-1],b=shots[i];
-  const u=b.cut?0:smooth((t-a.time)/(b.time-a.time));
-  const frame=point=>{
-    const h=clamp(Math.max(H/point.z,point.width/aspect),H/8,H);
+// Measure the pan in units of visible height. Match the velocities on both
+// sides of a keyframe and stop only at a turn, a hold, or an actual cut.
+let cachedAspect,track;
+function buildTrack(aspect) {
+  const frames=shots.map(({time,x,y,z,width,cut})=>{
+    const h=clamp(Math.max(H/z,width/aspect),H/8,H);
     const w=h*aspect;
-    return {h,x:clamp(point.x,w/2,W-w/2),y:clamp(point.y,h/2,H-h/2)};
-  };
-  const start=frame(a), end=frame(b);
-  const v=reduce?Number(u>.5):u;
-  const h=start.h*(end.h/start.h)**v;
-  const blend=Math.abs(start.h-end.h)<.01?v:(h-start.h)/(end.h-start.h);
-  return {x:lerp(start.x,end.x,blend),y:lerp(start.y,end.y,blend),z:H/h};
+    return {time,cut,h,x:clamp(x,w/2,W-w/2),y:clamp(y,h/2,H-h/2),l:Math.log(h)};
+  });
+  for(let i=0;i<frames.length-1;i++) {
+    const a=frames[i],b=frames[i+1];
+    if(b.cut)continue;
+    const mean=Math.abs(b.l-a.l)<.0001?a.h:(b.h-a.h)/(b.l-a.l);
+    const dt=b.time-a.time;
+    a.length=dt*mean;
+    a.slope=[(b.x-a.x)/a.length,(b.y-a.y)/a.length,(b.l-a.l)/dt];
+  }
+  frames.forEach((p,i)=>{
+    const prev=frames[i-1]?.slope;
+    p.speed=[0,1,2].map(k=>{
+      const a=prev?.[k],b=p.slope?.[k];
+      return a*b>0?2*a*b/(a+b):0;
+    });
+  });
+  return frames;
+}
+function curve(u,a,b,m,n) {
+  return lerp(a,b,u*u*(3-2*u))+u*(1-u)*((1-u)*m-u*n);
+}
+function sample(t,aspect,reduce) {
+  if(cachedAspect!==aspect){track=buildTrack(aspect);cachedAspect=aspect}
+  let i=1;
+  while(i<track.length-1 && track[i].time<=t)i++;
+  const a=track[i-1],b=track[i],dt=b.time-a.time;
+  let u=b.cut?0:clamp((t-a.time)/dt,0,1);
+  if(reduce)u=Number(u>.5);
+  if(!u || u===1) {
+    const f=u?b:a;
+    return {x:f.x,y:f.y,z:H/f.h};
+  }
+  const h=Math.exp(curve(u,a.l,b.l,a.speed[2]*dt,b.speed[2]*dt));
+  // A camera travelling into the image must cover less ground as it gets
+  // closer. Match each endpoint's derivative to its local scale.
+  const v=curve(u,0,1,dt*a.h/a.length,dt*b.h/a.length);
+  const move=(key,k)=>curve(v,a[key],b[key],a.speed[k]*a.length,b.speed[k]*a.length);
+  return {x:move('x',0),y:move('y',1),z:H/h};
 }
 const captionAt=(data,t)=>{
   let lo=0,hi=data.length;
@@ -148,7 +190,7 @@ export function premiere({stage,view,resize,place,start,finish,motion}) {
     stage.inert=true;
     start();
     resize();
-    audio.src='./assets/river-song-v1.mp3';
+    audio.src='./assets/river-song-v2.mp3';
     play();
   }
   audio.addEventListener('playing',()=>{
@@ -182,6 +224,11 @@ export function premiere({stage,view,resize,place,start,finish,motion}) {
       try {window[name].setItem(key,'1');break} catch {}
     }
     active=false;attempt++;
+    const url=new URL(location.href);
+    if(url.searchParams.get('screening')==='2') {
+      url.searchParams.delete('screening');
+      try { history.replaceState(history.state,'',url) } catch {}
+    }
     root.classList.remove('premiere');
     stage.inert=false;
     gate.hidden=true;
@@ -209,7 +256,7 @@ export function premiere({stage,view,resize,place,start,finish,motion}) {
     view.ahead=future.z>1.15?{x:future.x-w/2,y:future.y-h/2,w,h}:null;
     place(point);
     view.t=t;
-    const dip=cuts.reduce((opacity,c)=>Math.min(opacity,smooth(Math.abs(c-t)/.84)),1);
+    const dip=cuts.reduce((opacity,c)=>Math.min(opacity,smooth(Math.abs(c-t)/1.13)),1);
     stage.style.opacity=String(dip);
     const text=waiting && gate.hidden?'正在缓冲…':!started?'原创配乐《山水入弦》':
       t<3.25?'北宋　王希孟　绢本设色':captionAt(lines,t);

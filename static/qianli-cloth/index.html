@@ -20,7 +20,7 @@
     // Keep navigation out of the first paint, including a slow module fetch.
     const key = 'qianli-cloth:premiere:v1:complete';
     const seen = name => {try { return window[name].getItem(key) === '1' } catch { return false }};
-    if (!seen('localStorage') && !seen('sessionStorage')) document.documentElement.classList.add('premiere');
+    if (new URLSearchParams(location.search).get('screening') === '2' || (!seen('localStorage') && !seen('sessionStorage'))) document.documentElement.classList.add('premiere');
   </script>
   <script type="importmap">{"imports":{"three":"/collection-ui/vendor/three.module.min.js"}}</script>
 </head>
@@ -62,6 +62,10 @@
           <option data-scene="willows" value="14204,510,5">临江风树</option>
           <option data-scene="birds" value="15233,352,3">云间归鸟</option>
           <option data-scene="path" value="1444,579,7">山径行人</option>
+          <option data-scene="falls" value="6450,448,4.85">临瀑三人</option>
+          <option data-scene="mill" value="6131,565,8">溪畔水车</option>
+          <option data-scene="cascade" value="11180,418,3.3">层瀑溪山</option>
+          <option data-scene="last" value="1007,581,5.5">桥下同舟</option>
         </select></label>
       </div>
       <button type="button" id="panorama" aria-pressed="false" title="自动展卷时保持全景">只看全景</button>
@@ -99,6 +103,6 @@
   };
   window.addEventListener('art-unavailable', fallback);
   document.getElementById('loading').hidden = false;
-  import('./scroll.js?v=5').then(m => m.openScroll()).catch(e => {console.error(e);window.dispatchEvent(new Event('art-unavailable'))});
+  import('./scroll.js?v=6').then(m => m.openScroll()).catch(e => {console.error(e);window.dispatchEvent(new Event('art-unavailable'))});
 </script>
 </body></html>

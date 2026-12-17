@@ -1,10 +1,10 @@
-import {tour} from './tour.js?v=5';
+import {tour} from './tour.js?v=6';
 import {vesselAt} from './boats.js?v=4';
 import {atlas,W,H} from './atlas.js?v=4';
 import {climate} from './air.js?v=5';
-import {premiere} from './premiere.js?v=1';
-import {takes} from './program.js?v=1';
-import {silk,paperView} from './silk.js?v=5';
+import {premiere} from './premiere.js?v=2';
+import {takes} from './program.js?v=2';
+import {silk,paperView} from './silk.js?v=6';
 
 const byId=id=>document.getElementById(id);
 const clamp=(x,lo,hi)=>Math.max(lo,Math.min(x,hi));
@@ -256,7 +256,7 @@ export async function openScroll() {
       stopPull();
       points.clear();tap=lastTap=null;
       autoScroll(false);
-      climateStep=climate(view,{from:takes[17][0]-2,to:takes[18][0]-.6,x:7806});
+      climateStep=climate(view,{from:takes[17][0]-2,to:takes['17b'][0]+6.8,x:7806});
     },
     finish() {
       // Carry the final composition and animation phase into free viewing.

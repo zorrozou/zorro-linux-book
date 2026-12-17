@@ -3,7 +3,10 @@ import {createGroves} from './groves.js?v=4';
 import {ground, texture} from './atlas.js?v=4';
 import {smoke, rain} from './air.js?v=5';
 import {boats} from './boats.js?v=4';
-import {life} from './life.js?v=4';
+import {life} from './life.js?v=6';
+import {daylight} from './daylight.js?v=1';
+import {falls} from './falls.js?v=1';
+import {mill} from './mill.js?v=1';
 
 // Under tension the silk is a damped membrane with a fixed border. Only
 // displacement is simulated. A flat mesh has exactly uniform sampling.
@@ -67,6 +70,7 @@ export function silk(stage, mobile, book, onLost) {
   const uniforms={
     paper:{value:null},marks:{value:null},paperBounds:{value:new THREE.Vector4()},
     frame:{value:new THREE.Vector4()},living:{value:true},
+    skyTime:{value:new THREE.Vector2()},
     ...groves.uniforms
   };
   const cache=ground(THREE,book,uniforms);
@@ -87,6 +91,7 @@ export function silk(stage, mobile, book, onLost) {
       varying vec2 st;
       varying vec3 norm;
       ${groves.glsl}
+      ${daylight}
       vec4 sRGBTransferEOTF(vec4 c) {
         return vec4(mix(pow((c.rgb+.055)/1.055,vec3(2.4)),c.rgb/12.92,lessThanEqual(c.rgb,vec3(.04045))),c.a);
       }
@@ -102,6 +107,7 @@ export function silk(stage, mobile, book, onLost) {
           vec3 rgb=mix(sRGBTransferEOTF(c).rgb,sRGBTransferEOTF(ink).rgb,ink.a);
           c=LinearTosRGB(vec4(rgb*light,1.));
         }
+        if(living)c.rgb=illumination(p,c.rgb);
         gl_FragColor=vec4(c.rgb,1.);
       }`
   });
@@ -146,9 +152,12 @@ export function silk(stage, mobile, book, onLost) {
     uniforms.living.value=living;
     if(living) {
       groves.prepare(view,uniforms,separate);
+      uniforms.skyTime.value.set(view.t,view.afterRain);
       ctx.resetTransform();ctx.clearRect(0,0,actors.width,actors.height);
       ctx.setTransform(actors.width/view.w,0,0,actors.height/view.h,0,0);
       ctx.translate(-view.x,-view.y);
+      falls(ctx,view,book.revision);
+      mill(ctx,view,book.revision);
       boats(ctx,view);
       smoke(ctx,view);
       life(ctx,view);
@@ -193,6 +202,8 @@ export function paperView(stage,book) {
     if(live) {
       ctx.setTransform(canvas.width/v.w,0,0,canvas.height/v.h,0,0);
       ctx.translate(-v.x,-v.y);
+      falls(ctx,v,book.revision);
+      mill(ctx,v,book.revision);
       smoke(ctx,v);
       rain(ctx,v);
     }

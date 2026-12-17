@@ -1,7 +1,7 @@
 import {W,H} from './atlas.js?v=4';
 import {litHearth} from './air.js?v=5';
 import {vesselAt} from './boats.js?v=4';
-import {walkerAt,birdsActive} from './life.js?v=4';
+import {walkerAt,birdsActive} from './life.js?v=6';
 
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 const mix=(a,b,u)=>a+(b-a)*u;
@@ -14,7 +14,7 @@ function ease(t) {
 // Nearby alternatives share a group. A missed action needn't be chased.
 const stops=[
   ['hearth',15260,1],['willows',14204,2],['sails',13785,2],
-  ['bridge',11820,3],['lake',8865,4],['stream',6500,5],
+  ['bridge',11820,3],['lake',8865,4],['stream',6500,5],['mill',6131,7],
   ['hamlet',3906,5],['shore',3745,5],['village',3100,5],['path',1444,6]
 ];
 
@@ -47,6 +47,7 @@ function subject(name,near,t,lap) {
       const start=clamp(x,boat.x-93,boat.x+93);
       return {...wide(start,542,4.15,185),id:11923};
     }
+    case 'mill': return wide(6133,563,7.35,90,6);
     case 'lake': {
       const b=vesselAt(8952,t);
       // Watch the lift net if the boat has stopped or is about to stop.
@@ -82,7 +83,7 @@ export function tour(view,book,place) {
   const seen=new Set();
   const width=()=>view.w*view.zoom;
   const midpoint=()=>view.x+view.w*.5;
-  const speed=()=>Math.min(81,width()*.123);
+  const speed=()=>Math.min(67,width()*.104);
   const bound=x=>clamp(x,width()*.5,W-width()*.5);
 
   function stop() {
@@ -118,8 +119,8 @@ export function tour(view,book,place) {
       if(dx>lead || elapsed<2.2 || gap<12) return;
       if(!book.warmed(s.x,w)) return;
       seen.add(group);
-      const rise=s.fishing?6.3:5.6;
-      const hold=5.7, fall=s.fishing?6:5.4;
+      const rise=s.fishing?7.4:6.5;
+      const hold=name==='mill'?9:7, fall=s.fishing?7.1:6.3;
       shot={...s,rise,leave:rise+hold,end:rise+hold+fall,age:0};
       if(name==='bridge') shot.rain=view.bridgeShower(shot.end);
       return;

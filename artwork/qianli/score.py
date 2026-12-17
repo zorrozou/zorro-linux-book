@@ -97,25 +97,22 @@ tunes=[
 changes=['DABGDHADGHBDEADD','BCDBGBEADFGBEADD','DGHDBFADGHDBEAHD','GBEADHGABFGEHDAA','BGEDBEAABGHDGBAH','DGBADHEABGHDEADD','BGBFGEAADBGDEADD','DABGDHADGHBDEADD','DABGGEAD']
 def arrange(bounds):
     for section,(s,e) in enumerate(zip(bounds,bounds[1:])):
-        bars=2*max(2,round((e-s)/15.7)) if section!=8 else 4
-        # two complete statements in the central chapters
-        factor=2 if section!=8 else 1
-        bars*=factor
-        tempo=(e-s)/(bars*4)
-        if tempo<.72 and section!=8:bars-=2
+        # Eight-beat phrases. Vary the pace slightly with the contours.
+        bpm=(51,49,53,52,49,53,49,51)[section] if section<8 else 0
+        bars=2*min(16,max(4,round((e-s)*bpm/480))) if section!=8 else 4
         tempo=(e-s)/(bars*4)
         print(section,round(s,1),bars,round(60/tempo,2))
         rows=tunes[section]
         count=bars//2
         indexes=list(range(count))
         if count<len(rows):indexes=list(range(count-1))+[len(rows)-1]
-        if count>len(rows):indexes=list(range(4))+[1,2,0,3,2,3,0,2][:count-len(rows)]+list(range(4,8))
+        if count>len(rows):indexes=list(range(4))+[1,2,0,3,4,6,2,3][:count-len(rows)]+list(range(4,8))
         if section==8:indexes=[0,3]
         if section in [2,4,7]:stone(s+.09,74 if section in [0,4] else 69,.071)
         for pair,idx in enumerate(indexes):
             at=s+8*pair*tempo
             final=section==8 and pair==count-1
-            lead=pair in [[2,3,6],[0,1,5],[1,2,3,6],[2,3,4],[3,4,5],[0,1,4,5],[4,5],[2,3,4,5,6],[]][section]
+            lead=pair in [[2,3,6],[0,1,5],[1,2,3,6],[2,3,4],[3,4,5],[0,1,5,6,10,11],[4,5],[2,3,4,5,6],[]][section]
             mood=[.91,.82,1,.88,.87,.95,.78,.89,.86][section]
             for side in range(2):
                 bar=at+4*tempo*side
@@ -128,8 +125,9 @@ def arrange(bounds):
                     if section!=0 or pair!=0:
                         order=[[(1.45,1),(2.55,2)],[(.97,1),(1.49,2),(3.01,3)],[(.48,1),(1,2),(2.46,3),(3.48,1)],[(1,1),(2,3),(3.5,2)]][(pair+side+section)%4]
                         if section in [0,6] and pair%2==0:order=order[:1]
+                        if pair%3==1 and side==0:order=order[:2]
                         for offset,k in order:
-                            pluck(bar+offset*tempo+rng.uniform(-.025,.025),chord[k],(.118 if k>1 else .161)*mood,.30,silk=True)
+                            pluck(bar+offset*tempo+rng.uniform(-.025,.025),chord[k],(.104 if k>1 else .14)*mood,.30,silk=True)
                 if (pair>0 or section!=0) and (lead or (side+pair)%3!=0) and not final:
                     bow(bar-.19,root+12,3.65*tempo,.088,-.12)
                     bow(bar-.14,fifth+12,3.51*tempo,.064,.21)
@@ -148,9 +146,9 @@ def arrange(bounds):
                 if section==0 and not pair:start+=.34
                 span=(nxt-k)*.5*tempo
                 vel=(.91 if k%4 else 1.06)*rng.uniform(.92,1.04)*mood
-                glide=-2 if section and previous==p-2 and span>1.2 and (pair+k)%3==0 else 0
+                glide=-2 if section in (2,4,5,7) and previous==p-2 and span>1.2 and (pair+k)%3==0 else 0
                 if lead:
-                    flute(start,p+(12 if p<60 else 0),span*.886,vel*.151,lean=glide)
+                    flute(start,p+(12 if p<60 else 0),min(3.9,span*.90),vel*.154,lean=glide)
                     if k%8==0:pluck(start,p,.12,-.42,silk=True)
                 else:
                     pluck(start,p,.336*vel,bend=glide,long=True,silk=section in [1,4,6])
