@@ -15,12 +15,13 @@
 
 ## 重新生成切片
 
-网页可直接使用已有切片。重建只需要在独立工作目录操作，母图和中间文件不入库。使用 Node、sharp、C++17、libwebp、FFmpeg。将下列命令中的 ART 设置为本目录绝对路径，源图依次命名为 scroll.jpg、wang.png。
+网页可直接使用已有切片。重建只需要在独立工作目录操作，母图和中间文件不入库。使用 Node、sharp、C++17、libwebp、libpng。将下列命令中的 ART 设置为本目录绝对路径，源图依次命名为 scroll.jpg、wang.png。
 
 ```sh
 node "$ART/tiles.cjs" scroll.jpg
 node -e "require('sharp')('scroll.jpg').raw().toBuffer().then(b=>require('fs').writeFileSync('ref.rgb',b))"
-ffmpeg -v error -max_pixels 1000000000 -i wang.png -frames:v 1 -f rawvideo -pix_fmt rgb24 scan.rgb
+c++ -O2 -std=c++17 "$ART/scan.cpp" -lpng -o scan
+./scan > scan.rgb
 cp "$ART/field.bin" .
 c++ -O3 -std=c++17 "$ART/register.cpp" -lwebp -o register
 ./register 0 512 80
