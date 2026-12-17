@@ -1,4 +1,8 @@
-import {protect} from './shelters.js?v=3';
+import {riverMask} from './water.js?v=4';
+import {protect} from './shelters.js?v=4';
+
+// Only wave phase is accelerated. Wind and rain still sample the scene clock.
+const WAVE_SPEED = 1.35;
 
 // Vegetation in the 16384 × 656 reference. From the opening across the river
 // to the inscriptions at the end: [crown x, crown y, radius, root y, root dx].
@@ -246,17 +250,25 @@ function flexField() {
 // Paper, ink and the bending weights are separate. The only texture
 // sampled at a moving coordinate is the detached ink.
 const fieldShader = /* glsl */ `
-uniform sampler2D groveMap;
+uniform sampler2D groveMap, riverMap;
+// Each mask packs the right half of the painting under the left.
+vec2 fieldUV(vec2 p) {
+  return vec2(fract(p.x/8192.), .5*step(8192.,p.x)+clamp((p.y-272.)/768.,.002,.498));
+}
 vec4 flexAt(vec2 p) {
-  if (p.y < 272.0 || p.x < 768.0 || p.x > 16108.0) return vec4(0.);
-  return texture2D(groveMap, vec2(fract(p.x/8192.),
-      .5*step(8192.,p.x) + clamp((p.y-272.)/768., .002, .498)));
+  if (p.y<272. || p.x<768. || p.x>16108.) return vec4(0.);
+  return texture2D(groveMap,fieldUV(p));
+}
+vec4 zone(vec2 p) {
+  if (p.y<272. || p.x<768. || p.x>16108.) return vec4(0.);
+  return texture2D(riverMap,fieldUV(p));
 }
 `;
 
 // Extract two textures at the scan's resolution. The first is the still
 // painting with a local wash under each stroke. The second has just the
 // branches and leaves, premultiplied to keep their thin edges continuous.
+// Store ripple strength in the still layer’s spare alpha channel.
 const isolate = /* glsl */ `
 ${fieldShader}
 uniform sampler2D paper;
@@ -274,12 +286,38 @@ void across(vec2 d, inout vec3 wash, inout float weight) {
   wash+=(a+b)*(.5*w);
   weight+=w;
 }
+// Sample across the thin brush line, retaining like-oriented neighbours.
+// Subtract only ink with evidence on both sides. The vertical folds of the
+// scroll and the mineral wash never enter the animated height channel.
+float thin(vec2 uv) {
+  float centre=value(tap(uv));
+  float upper=value(tap(uv+vec2(0.,-.61)));
+  float lower=value(tap(uv+vec2(0., .61)));
+  return mix(.5*(upper+lower),min(upper,lower),.30)-centre;
+}
+float isolateRipple(vec3 c) {
+  float line=thin(vec2(0.));
+  float center=.5*(thin(vec2(-.44,0.))+thin(vec2(.44,0.)));
+  float up=.5*(thin(vec2(-.44,-.14))+thin(vec2(.44,.14)));
+  float down=.5*(thin(vec2(-.44,.14))+thin(vec2(.44,-.14)));
+  float along=max(center,max(up,down));
+  float response=.62*line+.38*along;
+  float visible=smoothstep(.008,.032,response)*smoothstep(-.005,.021,along);
+  visible*=smoothstep(.13,.24,value(c))*(1.-smoothstep(.46,.60,value(c)));
+  return min(.145,max(0.,response-.003)*.96)*visible;
+}
 void main() {
-  vec4 m=flexAt(paperBounds.xy+coord*paperBounds.zw);
+  vec2 p=paperBounds.xy+coord*paperBounds.zw;
+  vec4 m=flexAt(p);
   vec3 c=tap(vec2(0.));
-  base=vec4(c,1.);
+  vec4 area=zone(p);
+  base=vec4(c,0.);
   brush=vec4(0.);
-  if(m.r+m.b<.002 || value(c)>.61) return;
+  if(area.r+area.g>.001) {
+    base.a=isolateRipple(c)/.16;
+    return;
+  }
+  if(m.r+m.b+area.b+area.a<.002 || value(c)>.61) return;
   vec3 h=.5*(tap(vec2(.43,0))+tap(vec2(-.43,0)));
   vec3 v=.5*(tap(vec2(0,.43))+tap(vec2(0,-.43)));
   vec3 stroke=.34*h+.36*v+.30*c;
@@ -291,7 +329,9 @@ void main() {
   float black=1.-smoothstep(.19,.296,core);
   float green=stroke.g-max(stroke.r,stroke.b);
   float leaf=smoothstep(.044,.089,green)*smoothstep(.006,.045,m.b);
-  if(black+leaf==0.) return;
+  float herb=smoothstep(.002,.027,area.a)*smoothstep(.022,.065,green);
+  float twig=smoothstep(.002,.024,area.b)*(1.-smoothstep(.30,.38,light));
+  if(black+leaf+herb+twig+area.a==0.) return;
   vec3 wash=vec3(0.);
   float weight=0.;
   across(vec2(1.7,.2),wash,weight);
@@ -310,14 +350,27 @@ void main() {
   dark*=1.-horizontal*smoothstep(.18,.25,core);
   dark*=1.-smoothstep(.265,.301,light);
   leaf*=smoothstep(.025,.06,length(stroke-wash));
-  float matte=max(dark,leaf)*smoothstep(.003,.033,m.r+m.b);
+  float grass=0.;
+  if(area.b+area.a>.001) {
+    // Grasses and reeds rise through water hatching. Sample horizontally
+    // across a stem so a continuous horizontal ripple is rejected.
+    vec3 side=.25*(tap(vec2(-.77,0.))+tap(vec2(.77,0.))+
+                   tap(vec2(-1.6,0.))+tap(vec2(1.6,0.)));
+    float vertical=value(side-mix(c,v,.37));
+    float lightStem=smoothstep(.037,.098,-vertical)*smoothstep(.003,.035,area.a);
+    float thinStem=twig*smoothstep(.015,.062,vertical);
+    float tip=max(lightStem,herb*smoothstep(.024,.063,length(side-stroke)));
+    grass=max(thinStem,tip);
+    wash=mix(wash,side, .75*smoothstep(.003,.029,area.a+area.b));
+  }
+  float matte=max(grass,max(dark,leaf)*smoothstep(.003,.033,m.r+m.b));
   if(matte<.012) return;
   // Let the fine texture show through thin ink. Opaque strokes cover it
   // completely, including the fibres newly crossed by a moving branch.
   vec3 ground=mix(c,wash,matte);
   vec3 coverage=1.-c/max(ground,vec3(.001));
   float alpha=clamp(max(matte*.90,max(coverage.r,max(coverage.g,coverage.b))),0.,1.);
-  base=vec4(ground,1.);
+  base=vec4(ground,0.);
   brush=vec4(max(vec3(0.),c-ground*(1.-alpha)),alpha);
 }
 `;
@@ -325,16 +378,49 @@ void main() {
 const glsl = /* glsl */ `
 ${fieldShader}
 uniform sampler2D background, canopy, response;
-uniform float windOrigin;
+uniform float windOrigin, waveTime;
+uniform vec4 shower;
+float waveInk(vec2 uv) { return texture2D(background,uv).a*.16; }
+vec3 river(vec2 p,vec2 uv,vec2 size,vec3 paperTone,vec2 water,vec4 force) {
+  float depth=max(water.x,water.y);
+  float flow=water.x>water.y?1.:-1.;
+  float wind=force.x/2.7;
+  float radius=length((p-shower.xy)*vec2(1.,.68))/max(shower.z,1.);
+  float wet=shower.w*smoothstep(0.,1.,(1.-radius)*1.78);
+  // Long wave, short cross chop and a longer envelope. Spatial phase is
+  // locked to the art — a pan or zoom never restarts the water.
+  vec2 s=vec2(p.x*flow,p.y);
+  float group=.67+.24*cos(dot(s,vec2(.043,.074))-.81*waveTime)+.09*wind*flow;
+  float a=dot(s,vec2(.185,.27))-1.78*waveTime+.52*sin(s.y*.125);
+  float b=dot(s,vec2(.286,-.423))-2.26*waveTime+.42*cos(s.x*.102);
+  float c=dot(s,vec2(.072,.118))-1.09*waveTime;
+  float energy=depth*(.94+.31*abs(wind)+.24*wet);
+  float height=group*sin(a)+.34*sin(b)+.44*sin(c);
+  float slope=group*cos(a)+.43*cos(b)+.21*cos(c);
+  // Offshore, water particles trace small ellipses under each passing crest.
+  vec2 drift=vec2(flow*.48*slope,.275*height)*energy;
+  float ink=waveInk(uv-drift/size);
+  float rest=waveInk(uv);
+  float light=energy*(.27*slope-.17*height);
+  float edge=waveInk(uv-(drift+vec2(0.,.38))/size);
+  return paperTone+vec3(.95,1.,.90)*(rest-ink*(1.+light)+edge*.15*light);
+}
 vec3 groveColor(sampler2D paperTex, vec4 bounds, vec2 p) {
   vec2 uv=(p-bounds.xy)/bounds.zw;
   vec3 original=texture2D(paperTex,uv).rgb;
   vec4 m=flexAt(p);
-  if(m.r+m.b<.002) return original;
-  float col=(p.x-windOrigin)/8.;
+  vec4 area=zone(p);
+  if(m.r+m.b+dot(area,vec4(1.))<.002) return original;
+  float col=clamp((p.x-windOrigin)/8.,0.,254.999);
   vec4 force=mix(texelFetch(response,ivec2(int(col),0),0),
                  texelFetch(response,ivec2(int(col)+1,0),0),fract(col));
+  if(area.r+area.g>.001) return river(p,uv,bounds.zw,original,area.rg,force);
   float dx=dot(m,force);
+  float grass=max(area.a,area.b);
+  if(grass>0.) {
+    float stem=grass*(.57*force.x+.75*force.y+.7*force.w);
+    dx=mix(dx,stem,smoothstep(.0,.07,grass));
+  }
   vec2 offset=vec2(dx,.018*dx*dx);
   vec3 ground=texture2D(background,uv).rgb;
   vec4 moving=texture2D(canopy,uv-offset/bounds.zw);
@@ -363,6 +449,7 @@ export function createGroves(THREE,renderer) {
       return texture2D(tex,(p-b.xy)/b.zw).rgb;
     }`
   };
+  const riverMap=riverMask(THREE);
   const field=flexField();
   const map=new THREE.DataTexture(field,4096,384,THREE.RGBAFormat);
   map.minFilter=map.magFilter=THREE.LinearFilter;
@@ -370,7 +457,7 @@ export function createGroves(THREE,renderer) {
   const layer=new THREE.WebGLMultipleRenderTargets(1,1,2,{depthBuffer:false,stencilBuffer:false});
   const lens=new THREE.Camera(), pass=new THREE.Scene();
   const extract=new THREE.ShaderMaterial({
-    uniforms:{groveMap:{value:map},paper:{value:null},paperBounds:{value:null}},
+    uniforms:{groveMap:{value:map},riverMap:{value:riverMap},paper:{value:null},paperBounds:{value:null}},
     vertexShader:`varying vec2 coord;
       void main(){coord=uv;gl_Position=vec4(position.xy,0.,1.);}`,
     glslVersion:THREE.GLSL3,fragmentShader:isolate,blending:THREE.NoBlending,depthTest:false,depthWrite:false
@@ -382,8 +469,12 @@ export function createGroves(THREE,renderer) {
   // the painting as the visitor pans or zooms.
   const table=new Float32Array(256*4);
   const response=new THREE.DataTexture(table,256,1,THREE.RGBAFormat,THREE.FloatType);
-  const uniforms={groveMap:{value:map},background:{value:layer.texture[0]},canopy:{value:layer.texture[1]},
-                  response:{value:response},windOrigin:{value:0}};
+  const uniforms={
+    waveTime:{value:0}, shower:{value:new THREE.Vector4()},
+    riverMap:{value:riverMap}, groveMap:{value:map},
+    background:{value:layer.texture[0]}, canopy:{value:layer.texture[1]},
+    response:{value:response}, windOrigin:{value:0}
+  };
 
   // Match both bilinear samplers for birds that rest on a moving twig.
   function branchAt(x,y) {
@@ -415,6 +506,8 @@ export function createGroves(THREE,renderer) {
     const x0=8*Math.floor(view.x/8)-16;
     uniforms.windOrigin.value=x0;
     for(let i=0;i<256;i++) responseAt(view,x0+8*i,table,i*4);
+    uniforms.waveTime.value=view.t*WAVE_SPEED;
+    uniforms.shower.value.set(view.cloudX,view.valley[1],view.valley[2],view.wet);
     response.needsUpdate=true;
     view.branchAt=branchAt;
   }

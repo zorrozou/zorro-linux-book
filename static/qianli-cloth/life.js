@@ -122,7 +122,7 @@ function traveller(path, height, speed, phase, coat, load = '', gap = 0, span = 
       period += walk+b.stop;
     }
   }
-  walkers.push({path,height,coat,load,stages,period,phase,gap,span,lane,delay:0});
+  walkers.push({path,height,speed,coat,load,stages,period,phase,gap,span,lane,delay:0});
 }
 
 const flax='#e1cd9d', jade='#9eaf9b', mauve='#a38785', blue='#92a0a0', ivory='#e1dcc2';
@@ -258,9 +258,9 @@ function figure(stage, person, p, dir, face, dist, moving, v) {
   stage.restore();
 }
 
-function walk(ctx, person, v, dt) {
+function walkingPose(person, clock) {
   const {stages,period,phase,path}=person;
-  const time=(v.t+person.delay+phase)%period;
+  const time=(clock+phase)%period;
   let i=stages.length-1;
   while (time<stages[i].start) i--;
   const {a,b,start,walk,lag}=stages[i], t=Math.max(0,time-start-lag);
@@ -270,6 +270,45 @@ function walk(ctx, person, v, dt) {
   const d=(b.s-a.s)*advance/(walk-r);
   const p=onRoad(path,a.s+d);
   p.s=a.s+d;
+  return {p,i,time,t,end,r,d,dir:Math.sign(b.s-a.s)};
+}
+
+const landmarks={bridge:[crossing,11830],stream:[cataract,6490],path:[pass,1444],
+  inlet:[inlet,15232],shore:[shore,3725]};
+const seeking=t=>last<0 || t<last || t-last>=1;
+
+// Sample a future frame using the accumulated rain delays, without advancing
+// them. Prefer a traveller who has room to walk before the next post or stop.
+export function walkerAt(area,t,ahead=0) {
+  const mark=landmarks[area];
+  if (!mark) return null;
+  let best=null, score=-Infinity;
+  for (const person of walkers) {
+    if (person.path!==mark[0]) continue;
+    const clock=t+ahead+(seeking(t) ? 0 : person.delay);
+    const {p,dir,t:elapsed,end,r}=walkingPose(person,clock);
+    if (elapsed<r || end<r) continue;
+    const speed=person.speed/Math.hypot(1,p.slope);
+    const margin=person.load==='yoke' ? 3.2 : 1.5;
+    let room=Math.min(4,end-r);
+    for (const [a,b] of person.path.foreground) {
+      if (p.x>=a-margin && p.x<=b+margin) {room=-1;break}
+      const distance=dir>0 ? a-p.x : p.x-b;
+      if (distance>0) room=Math.min(room,(distance-margin)/speed);
+    }
+    const rank=room-Math.abs(p.x-mark[1])/80;
+    if (room>=0 && rank>score) {
+      score=rank;
+      best={x:p.x,y:p.y+person.lane*.91,dir,speed};
+    }
+  }
+  return best;
+}
+
+function walk(ctx, person, v, dt) {
+  const {phase,path}=person;
+  const {p,i,time,t,end,r,d,dir}=walkingPose(person,v.t+person.delay);
+  const {a,b,start,walk}=person.stages[i];
   // Companions share one weather clock, independent of their small start lags.
   const weather=person.span ? onRoad(path,mix(a.s,b.s,Math.min(1,(time-start)/walk))-person.gap) : p;
   const wet=v.rain(weather.x,weather.y);
@@ -278,7 +317,6 @@ function walk(ctx, person, v, dt) {
   // Shorten exposed stops in a shower, but leave the turn at walking tempo.
   const hurry=waiting && b.open && time-start<walk+b.stop*.4;
   person.delay+=dt*(hold ? -1 : hurry ? 2.4*wet : .28*wet);
-  const dir=Math.sign(b.s-a.s);
   // Turn head, hands and staff through a frontal pose, one traveller at a time.
   const turnAt=.62+.18*Math.sin(person.gap*1.82+phase+i);
   const turn=b.terminal ? ease((t-walk-b.stop*turnAt)/1.15) : 0;
@@ -421,6 +459,19 @@ function flightTime(u) {
   const r=.09;
   return (u<r ? u*u/(2*r) : u>1-r ? 1-r-(1-u)**2/(2*r) : u-r/2)/(1-r);
 }
+const takeoffLag=(i,seed)=>.32*i+.2*(1+Math.sin(seed));
+
+export function birdsActive(t,ahead=0) {
+  return flocks[0].flights.some(flight=>{
+    const [from,,,duration,rest,offset]=flight, half=duration+rest;
+    const clock=t+ahead+offset+(seeking(t) ? 0 : flight.delay);
+    return from.some((_,i)=>{
+      const elapsed=(clock-takeoffLag(i,offset+i*2.4)+half)%half;
+      return elapsed>0 && elapsed<duration;
+    });
+  });
+}
+
 function birds(ctx,v,dt) {
   for (const flock of flocks) {
     clearSky(ctx,v,flock);
@@ -438,7 +489,7 @@ function birds(ctx,v,dt) {
           v.y+v.h<Math.min(ay,by)-lift-40) continue;
       const breeze=v.wind((ax+bx)/2,(ay+by)/2);
       for (let i=0;i<n;i++) {
-        const seed=offset+i*2.4, lag=.32*i+.2*(1+Math.sin(seed));
+        const seed=offset+i*2.4, lag=takeoffLag(i,seed);
         const at=(t-lag+half*2)%(half*2), dir=at<half ? 1 : -1;
         const elapsed=at%half, u=Math.min(1,elapsed/duration);
         const air=ease(Math.min(u,1-u)*15), progress=flightTime(u);
@@ -467,7 +518,7 @@ function birds(ctx,v,dt) {
 let last = -1;
 export function life(ctx,view) {
   let dt=view.t-last;
-  if (last<0 || dt<0 || dt>=1) {
+  if (seeking(view.t)) {
     // Seeking the exhibition clock must also seek the figures and birds.
     for (const walker of walkers) walker.delay=0;
     for (const flock of flocks) for (const flight of flock.flights) flight.delay=0;

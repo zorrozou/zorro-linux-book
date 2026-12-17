@@ -1,9 +1,9 @@
 import * as THREE from 'three';
-import {createGroves} from './groves.js?v=3';
-import {ground, texture} from './atlas.js?v=2';
-import {smoke, rain} from './air.js?v=3';
-import {boats} from './boats.js?v=3';
-import {life} from './life.js?v=3';
+import {createGroves} from './groves.js?v=4';
+import {ground, texture} from './atlas.js?v=4';
+import {smoke, rain} from './air.js?v=4';
+import {boats} from './boats.js?v=4';
+import {life} from './life.js?v=4';
 
 // Under tension the silk is a damped membrane with a fixed border. Only
 // displacement is simulated. A flat mesh has exactly uniform sampling.
@@ -137,7 +137,7 @@ export function silk(stage, mobile, book) {
   function render(view,dt,living) {
     if(lost) return;
     view.scale=canvas.width/view.w;
-    const refresh=cache(view);
+    const refresh=cache(view,living);
     const moved=cloth.advance(dt);
     const bounds=uniforms.frame.value;
     if (!living && !uniforms.living.value && !refresh && !changed && !moved &&

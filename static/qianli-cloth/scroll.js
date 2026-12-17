@@ -1,46 +1,58 @@
-import {vesselAt} from './boats.js?v=3';
-import {atlas,W,H} from './atlas.js?v=2';
-import {climate} from './air.js?v=3';
-import {silk} from './silk.js?v=3';
+import {tour} from './tour.js?v=4';
+import {vesselAt} from './boats.js?v=4';
+import {atlas,W,H} from './atlas.js?v=4';
+import {climate} from './air.js?v=4';
+import {silk} from './silk.js?v=4';
 
 const byId=id=>document.getElementById(id);
 const clamp=(x,lo,hi)=>Math.max(lo,Math.min(x,hi));
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const centre=(a,b)=>({x:(a.x+b.x)/2,y:(a.y+b.y)/2});
 const mid={x:.5,y:.5};
-const scenery=[15260,13780,11825,8935,7930,6500,5560,3700,3080,1750];
 
 export async function openScroll() {
   const stage=byId('stage'),play=byId('play-scroll'),animate=byId('animate-scene'),
     slide=byId('scroll-position'),touch=byId('touch-mode'),jump=byId('landmark'),
     smaller=byId('smaller'),larger=byId('larger'),reset=byId('reset');
+  const panorama=byId('panorama');
   const motion=matchMedia('(prefers-reduced-motion: reduce)');
   const mobile=matchMedia('(pointer:coarse)').matches||innerWidth<760;
   const book=await atlas(mobile);
   const display=silk(stage,mobile,book);
   const view={x:W,y:0,w:0,h:H,t:0,zoom:1,source:book.source};
   const climateStep=climate(view);
-  let aspect=2.6, auto, living, panTo, endPause=0, previous=0;
+  let aspect=2.6, auto, living, panTo, previous=0, played=false;
+  const camera=tour(view,book,(zoom,x,y)=>focus(zoom,mid,{x,y}));
+  panorama.ariaPressed=String(motion.matches);
   const points=new Map();
   let grip, tap, lastTap;
   function autoScroll(on) {
+    if(on) {
+      if(motion.matches && view.zoom>1) focus(1);
+      camera.resume();
+      played=true;
+    } else camera.stop();
     auto=on;
     play.setAttribute('aria-pressed',String(on));
-    play.textContent=on?'暂停展卷':'自动展卷';
+    play.textContent=on?'暂停展卷':played?'继续展卷':'自动展卷';
     panTo=null;
-    endPause=0;
   }
   function paint(on) {
     living=on;
     animate.setAttribute('aria-pressed',String(on));
     animate.title=on?'切换到静态原画':'让画中景物动起来';
   }
+  let lastHint;
   function hint() {
     const near=view.zoom>1;
+    const label=Number(view.zoom.toFixed(1))+'×';
+    const key=label+near+(view.zoom>=8)+touch.ariaPressed;
+    if(lastHint===key) return;
+    lastHint=key;
     touch.disabled=near;
     smaller.disabled=!near;
     larger.disabled=view.zoom>=8;
-    reset.textContent=Number(view.zoom.toFixed(1))+'×';
+    reset.textContent=label;
     reset.setAttribute('aria-label','当前 '+reset.textContent+'，恢复原倍率');
     document.querySelector('.mouse-hint').textContent=near
       ? '滚轮缩放，拖动细看，按 Esc 复位。':'滚动展卷，双击放大，拖拽绢面。';
@@ -51,7 +63,9 @@ export async function openScroll() {
   function move(x,y) {
     view.x=clamp(x,0,W-view.w);
     view.y=clamp(y,0,H-view.h);
-    const value=Math.round((1-view.x/(W-view.w))*1000);
+    const full=H*aspect;
+    const fraction=auto?(camera.center-full*.5)/(W-full):view.x/(W-view.w);
+    const value=Math.round((1-clamp(fraction,0,1))*1000);
     if(slide.valueAsNumber!==value) slide.valueAsNumber=value;
     const label=Math.round(value/10)+'%';
     if(slide.getAttribute('aria-valuetext')!==label) slide.setAttribute('aria-valuetext',label);
@@ -148,9 +162,11 @@ export async function openScroll() {
     move((W-view.w)*(1-slide.valueAsNumber/1000),view.y);
   });
   play.onclick=()=>{
-    if(view.zoom>1) focus(1);
     if(!auto) {touch.ariaPressed='false';hint()}
     autoScroll(!auto);
+  };
+  panorama.onclick=()=>{
+    panorama.ariaPressed=String(panorama.ariaPressed!=='true');
   };
   animate.onclick=()=>paint(!living);
   touch.onclick=()=>{
@@ -191,25 +207,19 @@ export async function openScroll() {
     }[e.key];
     if(typeof key==='function'){e.preventDefault();autoScroll(false);key()}
   });
-  motion.addEventListener('change',()=>{if(motion.matches){autoScroll(false);paint(false)}});
+  motion.addEventListener('change',()=>{if(motion.matches){autoScroll(false);paint(false);panorama.ariaPressed='true'}});
   document.addEventListener('visibilitychange',()=>{previous=0});
   function frame(now) {
     const dt=previous?Math.min(.25,(now-previous)/1000):0;
     previous=now;
+    if(living) view.t+=dt;
+    climateStep();
     if(auto && !points.size) {
-      const centreX=view.x+view.w*.5;
-      const distance=Math.min(...scenery.map(n=>Math.abs(n-centreX)));
-      const pace=.33+.67*Math.min(1,(distance/(view.w*.29))**2);
-      if(view.x<=0) {
-        endPause+=dt;
-        if(endPause>3) {move(W,0);endPause=0}
-      } else move(view.x-dt*pace*Math.min(99,view.w*.077),0);
+      camera.step(dt,living && panorama.ariaPressed!=='true');
     } else if(panTo!==null) {
       move(panTo+(view.x-panTo)*Math.exp(-dt*13),view.y);
       if(Math.abs(view.x-panTo)<.1) {move(panTo,view.y);panTo=null}
     }
-    if(living) view.t+=dt;
-    climateStep();
     display.render(view,dt,living);
     requestAnimationFrame(frame);
   }
@@ -217,8 +227,8 @@ export async function openScroll() {
   stage.tabIndex=0;stage.setAttribute('aria-describedby','stage-hint');
   document.querySelector('.pan-tools').hidden=false;
   byId('loading').hidden=true;
-  autoScroll(!motion.matches);paint(!motion.matches);
   resize();
+  autoScroll(!motion.matches);paint(!motion.matches);
   fromLink();
   window.addEventListener('hashchange',fromLink);
   new ResizeObserver(resize).observe(stage);

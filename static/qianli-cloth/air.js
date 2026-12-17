@@ -90,6 +90,13 @@ export function climate(v) {
     return smooth(age/8)*smooth((duration-age)/9)*
       smooth((1-Math.hypot(x-center(age),(y-site[1])*.68)/site[2])*1.78);
   }
+  // The opening tour can bring forward the first shower as it leaves
+  // the bridge. Subsequent weather and manually viewed scenes run freely.
+  v.bridgeShower=seconds=>{
+    if(n!==0 || v.t<40 || v.t+seconds>next+12) return false;
+    next=v.t+seconds;
+    return true;
+  };
   v.rain=(x,y)=>shower(x,y,v.t);
   v.wind=(x,y,t=v.t)=>min(1,max(-1,gust(x,t)*(1+shower(x,y,t)*.5)));
   return function update() {
@@ -104,6 +111,9 @@ export function climate(v) {
       for(let j=0;j<12;j++) cloudSpeed+=gust(site[0],start+duration*(j+.5)/12)*.35;
     }
     const elapsed=v.t-start;
+    v.showerIn=next-v.t;
+    v.firstShower=n===0;
+    v.afterRain=elapsed-duration;
     v.wet=smooth(elapsed/8)*smooth((duration-elapsed)/9);
     v.cloudX=center(max(0,min(elapsed,duration)));
     v.valley=site;
@@ -165,3 +175,11 @@ function rain(ctx,v) {
   ctx.restore();
 }
 export {smoke,rain};
+
+// At the intended moment of arrival, will a plume have risen clear of a roof?
+export function litHearth(near,t) {
+  return hearths.find(([x,y,h,period,duration,phase])=>{
+    const age=(t+phase)%period;
+    return Math.abs(x-near)<145 && age>5 && age<duration-1;
+  });
+}

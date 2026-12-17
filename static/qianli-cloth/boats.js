@@ -302,15 +302,6 @@ export function boats(c, view) {
   c.save();
   c.lineCap = 'round';
   c.globalAlpha = 1;
-  for (const b of fleet) {
-    if (visible(view,b.x,b.y)) restore(c, view, b);
-  }
-  if (visible(view,11952,582)) {
-    c.save();
-    c.clip(moored);
-    view.source(c,11938,578,34,12,11938,578,34,12);
-    c.restore();
-  }
   const convoyHeading = convoyLead.last?.speed || 0;
   for (const b of fleet) {
     // Accumulate a local delay instead of multiplying absolute time by rain
@@ -338,4 +329,16 @@ export function boats(c, view) {
 export function vesselAt(origin,t) {
   const b=fleet.find(boat=>boat.x===origin);
   return b.last || crossing(b,t);
+}
+
+export function moorings(c,view) {
+  for (const b of fleet) {
+    if (visible(view,b.x,b.y)) restore(c, view, b);
+  }
+  if (visible(view,11952,582)) {
+    c.save();
+    c.clip(moored);
+    view.source(c,11938,578,34,12,11938,578,34,12);
+    c.restore();
+  }
 }

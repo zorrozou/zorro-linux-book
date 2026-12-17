@@ -15,7 +15,7 @@
   <meta property="og:site_name" content="视差手记">
   <link rel="stylesheet" href="/home-orbit/type/han-v1.css">
   <link rel="stylesheet" href="/collection-ui/collection.css?v=scroll1">
-  <link rel="stylesheet" href="./scroll.css?v=1">
+  <link rel="stylesheet" href="./scroll.css?v=4">
   <script type="importmap">{"imports":{"three":"/collection-ui/vendor/three.module.min.js"}}</script>
 </head>
 <body class="viewer" data-aspect="24.983750" data-format="handscroll">
@@ -54,6 +54,7 @@
           <option data-scene="path" value="1444,579,7">山径行人</option>
         </select></label>
       </div>
+      <button type="button" id="panorama" aria-pressed="false" title="自动展卷时保持全景">只看全景</button>
       <label class="position"><span>卷轴位置</span><input aria-label="卷轴位置" id="scroll-position" type="range" min="0" max="1000" step="1" value="0" aria-valuetext="0%"></label>
       <div class="zoom" role="group" aria-label="局部缩放">
         <button type="button" id="smaller" aria-label="缩小">−</button>
@@ -74,6 +75,6 @@
   };
   window.addEventListener('art-unavailable', fallback);
   document.getElementById('loading').hidden = false;
-  import('./scroll.js?v=3').then(m => m.openScroll()).catch(e => {console.error(e);fallback()});
+  import('./scroll.js?v=4').then(m => m.openScroll()).catch(e => {console.error(e);fallback()});
 </script>
 </body></html>

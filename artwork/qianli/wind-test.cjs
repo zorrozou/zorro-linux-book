@@ -24,7 +24,7 @@ const url=process.argv[2]||process.env.URL||'http://127.0.0.1:8692/qianli-cloth/
     await page.waitForFunction(()=>window.test);
     for(const [x,y,areas] of [
       [14167,494,{left:[14130,475],right:[14185,478],water:[14215,475],roof:[14214,525]}],
-      [11689,522,{bridge:[11685,555],river:[11739,517]}],
+      [11689,522,{bridge:[11685,555],pier:[11741,549]}],
       [15268,448,{village:[15244,473],slope:[15323,444]}]
     ]) {
       const {diff,gust,shift}=await page.evaluate(async ({x,y,areas})=>{

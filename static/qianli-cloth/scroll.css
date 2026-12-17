@@ -71,3 +71,28 @@
   .jump select {width:60px}
   .label-strip {padding:3px 10px}
 }
+/* On narrow screens keep the tour mode with the slider and zoom keys. */
+.pan-tools {max-width:950px;gap:clamp(8px,1.1vw,18px)}
+.pan-tools #panorama[aria-pressed=true] {background:#364c41;border-color:#364c41;color:#fcf7e9}
+#play-scroll {font-variant-numeric:tabular-nums}
+.zoom #reset {min-width:58px}
+@media(max-width:1060px) {
+  .label-strip {flex-wrap:wrap;gap:4px}
+  .legend {flex:1 1 100%;display:flex;align-items:center;justify-content:space-between}
+  .pan-tools {flex:1 1 100%;max-width:none}
+}
+@media(max-width:720px) {
+  .pan-tools {flex-wrap:wrap;gap:6px 9px}
+  .pan-actions {flex:1 1 100%;justify-content:space-between}
+  .pan-tools .position {min-width:44px}
+  .pan-tools #panorama {padding-inline:8px}
+}
+@media(max-width:370px) {
+  .pan-tools {gap:5px}
+  .pan-tools #panorama {padding-inline:5px}
+  .zoom button {min-width:40px}
+}
+@media(max-height:510px) and (orientation:landscape) and (min-width:640px) {
+  .pan-tools {flex-wrap:nowrap;gap:4px}
+  .pan-actions {flex:0 1 auto;gap:4px}
+}
