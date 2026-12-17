@@ -16,7 +16,7 @@ function read(url) {
 function fineLevel(mobile,changed) {
   const tiles=new Map(), busy=new Set(), retry=new Map();
   const limit=mobile?12:24;
-  let wanted=[], keys=new Set();
+  let wanted=[], visible=[], keys=new Set();
   function pump() {
     for (const id of wanted) {
       if (busy.size===3) break;
@@ -44,6 +44,7 @@ function fineLevel(mobile,changed) {
     if(on) for(let j=y0;j<=y1;j++)for(let i=x0;i<=x1;i++)
       order.push({id:i+'-'+j,d:Math.hypot(i*128+64-x-w*.5,j*164+82-y-h*.5)});
     wanted=order.sort((a,b)=>a.d-b.d).slice(0,limit).map(tile=>tile.id);
+    visible=wanted.slice();
     keys=new Set(wanted);
     pump();
   }
@@ -65,7 +66,25 @@ function fineLevel(mobile,changed) {
       }
     }
   }
-  return {request,draw};
+  return {
+    request,draw,
+    ready:()=>visible.length>0 && visible.every(id=>tiles.has(id)),
+    fits:(w,h)=>(Math.ceil((w+20)/128)+1)*(Math.ceil((h+16)/164)+1)<=limit
+  };
+}
+
+// A patchwork of sharp and soft silk is particularly noticeable on slow
+// connections. Wait for the entire view, then reveal its detail in one wash.
+// A missing tile leaves the previous resolution intact across the whole view.
+function reveal() {
+  let since=null;
+  return ready=>{
+    if (!ready) {since=null;return 0}
+    const now=performance.now();
+    if (since===null) since=now;
+    const u=Math.min(1,Math.floor((now-since)/28)/9);
+    return u*u*(3-2*u);
+  };
 }
 
 export async function atlas(mobile) {
@@ -93,7 +112,8 @@ export async function atlas(mobile) {
   }
 
   const fine=fineLevel(mobile,()=>revision++);
-  let detail=false,sharp=false;
+  let detail=false,sharp=false, midOpacity=0, fineOpacity=0;
+  const midReveal=reveal(), fineReveal=reveal();
   function request(view) {
     if (!haveFull && !loading) {
       loading=true;
@@ -101,9 +121,16 @@ export async function atlas(mobile) {
     }
     const useDetail=view.zoom>1.15 && view.scale>1.05;
     if (useDetail!==detail) {detail=useDetail;revision++}
-    const useFine=detail && view.zoom>2 && view.scale>2.52;
+    const useFine=detail && view.zoom>2 && view.scale>2.52 && fine.fits(view.w,view.h);
     if (sharp!==useFine) {sharp=useFine;revision++}
     fine.request(view,sharp);
+    const lo=Math.floor(view.x*ratio/strip),hi=Math.min(end,Math.floor((view.x+view.w)*ratio/strip));
+    let ready=detail;
+    for(let i=lo;i<=hi && ready;i++) ready=decoded.has(i);
+    const medium=midReveal(ready), high=fineReveal(sharp && fine.ready());
+    if(medium!==midOpacity || high!==fineOpacity) {
+      midOpacity=medium;fineOpacity=high;revision++;
+    }
     if (!detail || sharp) {queue=[];return}
     const from=Math.max(0, Math.floor(view.x*ratio/strip)-1);
     const to=Math.min(end, Math.floor((view.x+view.w)*ratio/strip)+1);
@@ -117,6 +144,8 @@ export async function atlas(mobile) {
     const r=original.width/W;
     ctx.drawImage(original,sx*r,sy*r,sw*r,sh*r,dx,dy,dw,dh);
     if (!detail) return;
+    const opacity=ctx.globalAlpha;
+    ctx.globalAlpha=opacity*midOpacity;
     for(let i=Math.floor(sx*ratio/strip);i*strip<(sx+sw)*ratio;i++) {
       const image=decoded.get(i);
       if (!image) continue;
@@ -127,7 +156,11 @@ export async function atlas(mobile) {
       ctx.drawImage(image,left*ratio-Math.max(i*strip-4,0),sy*scanH/H,
         (right-left)*ratio,sh*scanH/H,dx+(left-sx)*dw/sw,dy,(right-left)*dw/sw,dh);
     }
-    if(sharp) fine.draw(ctx,sx,sy,sw,sh,dx,dy,dw,dh);
+    if(sharp) {
+      ctx.globalAlpha=opacity*fineOpacity;
+      fine.draw(ctx,sx,sy,sw,sh,dx,dy,dw,dh);
+    }
+    ctx.globalAlpha=opacity;
   }
   return {request,source,get revision(){return revision},get resolution(){return sharp?8:detail?ratio:original.width/W}};
 }

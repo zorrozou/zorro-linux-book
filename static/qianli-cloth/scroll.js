@@ -1,7 +1,7 @@
 import {vesselAt} from './boats.js';
-import {atlas,W,H} from './atlas.js';
+import {atlas,W,H} from './atlas.js?v=2';
 import {climate} from './air.js';
-import {silk} from './silk.js';
+import {silk} from './silk.js?v=2';
 
 const byId=id=>document.getElementById(id);
 const clamp=(x,lo,hi)=>Math.max(lo,Math.min(x,hi));
