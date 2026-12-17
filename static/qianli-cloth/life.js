@@ -36,12 +36,12 @@ function uncover(ctx, v) {
 }
 
 // Walking distance, rather than elapsed time, drives heel contacts. A third
-// value on a waypoint gives a resting time (at a house, grove or pavilion).
+// value gives the resting time. Mark open stops that cannot shelter from rain.
 function road(points, foreground = []) {
   let length = 0;
-  const nodes = points.map(([x,y,stop], i) => {
+  const nodes = points.map(([x,y,stop,open], i) => {
     if (i) length += Math.hypot(x-points[i-1][0], y-points[i-1][1]);
-    return {x,y,stop,s:length};
+    return {x,y,stop,open,s:length};
   });
   return {nodes,foreground};
 }
@@ -65,29 +65,31 @@ const crossing = road([
   [11599,11601],[11603.5,11606],[11635.7,11636.6],[11641.8,11642.7],
   [11648.8,11650.8],[11654,11655.5],[11665,11666.2],[11669,11671],
   [11676.8,11677.8],[11696,11700.5],[11775,11776.5],[11787,11788.4],
+  [11788.6,11790,528.2,533.3],
   [11799.4,11822.6],[11829.7,11830.6],[11839.7,11840.6],
   [11985.5,11988],[11993,11995.1],[11998,12000.1],[12022,12024]
 ]);
 const inlet = road([
-  [15112,572,26],[15124,570],[15137,571],[15154,575],[15164,575.6],
+  // The drover and his loaded animal already occupy the narrow western ramp.
+  [15152,574.5,11,true],[15164,575.6],
   [15183,570.5],[15190,570],[15216,578],[15232,576],[15243,579],
-  [15257,579],[15272,576,16]
-], [[15113,15114.8],[15118.5,15120]]);
+  [15264,579],[15278,571],[15298,569],[15324,568],[15348,568,16]
+], [[15324.3,15325.3]]);
 const covered = road([
-  [14468,567,17],[14483,565],[14505,566],[14521,570],[14536,565],
+  [14473.5,566,17],[14483,565],[14505,566],[14521,570],[14536,565],
   [14550,560],[14567,559],[14578,549,22]
-], [[14468,14469],[14496.5,14498],[14502,14503.6],[14506,14507.8],
+], [[14488.7,14490.4,561,568],[14496.5,14498],[14502,14503.6],[14506,14507.8],
   [14513.8,14516],[14521.8,14524],[14529,14532.2],[14538.3,14539.7],[14567,14569]]);
 const courtyard = road([[10454,497,15],[10458,494],[10465,490],[10469,486,25]]);
 const cataract = road([
   [6455,560,14],[6471,560.5],[6483,557],[6501,546],
-  [6512,542.5],[6525,540.4],[6548,539.5],[6554,537,19]
+  [6512,542.5],[6525,540.4],[6548,539.5],[6554,537,12,true]
 ], [[6459,6460.5],[6463,6465],[6468,6469.5],[6473.5,6475.3]]);
 const terrace = road([[3953,485,23],[3962,485],[3973,484],[3983,481,17]],
   [[3956.5,3957.5],[3978,3979]]);
 const shore = road([
   [3657,525,22],[3666,527],[3685,532],[3700,533.5],[3745,534.5],
-  [3770,535],[3793,535.5,18]
+  [3770,535],[3793,535.5,18,true]
 ], [[3660.6,3663]]);
 const grove = road([
   [2366,603,17],[2389,600],[2404,599],[2433,603],[2454,604],
@@ -95,15 +97,17 @@ const grove = road([
 ], [[2380,2382],[2406,2407.4],[2429.4,2430.6],[2448,2450.6],
   [2452,2454.3],[2470,2471.6],[2476,2478],[2510,2512]]);
 const pass = road([
-  [1406,566,20],[1415,576],[1435,582],[1463,585],[1472,590],
-  [1486,596],[1497,601],[1509,601,29]
+  [1406,566,20,true],[1415,576],[1435,582],[1463,585],[1472,590],
+  [1486,599],[1497,601],[1509,601,29,true]
 ], [[1409,1412],[1478,1486]]);
 
 const walkers = [];
-function traveller(path, height, speed, phase, coat, load = '', gap = 0, span = 0) {
-  // Companions keep their spacing on the path even while stopped.
+function traveller(path, height, speed, phase, coat, load = '', gap = 0, span = 0, lane = 0) {
+  // The three bridge visitors choose different gates/bays to rest in.
+  const berth=path===crossing ? [[0,-4,-11],[5,1,-5],[10,9,0]][lane+1] : null;
   const stops = path.nodes.filter(p => p.stop).map((p,i) => ({
-    ...p, s:p.s + gap - (i ? span : 0), terminal:p === path.nodes[0] || p === path.nodes.at(-1)
+    ...p, s:p.s + (berth ? berth[i] : gap - (i ? span : 0)),
+    terminal:p === path.nodes[0] || p === path.nodes.at(-1)
   }));
   // The two directions use the same surveyed road, including every bend.
   const stages = [];
@@ -112,19 +116,21 @@ function traveller(path, height, speed, phase, coat, load = '', gap = 0, span = 
     for (let i=1;i<list.length;i++) {
       const a=list[i-1], b=list[i];
       const walk = Math.abs(a.s-b.s)/speed + .65;
-      stages.push({a,b,start:period,walk});
+      // Those closest to the destination start first, and arrive first.
+      const lag=.079*(a.s<b.s ? span-gap : gap);
+      stages.push({a,b,start:period,walk,lag});
       period += walk+b.stop;
     }
   }
-  walkers.push({path,height,coat,load,stages,period,phase,gap,delay:0});
+  walkers.push({path,height,coat,load,stages,period,phase,gap,span,lane,delay:0});
 }
 
 const flax='#e1cd9d', jade='#9eaf9b', mauve='#a38785', blue='#92a0a0', ivory='#e1dcc2';
 traveller(inlet,5.9,3.65,16,flax,'staff');
 traveller(covered,5.2,3.1,22,jade);
-traveller(crossing,5.9,3.85,47,ivory,'staff');
+traveller(crossing,5.3,3.4,190,flax,'yoke',0,0,-1);
 traveller(crossing,5.5,3.55,12,blue);
-traveller(crossing,5.3,3.4,190,flax,'yoke');
+traveller(crossing,5.9,3.85,47,ivory,'staff',0,0,1);
 traveller(courtyard,4.7,2.4,8,ivory);
 traveller(cataract,5.7,3.3,12,blue,'staff');
 traveller(terrace,4.9,2.7,5,ivory);
@@ -152,17 +158,22 @@ function dot(ctx, colour, x,y, rx,ry, angle=0) {
   ctx.fill();
 }
 
-// Stance travels back at exactly the speed of the torso. Only the lifted foot
-// moves ahead. Coordinates below are tenths of the figure's painted height.
-function step(ctx, phase, amount, slope, near) {
+// Plant a foot or staff at a fixed distance on the actual path. Projecting
+// horizontal strides onto steep slopes made people skate around bends.
+function contact(person,p,phase,amount,dir,idle,reach=0) {
   const u = phase%1;
   const lift = u < .54 ? 0 : Math.sin((u-.54)/.46*PI);
-  const x = mix(near ? .57 : -.57, 7*(.27-u+ease((u-.54)/.46)), amount);
-  const y = x*slope-.27-lift*.82*amount;
-  const k = x*.4+.19+lift*.75;
+  const scale=person.height/10;
+  const advance=mix(idle,dir*(reach+7*(.27-u+ease((u-.54)/.46))),amount);
+  const end=onRoad(person.path,p.s+advance*scale);
+  return {x:(end.x-p.x)/scale,y:(end.y-p.y)/scale-.27-lift*.82*amount,lift:lift*amount};
+}
+function step(ctx, foot, face, near) {
+  const {x,y,lift}=foot;
+  const k=x*.4+face*(.19+lift*.75);
   line(ctx,'#4e4334',.98, 0,-4.1,k,-2.3,x,y);
   line(ctx,near?'#d6cdad':'#b4a480',.65, 0,-4.1,k,-2.3,x,y);
-  line(ctx,'#352e25',.4,x-.1,y+.08,x+.45,y+.08);
+  line(ctx,'#352e25',.4,x-.1*face,y+.08,x+.45*face,y+.08);
 }
 
 // Render a tiny ink study before magnification. This keeps new strokes close
@@ -171,36 +182,43 @@ const study=document.createElement('canvas');
 study.width=study.height=56;
 const brush=study.getContext('2d');
 brush.lineCap=brush.lineJoin='round';
-function figure(stage, person, p, dir, dist, moving, v) {
+function figure(stage, person, p, dir, face, dist, moving, v) {
   if (!visible(v,p.x,p.y,10)) return;
   const {height,coat,path,load}=person, ink='#372e24';
   const gait=(dist+person.gap)/(.7*height), swing=Math.sin(TAU*gait)*moving;
   const rise=.16*Math.cos(2*TAU*gait)*moving;
-  const slope = p.slope*dir;
-  const lean = (slope < 0 ? .28 : .09)*moving;
-  const breeze=v.wind(p.x,p.y)*dir;
+  const lean=(p.slope*dir < 0 ? .28 : .09)*moving*dir;
+  const breeze=v.wind(p.x,p.y);
   stage.save();
   if (path.foreground.length) {
     stage.beginPath();
     stage.rect(p.x-12,p.y-14,24,27);
-    for (const [a,b] of path.foreground) {
-      if (a < p.x+6 && b > p.x-6) stage.rect(a,p.y-12,b-a,20);
+    for (const [a,b,top=p.y-12,bottom=p.y+8] of path.foreground) {
+      if (a < p.x+6 && b > p.x-6) stage.rect(a,top,b-a,bottom-top);
     }
     stage.clip('evenodd');
+    if (path===covered && p.x<14516) {
+      // Look through the near railing of the covered footbridge.
+      stage.beginPath();
+      stage.rect(p.x-8,p.y-11,16,18);
+      stage.rect(14468,565.3,42,.42);
+      stage.rect(14468,566.8,42,.41);
+      stage.clip('evenodd');
+    }
   }
-  stage.translate(p.x,p.y);
-  stage.scale(dir*height/10,height/10);
+  stage.translate(p.x,p.y+person.lane*.91);
+  stage.scale(height/10,height/10);
   stage.globalAlpha *= .81;
   const ctx=brush;
   ctx.resetTransform();
   ctx.clearRect(0,0,56,56);
   ctx.setTransform(3.6,0,0,3.6,28,44);
-  dot(ctx,'rgba(53,39,24,.28)',0,0,2.3,.33,Math.atan(slope));
-  step(ctx,gait+.5,moving,slope,false);
-  step(ctx,gait,moving,slope,true);
+  dot(ctx,'rgba(53,39,24,.28)',0,0,2.3,.33,Math.atan(p.slope));
+  step(ctx,contact(person,p,gait+.5,moving,dir,-.57),face,false);
+  step(ctx,contact(person,p,gait,moving,dir,.57),face,true);
   ctx.translate(lean,rise);
-  const turn= .13*Math.sin(v.t*1.37+person.phase);
-  const hem= .25*breeze-.11*swing-lean;
+  const turn=.1*Math.sin(v.t*1.37+person.phase+person.gap);
+  const hem=.25*breeze-.11*swing*face-lean;
   // Long robe with a loose hem, an inner collar, sash and sleeve.
   ctx.beginPath();
   ctx.moveTo(-.08,-8.28);
@@ -212,11 +230,11 @@ function figure(stage, person, p, dir, dist, moving, v) {
   ctx.fillStyle=coat; ctx.fill();
   ctx.strokeStyle='#493a2b'; ctx.lineWidth=.31; ctx.stroke();
   line(ctx,'#7c6a4f',.43,-1,-5.54,.92,-5.78);
-  line(ctx,'#dfd2ac',.34,-.6,-7.86,.72,-6.9);
+  line(ctx,'#dfd2ac',.34,-.6*face,-7.86,.72*face,-6.9);
   line(ctx,'rgba(73,56,36,.46)',.22,-.65,-5.2,-.78+hem,-2.58);
-  dot(ctx,'#bd9565',turn+.27,-8.59,.69,.79);
-  dot(ctx,ink,turn-.01,-9.15,.86,.63,-.13);
-  dot(ctx,ink,turn-.27,-9.74,.38,.41);
+  dot(ctx,'#bd9565',turn+.27*face,-8.59,.69,.79);
+  dot(ctx,ink,turn-.01,-9.15,.86,.63,-.13*face);
+  dot(ctx,ink,turn-.27*face,-9.74,.38,.41);
   if (load==='yoke') {
     const pitch=.24*swing+.13*breeze;
     line(ctx,ink,.34,-5,-7.18+pitch,-.85,-7.59,4.66,-7.29-pitch);
@@ -227,15 +245,15 @@ function figure(stage, person, p, dir, dist, moving, v) {
       line(ctx,'#af8750',.47,q-.9,y+3.69,q+.83,y+3.62);
     }
   }
-  const hand=load==='yoke'?1.75:load==='staff'?2.12+.54*swing:.63-1.28*swing;
+  const hand=face*(load==='yoke'?1.75:load==='staff'?2.12+.54*swing:.63-1.28*swing);
   const wrist=load==='yoke'?-7.36:load==='staff'?-5.72:-4.59+.23*swing;
   if (load==='staff') {
-    const tip=2.02+1.15*swing;
-    line(ctx,ink,.29,hand+.04,wrist-1,tip,slope*tip-rise-.2);
+    const tip=contact(person,p,gait+.5,moving,dir,2.02*face,2.02);
+    line(ctx,ink,.29,hand+.04,wrist-1,tip.x-lean,tip.y-rise-1.4*(1-face*face));
   }
-  line(ctx,'#554539',1.19,-.62,-7.22,-.18,-5.8,hand,wrist);
-  line(ctx,coat,.84,-.62,-7.22,-.18,-5.8,hand,wrist);
-  dot(ctx,'#d0a575',hand+.18,wrist,.34,.31);
+  line(ctx,'#554539',1.19,-.62*face,-7.22,-.18*face,-5.8,hand,wrist);
+  line(ctx,coat,.84,-.62*face,-7.22,-.18*face,-5.8,hand,wrist);
+  dot(ctx,'#d0a575',hand+.18*face,wrist,.34,.31);
   stage.drawImage(study,-14/1.8,-22/1.8,28/1.8,28/1.8);
   stage.restore();
 }
@@ -245,23 +263,32 @@ function walk(ctx, person, v, dt) {
   const time=(v.t+person.delay+phase)%period;
   let i=stages.length-1;
   while (time<stages[i].start) i--;
-  const {a,b,start,walk}=stages[i], t=time-start;
+  const {a,b,start,walk,lag}=stages[i], t=Math.max(0,time-start-lag);
   // Ramp into and out of a steady cadence without sliding through a stop.
   const end=walk-t, r=.65;
   const advance=t<r?t*t/(2*r):end<0?walk-r:end<r?walk-r-end*end/(2*r):t-r/2;
   const d=(b.s-a.s)*advance/(walk-r);
   const p=onRoad(path,a.s+d);
-  const weather=person.gap ? onRoad(path,a.s+d-person.gap) : p;
+  p.s=a.s+d;
+  // Companions share one weather clock, independent of their small start lags.
+  const weather=person.span ? onRoad(path,mix(a.s,b.s,Math.min(1,(time-start)/walk))-person.gap) : p;
   const wet=v.rain(weather.x,weather.y);
-  const waiting=t>walk+.5 && t<walk+b.stop*.85;
-  person.delay+=dt*(waiting && wet>.16 ? -1 : .28*wet);
-  const dir=Math.sign(b.s-a.s)*(b.terminal && t>walk+b.stop*.7?-1:1);
-  figure(ctx,person,p,dir,Math.abs(d),ease(Math.min(t,end)/r),v);
+  const waiting=time-start>walk+3 && time-start<walk+b.stop-.5;
+  const hold=waiting && !b.open && wet>.16;
+  // Shorten exposed stops in a shower, but leave the turn at walking tempo.
+  const hurry=waiting && b.open && time-start<walk+b.stop*.4;
+  person.delay+=dt*(hold ? -1 : hurry ? 2.4*wet : .28*wet);
+  const dir=Math.sign(b.s-a.s);
+  // Turn head, hands and staff through a frontal pose, one traveller at a time.
+  const turnAt=.62+.18*Math.sin(person.gap*1.82+phase+i);
+  const turn=b.terminal ? ease((t-walk-b.stop*turnAt)/1.15) : 0;
+  figure(ctx,person,p,dir,dir*(1-2*turn),Math.abs(d),ease(Math.min(t,end)/r),v);
 }
 
-// Three formations in the scan. Within each formation small flights depart
-// at different times. A pair of landing sites ties the arc to real ridgelines.
-// [from, to, lift, travel seconds, rest seconds, time offset, number of birds]
+// Perches traced across each tree crown at 8×. Height follows the bough at
+// each x, not a horizontal formation that would keep hovering at rest.
+const crown=(x,interval,...y)=>y.map((h,i)=>[x+i*interval,h]);
+// [from perches, to perches, lift, travel seconds, rest seconds, time offset]
 const flocks = [
   {
     sky:[15172,293,152,100], traces:[
@@ -273,12 +300,18 @@ const flocks = [
       15294,381,15297,369,15300,370,15304,372,15306,375,15309,373,15313,375
     ],
     flights:[
-      [[15198,434],[15347,325],77,9,38,3.5,6],
-      [[15028,429],[15387,319],81,16,27,18,9],
-      [[15207,434],[15358,324],39,8,24,36,5],
-      [[15014,429],[15362,324],67,14,36,9,8],
-      [[15047,437],[15382,320],91,15,25,53,7],
-      [[15024,430],[15344,326],78,13,34,80,7]
+      [crown(15176,3.7,442,433,434,440,435,431),
+       crown(15340,2.2,327,325,328,329,327,324),77,9,38,3.5],
+      [crown(15025,1.7,431,428,430,435,427,431,429,431,429),
+       crown(15386,2.6,321,315,322,320,321,320,320,320,317),81,16,27,18],
+      [crown(15202,3.8,440,443,445,441,439),
+       crown(15358,2.2,327,323,322,326,325),39,8,24,36],
+      [crown(15000,1.9,437,433,433,427,428,428,423,426),
+       crown(15369,2.1,321,325,322,322,321,321,320,321),67,14,36,9],
+      [crown(15043,3.6,427,432,427,424,424,430,428),
+       crown(15385,3.2,323,322,320,323,322,322,322),91,15,25,53],
+      [crown(15014,1.6,424,426,424,427,426,433,432),
+       crown(15343,2.2,329,330,326,329,327,317,325),78,13,34,80]
     ]
   },
   {
@@ -290,11 +323,16 @@ const flocks = [
       8716,273,8721,273,8722,266,8722,270,8724,269,8725,272,8727,278
     ],
     flights:[
-      [[8659,355],[8752,321],58,8,29,36,5],
-      [[8384,516],[8671,339],115,15,25,6.6,8],
-      [[8679,334],[8820,314],55,9,34,24,7],
-      [[8363,514],[8660,354],122,14,44,66,10],
-      [[8673,337],[8796,318],69,9,25,3,9]
+      [crown(8649,3,356,356,356,359,363),
+       crown(8744,4.2,320,321,322,320,323),58,8,29,36],
+      [crown(8387,3.1,522,522,517,515,519,521,510,505),
+       crown(8667,2,338,341,340,336,335,338,335,331),115,15,25,6.6],
+      [crown(8692,3,333,329,331,330,331,328,332),
+       crown(8814,3,308,311,306,306,303,306,307),55,9,34,24],
+      [crown(8353,3.3,517,513,516,518,520,518,522,530,531,536),
+       crown(8646,2,362,361,359,358,359,353,357,361,355,355),122,14,44,66],
+      [crown(8666,3,339,337,342,339,340,333,333,331,333),
+       crown(8784,3.1,325,324,321,320,317,319,317,313,314),69,9,25,3]
     ]
   },
   {
@@ -304,10 +342,14 @@ const flocks = [
       3532,298,3532,300,3534,297,3535,299,3537,297,3539,296,3544,290,3547,286
     ],
     flights:[
-      [[3489,386],[3571,304],60,9,32,45,5],
-      [[3352,425],[3568,304],69,12,26,4,6],
-      [[3342,424],[3579,303],57,14,37,57,6],
-      [[3505,384],[3573,302],61,8,28,20,5]
+      [crown(3486,3.5,387,386,383,386,388),
+       crown(3561,2.3,308,306,307,305,304),60,9,32,45],
+      [crown(3356,3.2,419,423,420,420,420,421),
+       crown(3564,2.4,308,311,309,302,303,302),69,12,26,4],
+      [crown(3333,3.6,429,425,423,426,423,426),
+       crown(3576,2.7,304,303,301,302,303,306),57,14,37,57],
+      [crown(3502,3.5,387,390,391,390,389),
+       crown(3579,2.4,308,308,300,301,303),61,8,28,20]
     ]
   }
 ];
@@ -344,12 +386,13 @@ function clearSky(ctx, v, flock) {
   }
 }
 
-function bird(ctx,x,y,dir,airborne,phase,scale,pitch) {
+function bird(ctx,x,y,dir,airborne,phase,scale,pitch,face) {
   ctx.save();
   ctx.translate(x,y);
   ctx.scale(dir*scale,scale);
   ctx.rotate(pitch);
-  ctx.globalAlpha *= .71;
+  // At rest the belly and feet recede into the canopy.
+  ctx.globalAlpha *= .43+.28*airborne;
   const ink='#33291e';
   const flap=Math.sin(phase);
   // Glides interrupt the quicker beats. Each tip trails its wrist.
@@ -367,39 +410,55 @@ function bird(ctx,x,y,dir,airborne,phase,scale,pitch) {
       ctx.fill();
     }
   }
-  dot(ctx,ink,-.04,0,.69,.29,-.13);
-  dot(ctx,ink,.51,-.13-.27*(1-airborne),.24,.23);
-  if (airborne<.4) line(ctx,ink,.13,-.17,.09,-.18,.44,.1,.45);
+  dot(ctx,ink,-.04*face,0,.69,.29,-.13*face);
+  dot(ctx,ink,.51*face,-.13-(.25+.08*Math.sin(phase*.12))*(1-airborne),.24,.23);
+  if (airborne<.4) line(ctx,ink,.13,-.17*face,.09,-.18*face,.44,.1*face,.45);
   ctx.restore();
+}
+// Ease just the take-off and flare. A prolonged slow glide near the ends
+// would make the wingbeats look like hovering above a stationary branch.
+function flightTime(u) {
+  const r=.09;
+  return (u<r ? u*u/(2*r) : u>1-r ? 1-r-(1-u)**2/(2*r) : u-r/2)/(1-r);
 }
 function birds(ctx,v,dt) {
   for (const flock of flocks) {
     clearSky(ctx,v,flock);
     for (const flight of flock.flights) {
-      const [[ax,ay],[bx,by],lift,duration,rest,offset,n]=flight;
+      const [from,to,lift,duration,rest,offset]=flight;
+      const n=from.length, middle=Math.floor(n/2);
+      const [ax,ay]=from[middle], [bx,by]=to[middle];
       const half=duration+rest;
       const t=(v.t+offset+flight.delay)%(half*2);
       const wet=v.rain((ax+bx)/2,(ay+by)/2);
       // Even outside the frame a flight must finish before settling for rain.
-      const hold=t%half>duration+5 && t%half<half-2;
+      const hold=t%half>duration+5 && t%half<half-.15;
       if (wet>.12) flight.delay+=dt*(hold?-1:.33*wet);
-      if (v.x>bx+24 || v.x+v.w<ax-24 || v.y>Math.max(ay,by)+12 ||
-          v.y+v.h<Math.min(ay,by)-lift-20) continue;
+      if (v.x>bx+40 || v.x+v.w<ax-40 || v.y>Math.max(ay,by)+28 ||
+          v.y+v.h<Math.min(ay,by)-lift-40) continue;
       const breeze=v.wind((ax+bx)/2,(ay+by)/2);
       for (let i=0;i<n;i++) {
-        const seed=offset+i*2.4;
-        const at=(t-i*.24+half*2)%(half*2), dir=at<half ? 1 : -1;
-        const u=Math.min(1,(at%half)/duration);
-        const air=ease(Math.min(u,1-u)*10), arc=Math.sin(u*PI);
-        const p=dir>0 ? u : 1-u;
-        const s=i-(n-1)/2;
-        const x=mix(ax,bx,p)+s*2.8+arc*(breeze*3.4+Math.sin(seed)*2.9-dir*s*4.8);
-        const y=mix(ay,by,p)-arc*(lift+Math.cos(seed)*7+dir*6)
-           +Math.sin(seed)*1.25+air*1.8*Math.sin(v.t*1.73+seed);
-        if (!visible(v,x,y,5)) continue;
+        const seed=offset+i*2.4, lag=.32*i+.2*(1+Math.sin(seed));
+        const at=(t-lag+half*2)%(half*2), dir=at<half ? 1 : -1;
+        const elapsed=at%half, u=Math.min(1,elapsed/duration);
+        const air=ease(Math.min(u,1-u)*15), progress=flightTime(u);
+        const arc=Math.sin(progress*PI), p=dir>0 ? progress : 1-progress;
+        const [x0,y0]=from[i], [x1,y1]=to[i];
+        const support=p<.5 ? from[i] : to[i];
+        if (air<1 && !visible(v,...support,16)) continue;
+        const branch=air<1 && v.branchAt ? v.branchAt(...support) : null;
+        const height=lift+Math.cos(seed)*7+dir*6;
+        const scatter=breeze*3.4+Math.sin(seed)*3.4-dir*(i-middle)*3.5;
         const size=.87+.22*Math.sin(seed*1.68);
-        const pitch=air*.38*(dir*(by-ay)-PI*lift*Math.cos(PI*u))/(bx-ax);
-        bird(ctx,x,y,dir,air,seed+v.t*(17+1.5*Math.cos(seed)),size,Math.max(-.58,Math.min(.47,pitch)));
+        const x=mix(x0,x1,p)+arc*scatter+(1-air)*(branch?.dx||0);
+        const y=mix(y0,y1,p)-arc*height+air*1.5*Math.sin(v.t*1.73+seed)
+          +(1-air)*((branch?.dy||0)-size*.45);
+        if (!visible(v,x,y,5)) continue;
+        const pitch=air*.38*(dir*(y1-y0)-PI*height*Math.cos(PI*progress))/(x1-x0);
+        const turnAt=duration+rest*(.48+.32*Math.sin(seed));
+        const facing=1-2*ease((elapsed-turnAt)/.65);
+        bird(ctx,x,y,dir,air,seed+v.t*(17+1.5*Math.cos(seed)),size,
+          Math.max(-.58,Math.min(.47,pitch)),facing);
       }
     }
   }

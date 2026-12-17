@@ -1,9 +1,9 @@
 import * as THREE from 'three';
-import {createGroves} from './groves.js';
-import {ground, texture, W, H} from './atlas.js?v=2';
-import {smoke, rain} from './air.js';
-import {boats} from './boats.js';
-import {life} from './life.js';
+import {createGroves} from './groves.js?v=3';
+import {ground, texture} from './atlas.js?v=2';
+import {smoke, rain} from './air.js?v=3';
+import {boats} from './boats.js?v=3';
+import {life} from './life.js?v=3';
 
 // Under tension the silk is a damped membrane with a fixed border. Only
 // displacement is simulated. A flat mesh has exactly uniform sampling.
@@ -61,13 +61,13 @@ export function silk(stage, mobile, book) {
   stage.append(canvas);
   const camera=new THREE.PerspectiveCamera(34,1,.1,10);
   camera.position.z=.5/Math.tan(17*Math.PI/180);
-  const scene=new THREE.Scene(),groves=createGroves(THREE);
+  const scene=new THREE.Scene(),groves=createGroves(THREE,renderer);
   const actors=document.createElement('canvas');
   const ctx=actors.getContext('2d');
   const uniforms={
     paper:{value:null},marks:{value:null},paperBounds:{value:new THREE.Vector4()},
-    frame:{value:new THREE.Vector4()},clock:{value:0},living:{value:true},
-    weather:{value:new THREE.Vector4()},...groves.uniforms
+    frame:{value:new THREE.Vector4()},living:{value:true},
+    ...groves.uniforms
   };
   const cache=ground(THREE,book,uniforms);
   const material=new THREE.ShaderMaterial({
@@ -82,8 +82,7 @@ export function silk(stage, mobile, book) {
       }`,
     fragmentShader:`
       uniform sampler2D paper,marks;
-      uniform vec4 paperBounds,frame,weather;
-      uniform float clock;
+      uniform vec4 paperBounds,frame;
       uniform bool living;
       varying vec2 st;
       varying vec3 norm;
@@ -91,16 +90,10 @@ export function silk(stage, mobile, book) {
       vec4 sRGBTransferEOTF(vec4 c) {
         return vec4(mix(pow((c.rgb+.055)/1.055,vec3(2.4)),c.rgb/12.92,lessThanEqual(c.rgb,vec3(.04045))),c.a);
       }
-      float breeze(vec2 p) {
-        float w=.56*sin(.116*clock-p.x*.0021+.3)+.26*sin(clock*.72-p.x*.009+p.y*.005)
-          +.13*sin(clock*1.39-p.x*.024+p.y*.008)+.075*sin(clock*2.81+p.x*.045);
-        float wet=weather.w*smoothstep(0.,1.,(1.-length((p-weather.xy)*vec2(1.,.68))/weather.z)*1.78);
-        return clamp(w*(1.+.7*wet),-1.,1.);
-      }
       void main() {
         vec2 p=frame.xy+st*frame.zw;
         p=clamp(p,vec2(.6),vec2(16383.4,655.4));
-        vec4 c=living && p.y>272. ? vec4(groveColor(paper,paperBounds,p,clock,breeze(p)),1.)
+        vec4 c=living && p.y>272. ? vec4(groveColor(paper,paperBounds,p),1.)
             : texture2D(paper,(p-paperBounds.xy)/paperBounds.zw);
         vec4 ink=living?texture2D(marks,st):vec4(0.);
         vec3 n=normalize(norm);
@@ -150,10 +143,10 @@ export function silk(stage, mobile, book) {
     if (!living && !uniforms.living.value && !refresh && !changed && !moved &&
         bounds.x===view.x && bounds.y===view.y && bounds.z===view.w) return;
     bounds.set(view.x,view.y,view.w,view.h);
+    const separate=refresh || !uniforms.living.value;
     uniforms.living.value=living;
     if(living) {
-      uniforms.clock.value=view.t;
-      uniforms.weather.value.set(view.cloudX,view.valley[1],view.valley[2],view.wet);
+      groves.prepare(view,uniforms,separate);
       ctx.resetTransform();ctx.clearRect(0,0,actors.width,actors.height);
       ctx.setTransform(actors.width/view.w,0,0,actors.height/view.h,0,0);
       ctx.translate(-view.x,-view.y);

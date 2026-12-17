@@ -1,3 +1,5 @@
+import {protect} from './shelters.js?v=3';
+
 // Vegetation in the 16384 × 656 reference. From the opening across the river
 // to the inscriptions at the end: [crown x, crown y, radius, root y, root dx].
 // Bands of little trees share a support; the wind still travels through them.
@@ -136,7 +138,7 @@ const ridges = [
   [15558,444,25,454],[15383,323,38,333],[15305,438,25,448],
   [15204,441,23,458],[15179,439,13,454],[15021,431,20,442],
   [14950,466,20,477],[14921,468,17,487],[14751,420,13,433],
-  [14642,455,16,470],[14552,465,19,477],[13422,440,28,451],
+  [14636,445,16,451],[14552,465,19,477],[13422,440,28,451],
   [13387,447,22,459],[13328,433,29,444],[13285,427,33,438],
   [13241,455,30,467],[13169,462,22,473],[13129,461,24,475],
   [13080,350,11,357],[12924,341,18,354],[12779,389,25,398],
@@ -201,7 +203,7 @@ function flexField() {
       const row = v - 136 + (x < 8192 ? 0 : 192);
       for (let u = Math.floor((center - width) * .5); 2 * u + 1 < center + width; ++u) {
         const side = (2 * u + 1 - center) / width;
-        const support = 1 - ramp((side * side + lift * lift - .16) / .84);
+        const support = 1 - ramp((side * side + lift * lift - .38) / .62);
         if (!support) continue;
         const strength = support * flex * 255;
         const i = 4 * (row * 4096 + (u & 4095));
@@ -237,54 +239,184 @@ function flexField() {
   for (const [x, , , y, dx = 0] of [...banks, ...pines, ...willows, ...ridges]) {
     shelter(x+dx-2, y-2, x+dx+2, y+2, 6);
   }
+  protect(field);
   return field;
 }
 
-// Inverse sampling keeps the original ink, broken brush marks and silk
-// continuous through the silhouettes at all magnifications. Space and time
-// are in painting coordinates, independent of the camera and the cloth.
-const glsl = /* glsl */ `
+// Paper, ink and the bending weights are separate. The only texture
+// sampled at a moving coordinate is the detached ink.
+const fieldShader = /* glsl */ `
 uniform sampler2D groveMap;
-vec2 groveUV(vec2 p, float time, float wind) {
-  if (p.y < 272.0 || p.x < 768.0 || p.x > 16108.0) return p;
-  vec2 coord = vec2(fract(p.x / 8192.0),
-      0.5 * step(8192.0,p.x) + clamp((p.y - 272.0) / 768.0, .002, .498));
-  vec4 m = texture2D(groveMap, coord);
-  if (m.r + m.b == 0.0) return p;
-  float power = abs(wind);
-  float breath = .19 + .81 * power;
-  float sway = 3.54 * wind + breath * (
-      1.04 * sin(time * 1.31 - p.x * .019 + p.y * .008) +
-       .63 * sin(time * 1.93 - p.x * .041 - p.y * .013));
-  float bough = .54 * sin(time * 2.69 - p.x * .083 + p.y * .059);
-  float fan = .68 * sin(time * 2.36 - p.x * .129 - p.y * .092);
-  float tips = .18 * sin(time * 4.37 - p.x * .22 + p.y * .16);
-  return p - vec2(
-      m.r * sway + m.b * (1.32 * wind + fan * breath) + (m.g * bough + m.a * tips) * breath,
-      m.r * .14 * power + breath * (m.g * .43 * fan + m.a * tips - m.b * .36 * bough)
-  );
-}
-
-vec3 groveColor(sampler2D paperTex, vec4 bounds, vec2 p, float time, float wind) {
-  vec3 fixedColor = texture2D(paperTex, (p - bounds.xy) / bounds.zw).rgb;
-  vec2 warped = groveUV(p, time, wind);
-  if (all(equal(warped, p))) return fixedColor;
-  vec3 shifted = texture2D(paperTex, (warped - bounds.xy) / bounds.zw).rgb;
-  // Use the union of the two silhouettes to vacate the original brush
-  // stroke completely. Leave fine silk grain and mineral washes fixed.
-  const vec3 luma = vec3(.27, .63, .10);
-  float ink = 1.0 - smoothstep(.261, .332, min(dot(fixedColor,luma), dot(shifted,luma)));
-  float willow = max(fixedColor.g - max(fixedColor.r,fixedColor.b),
-                     shifted.g - max(shifted.r,shifted.b));
-  float variation = length(fixedColor - shifted);
-  float pigment = max(smoothstep(.025, .071, variation), smoothstep(.008, .046, willow));
-  return mix(fixedColor, shifted, max(ink,pigment));
+vec4 flexAt(vec2 p) {
+  if (p.y < 272.0 || p.x < 768.0 || p.x > 16108.0) return vec4(0.);
+  return texture2D(groveMap, vec2(fract(p.x/8192.),
+      .5*step(8192.,p.x) + clamp((p.y-272.)/768., .002, .498)));
 }
 `;
 
-export function createGroves(THREE) {
-  const map = new THREE.DataTexture(flexField(), 4096, 384, THREE.RGBAFormat);
-  map.minFilter = map.magFilter = THREE.LinearFilter;
-  map.needsUpdate = true;
-  return { uniforms: { groveMap: { value: map } }, glsl };
+// Extract two textures at the scan's resolution. The first is the still
+// painting with a local wash under each stroke. The second has just the
+// branches and leaves, premultiplied to keep their thin edges continuous.
+const isolate = /* glsl */ `
+${fieldShader}
+uniform sampler2D paper;
+uniform vec4 paperBounds;
+varying vec2 coord;
+layout(location=0) out vec4 base;
+layout(location=1) out vec4 brush;
+float value(vec3 c) {return dot(c,vec3(.28,.61,.11));}
+vec3 tap(vec2 delta) {return texture2D(paper,coord+delta/paperBounds.zw).rgb;}
+// Opposite samples across a stroke agree on the paper under it. Prefer
+// pairs with two light ends to avoid pulling in a dark adjacent branch.
+void across(vec2 d, inout vec3 wash, inout float weight) {
+  vec3 a=tap(d), b=tap(-d);
+  float w=pow(max(.1,min(value(a),value(b))),6.);
+  wash+=(a+b)*(.5*w);
+  weight+=w;
+}
+void main() {
+  vec4 m=flexAt(paperBounds.xy+coord*paperBounds.zw);
+  vec3 c=tap(vec2(0.));
+  base=vec4(c,1.);
+  brush=vec4(0.);
+  if(m.r+m.b<.002 || value(c)>.61) return;
+  vec3 h=.5*(tap(vec2(.43,0))+tap(vec2(-.43,0)));
+  vec3 v=.5*(tap(vec2(0,.43))+tap(vec2(0,-.43)));
+  vec3 stroke=.34*h+.36*v+.30*c;
+  float light=value(stroke);
+  // A silk fibre usually continues horizontally and a painted branch
+  // stays dark over a wider area. Keep the blue mineral wash anchored.
+  if(stroke.b>stroke.g+.01 && light>.19) return;
+  float core=min(light,min(value(h),value(v)));
+  float black=1.-smoothstep(.19,.296,core);
+  float green=stroke.g-max(stroke.r,stroke.b);
+  float leaf=smoothstep(.044,.089,green)*smoothstep(.006,.045,m.b);
+  if(black+leaf==0.) return;
+  vec3 wash=vec3(0.);
+  float weight=0.;
+  across(vec2(1.7,.2),wash,weight);
+  across(vec2(.34,1.8),wash,weight);
+  across(vec2(2.5,1.9),wash,weight);
+  across(vec2(2.2,-2.),wash,weight);
+  across(vec2(3.6,0),wash,weight);
+  across(vec2(.62,4.1),wash,weight);
+  across(vec2(5.1,-1.4),wash,weight);
+  across(vec2(4.3,3.9),wash,weight);
+  wash/=weight;
+  float line=value(.5*(tap(vec2(2.1,0))+tap(vec2(-2.1,0))));
+  float evidence=max(.29-light,mix(value(wash),line,.35)-core);
+  float dark=black*smoothstep(.032,.089,evidence);
+  float horizontal=smoothstep(.015,.056,value(v-h))*(1.-smoothstep(.01,.055,line-core));
+  dark*=1.-horizontal*smoothstep(.18,.25,core);
+  dark*=1.-smoothstep(.265,.301,light);
+  leaf*=smoothstep(.025,.06,length(stroke-wash));
+  float matte=max(dark,leaf)*smoothstep(.003,.033,m.r+m.b);
+  if(matte<.012) return;
+  // Let the fine texture show through thin ink. Opaque strokes cover it
+  // completely, including the fibres newly crossed by a moving branch.
+  vec3 ground=mix(c,wash,matte);
+  vec3 coverage=1.-c/max(ground,vec3(.001));
+  float alpha=clamp(max(matte*.90,max(coverage.r,max(coverage.g,coverage.b))),0.,1.);
+  base=vec4(ground,1.);
+  brush=vec4(max(vec3(0.),c-ground*(1.-alpha)),alpha);
+}
+`;
+
+const glsl = /* glsl */ `
+${fieldShader}
+uniform sampler2D background, canopy, response;
+uniform float windOrigin;
+vec3 groveColor(sampler2D paperTex, vec4 bounds, vec2 p) {
+  vec2 uv=(p-bounds.xy)/bounds.zw;
+  vec3 original=texture2D(paperTex,uv).rgb;
+  vec4 m=flexAt(p);
+  if(m.r+m.b<.002) return original;
+  float col=(p.x-windOrigin)/8.;
+  vec4 force=mix(texelFetch(response,ivec2(int(col),0),0),
+                 texelFetch(response,ivec2(int(col)+1,0),0),fract(col));
+  float dx=dot(m,force);
+  vec2 offset=vec2(dx,.018*dx*dx);
+  vec3 ground=texture2D(background,uv).rgb;
+  vec4 moving=texture2D(canopy,uv-offset/bounds.zw);
+  return ground*(1.-moving.a)+moving.rgb;
+}
+`;
+
+// A branch has inertia. Integrate the same wind history for every tree in
+// the row, with a longer delay for the trailing tips of hanging willows.
+// All four weights are non-negative, including through a lull.
+function responseAt(view,x,table,i) {
+  const {wind,t}=view;
+  const a=wind(x,500), b=wind(x,500,t-.14);
+  const c=wind(x,500,t-.32), d=wind(x,500,t-.53);
+  table[i]   = 2.7*(a*.16+b*.48+c*.27+d*.09);
+  table[i+1] = .38*(a*.42+b*.58);
+  table[i+2] = 1.6*(b*.13+c*.52+d*.35);
+  table[i+3] = .18*a;
+}
+
+export function createGroves(THREE,renderer) {
+  // On WebGL 1 retain the still painting and the canvas actors.
+  if(!renderer.capabilities.isWebGL2) return {
+    uniforms:{},prepare(){},
+    glsl:`vec3 groveColor(sampler2D tex,vec4 b,vec2 p) {
+      return texture2D(tex,(p-b.xy)/b.zw).rgb;
+    }`
+  };
+  const field=flexField();
+  const map=new THREE.DataTexture(field,4096,384,THREE.RGBAFormat);
+  map.minFilter=map.magFilter=THREE.LinearFilter;
+  map.needsUpdate=true;
+  const layer=new THREE.WebGLMultipleRenderTargets(1,1,2,{depthBuffer:false,stencilBuffer:false});
+  const lens=new THREE.Camera(), pass=new THREE.Scene();
+  const extract=new THREE.ShaderMaterial({
+    uniforms:{groveMap:{value:map},paper:{value:null},paperBounds:{value:null}},
+    vertexShader:`varying vec2 coord;
+      void main(){coord=uv;gl_Position=vec4(position.xy,0.,1.);}`,
+    glslVersion:THREE.GLSL3,fragmentShader:isolate,blending:THREE.NoBlending,depthTest:false,depthWrite:false
+  });
+  const quad=new THREE.Mesh(new THREE.PlaneGeometry(2,2),extract);
+  quad.frustumCulled=false;
+  pass.add(quad);
+  // A view spans at most 1870 source pixels. Grid points stay locked to
+  // the painting as the visitor pans or zooms.
+  const table=new Float32Array(256*4);
+  const response=new THREE.DataTexture(table,256,1,THREE.RGBAFormat,THREE.FloatType);
+  const uniforms={groveMap:{value:map},background:{value:layer.texture[0]},canopy:{value:layer.texture[1]},
+                  response:{value:response},windOrigin:{value:0}};
+
+  // Match both bilinear samplers for birds that rest on a moving twig.
+  function branchAt(x,y) {
+    const u=(x%8192)*.5-.5, v=(x<8192?0:192)+(y-272)*.5-.5;
+    const col=(x-uniforms.windOrigin.value)/8;
+    if(col<0 || col>=255 || y<273 || y>655) return {dx:0,dy:0};
+    const i=(Math.floor(v)*4096+Math.floor(u))*4;
+    const fx=u%1,fy=v%1;
+    let dx=0;
+    for(let k=0;k<4;k++) {
+      const j=i+k, f=4*Math.floor(col)+k;
+      const weight=((1-fx)*field[j]+fx*field[j+4])*(1-fy)
+                  +((1-fx)*field[j+16384]+fx*field[j+16388])*fy;
+      dx+=weight/255*(table[f]+(table[f+4]-table[f])*(col%1));
+    }
+    return {dx,dy:.018*dx*dx};
+  }
+
+  function prepare(view,scan,refresh) {
+    if(refresh) {
+      const {width,height}=scan.paper.value.image;
+      layer.setSize(width,height);
+      extract.uniforms.paper.value=scan.paper.value;
+      extract.uniforms.paperBounds.value=scan.paperBounds.value;
+      renderer.setRenderTarget(layer);
+      renderer.render(pass,lens);
+      renderer.setRenderTarget(null);
+    }
+    const x0=8*Math.floor(view.x/8)-16;
+    uniforms.windOrigin.value=x0;
+    for(let i=0;i<256;i++) responseAt(view,x0+8*i,table,i*4);
+    response.needsUpdate=true;
+    view.branchAt=branchAt;
+  }
+  return {uniforms,glsl,prepare};
 }

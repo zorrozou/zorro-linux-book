@@ -14,8 +14,17 @@ const hearths = [
 const {sin,cos,exp,abs,floor,max,min}=Math;
 const smooth=u=>(u=min(1,max(0,u)),u*u*(3-2*u));
 const hash=i=>{const n=sin(i*712.862+19.1)*46925.32;return n-floor(n)};
-const gust=(x,y,t)=>.56*sin(.116*t-x*.0021+.3)+.26*sin(t*.72-x*.009+y*.005)
-    +.13*sin(t*1.39-x*.024+y*.008)+.075*sin(t*2.81+x*.045);
+// One pressure front crosses a stand. Both pulses travel downwind. The
+// direction changes through calm, so the two trains never oppose each other.
+function gust(x,t) {
+  const bearing=sin(.101*t+.66+.24*sin(.071*t));
+  const direction=bearing<0?-1:1;
+  const u=t-direction*x/310;
+  const pulse=.5+.5*cos(.93*u+.37*sin(.49*u));
+  const swell=.5+.5*cos(.43*u+1.2);
+  return direction*smooth(abs(bearing)*1.65)*(.085+.64*pulse*pulse+.26*swell);
+}
+
 const visible=(v,x,y,m)=> x>v.x-m && x<v.x+v.w+m && y>v.y-m && y<v.y+v.h+m;
 
 // A rising plume is a history of wind, not a flag pivoting about the roof.
@@ -36,13 +45,14 @@ function smoke(ctx,v) {
     const pixels=pigment.data;
     pixels.fill(0);
     const f=t*.92+x*2.17;
-    for(let j=0;j<N;j++) {
+    let trail=0;
+    for(let j=N-1;j>=0;j--) {
       const z=(N-j-.5)/N, age=z*7.2, born=at-age;
+      trail+=v.wind(x,y,t-age)/N;
       if (born<0 || born>duration) continue;
       const fade=smooth(born/4)*smooth((duration-born)/7)*smooth(z*20)*smooth((1-z)*1.45);
-      const wind=(gust(x,y,t-age*.48)+gust(x,y,t-age)*.4)*.52*(1+.5*rain);
       const bend=sin(f-z*8.7)*.054 + cos(f*1.74-z*16)*.023;
-      const center=N*(.5+z*(tilt*.4+wind*.77+bend));
+      const center=N*(.5+trail*.37+z*(tilt*.18+bend*.66));
       const radius=1.75+z*(10+2.3*sin(f-z*9))+z*z*11;
       const eddy=sin(z*13-f*1.22)*radius*.75;
       const density=60*strength*fade*(1-.52*z)*(.87+.13*sin(f*2.4-z*22));
@@ -72,19 +82,30 @@ const valleys=[
 ];
 export function climate(v) {
   let next=105, start=-1000, duration=0, site=valleys[0], n=0;
-  v.rain=(x,y)=>v.wet*smooth((1-Math.hypot(x-v.cloudX,(y-site[1])*.68)/site[2])*1.78);
-  v.wind=(x,y)=>min(1,max(-1,gust(x,y,v.t)*(1+v.rain(x,y)*.7)));
+  let cloudSpeed=0;
+  const center=elapsed=>site[0]+(elapsed-duration*.5)*cloudSpeed;
+  function shower(x,y,t) {
+    const age=t-start;
+    if (age<=0 || age>=duration) return 0;
+    return smooth(age/8)*smooth((duration-age)/9)*
+      smooth((1-Math.hypot(x-center(age),(y-site[1])*.68)/site[2])*1.78);
+  }
+  v.rain=(x,y)=>shower(x,y,v.t);
+  v.wind=(x,y,t=v.t)=>min(1,max(-1,gust(x,t)*(1+shower(x,y,t)*.5)));
   return function update() {
-    if(v.t>=next) {
+    while(v.t>=next) {
       const target=v.x+v.w*(.38+.24*hash(n+1));
       site=valleys.reduce((a,b)=>abs(a[0]-target)<abs(b[0]-target)?a:b);
       start=next;
       duration=26+hash(++n)*18;
       next=start+duration+90+hash(n*2.2)*150;
+      cloudSpeed=0;
+      // Slow advection aloft follows the prevailing wind through this shower.
+      for(let j=0;j<12;j++) cloudSpeed+=gust(site[0],start+duration*(j+.5)/12)*.35;
     }
     const elapsed=v.t-start;
     v.wet=smooth(elapsed/8)*smooth((duration-elapsed)/9);
-    v.cloudX=site[0]+min(48,max(-48,(elapsed-duration*.5)*2.3));
+    v.cloudX=center(max(0,min(elapsed,duration)));
     v.valley=site;
   };
 }
@@ -104,16 +125,25 @@ function rain(ctx,v) {
   ctx.restore();
   ctx.save();
   ctx.strokeStyle='#d8dbcd';
-  const drift=v.wind(cx,cy)*.14;
+  // Integrate horizontal velocity along each fall. Use the same samples
+  // for the tangent of the brush stroke. The stroke and drop now coincide.
+  const step=.125, drift=new Float32Array(50), travel=new Float32Array(50);
+  for(let i=0;i<drift.length;i++) {
+    drift[i]=.125*v.wind(cx,cy,t-i*step);
+    if(i) travel[i]=travel[i-1]+.5*step*(drift[i]+drift[i-1]);
+  }
   ctx.lineCap='round';
   for(let i=0;i<1390;i++) {
     const a=hash(i+44), span=3.8+a*7.2;
-    const y=(hash(i+113)*790+t*(135+110*a))%790-27;
-    const x=cx+r*(hash(i*5.3)-.5)*2+(y-cy)*.05*gust(cx,cy,t-y/(135+110*a));
+    const speed=135+110*a;
+    const y=(hash(i+113)*790+t*speed)%790-27;
+    const age=(y+27)/speed, j=floor(age/step), dt=age-j*step;
+    const flow=travel[j]+dt*(drift[j]+.5*dt/step*(drift[j+1]-drift[j]));
+    const x=cx+(r+95)*(hash(i*5.3)-.5)*2+speed*flow;
     if(!visible(v,x,y,20)) continue;
     const alpha=v.rain(x,y)*smooth((y-105)/180);
     if(alpha<.03) continue;
-    const slant=span*(drift+.027*sin(i));
+    const slant=span*drift[0];
     const softness=1/(1+max(0,v.zoom-2)*.12);
     ctx.globalAlpha=alpha*(.07+.15*a)*softness;
     ctx.lineWidth=.16+a*.19;

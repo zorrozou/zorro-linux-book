@@ -13,6 +13,12 @@
 
 船只、行旅、栖鸟的路线与烟雨变化为艺术演绎。船只离开后的水面从相邻笔触取样，行人、鸟群及树木随风的幅度均依画中比例设计。
 
+## 风动分层
+
+在 WebGL 2 设备上，底图更新时会按当前扫描分辨率生成两张纹理。一张保持绢面、山水、建筑和树根静止，并从笔触两侧估算枝叶后方的底色。另一张单独存放带透明度的树木笔触。动画只改变枝叶层的采样位置。原图未存储被树木覆盖的内容，补出的底色属于估算。WebGL 1 保留静态树林与其他画中动景。
+
+树冠与根部坐标在 `groves.js`，沿着建筑、岸线和裸露水纹描出的固定区在 `shelters.js`。`air.js` 统一提供随时间传播的阵风。树梢先后承风，柳条另有滞后。落枝的鸟读取同一枝条位移，炊烟按烟气升起后的风力累积偏移。
+
 ## 重新生成切片
 
 网页可直接使用已有切片。重建只需要在独立工作目录操作，母图和中间文件不入库。使用 Node、sharp、C++17、libwebp、libpng。将下列命令中的 ART 设置为本目录绝对路径，源图依次命名为 scroll.jpg、wang.png。
@@ -37,4 +43,5 @@ cp -R fine "$ART/../../static/qianli-cloth/assets/"
 ```sh
 node artwork/qianli/test.cjs http://127.0.0.1:8692/qianli-cloth/
 WEBKIT=1 node artwork/qianli/test.cjs http://127.0.0.1:8692/qianli-cloth/
+node artwork/qianli/wind-test.cjs http://127.0.0.1:8692/qianli-cloth/
 ```
