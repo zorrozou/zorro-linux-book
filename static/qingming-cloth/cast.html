@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>汴河百态 · 清明上河图 · 视差手记</title>
+<link rel="stylesheet" href="/home-orbit/type/han-v1.css">
+<link rel="stylesheet" href="/collection-ui/collection.css?v=scroll1">
+<style>
+body{margin:0;background:#ede7db;color:#30241c}
+body,button{font-family:var(--serif)}
+header{background:#281f19;color:#f7eedd}
+nav,main{width:min(1130px,92%);margin:auto}
+nav,.actions,.modes,.label,.bar{display:flex;align-items:center;gap:1em;justify-content:space-between}
+nav{min-height:58px;font-size:15px}
+main{padding:2.2rem 0 3rem}
+h1,h2{font-weight:500;letter-spacing:.1em;margin:0}
+h1{font-size:clamp(28px,4vw,46px)}
+h2{font-size:clamp(21px,2.6vw,31px)}
+p{line-height:1.8}
+small,#stats,.count,select,input,footer,.modes{font:14px/1.65 var(--sans);color:#725339}
+.bar{padding-bottom:1em;border-bottom:1px solid #cabca8;align-items:baseline}
+.content{display:grid;grid-template-columns:minmax(0,1fr) minmax(16em,29%);gap:2.1rem;margin-top:1.65rem}
+#study{background:#382d24;position:relative;width:100%;aspect-ratio:1.85;overflow:hidden;display:grid;place-items:center}
+#study canvas{display:block;width:100%!important;height:100%!important;position:absolute;inset:0}
+#ring{position:absolute;border:1px solid #fff5cf;border-radius:100%;box-shadow:0 0 0 1px #643b21a6;transform:translate(-50%,-50%);aspect-ratio:1;pointer-events:none;z-index:1}
+button,select,input{color:inherit;padding:.51em .68em;cursor:pointer;background:none;border:1px solid #bbaa93;border-radius:2px;line-height:1.4;font-size:15px}
+input{cursor:text}
+button:focus-visible,[role=listbox]:focus-visible{outline:2px solid #924d34}
+button:hover{background:#e6dccb}
+.label{margin:1.25rem 0 .55rem}
+#story{font-size:clamp(17px,1.65vw,21px);margin:0 0 .6em;min-height:3.6em}
+.actions{justify-content:flex-start;gap:.6em;flex-wrap:wrap}
+[aria-pressed=true]{color:#f2e8da;background:#684730!important;border-color:#684730}
+.filters{display:grid;gap:.55em;grid-template-columns:auto 1fr}
+input,select{min-width:0;width:100%;box-sizing:border-box}
+.count{padding:.6em 0}
+#list{overflow:auto;height:clamp(315px,54vh,533px);scrollbar-color:#b8a284 transparent}
+#list button{display:flex;align-items:baseline;gap:.85em;text-align:left;line-height:1.66;width:100%;padding:.6em .4em;border:none;border-bottom:1px solid #d6cbb8;font-size:16px}
+#list button:first-child{border-top:1px solid #d6cbb8}
+#list button[aria-current=true]{background:#e1d4bf;color:#7e361e}
+#list span{font:13px var(--sans);color:#835641;font-variant-numeric:tabular-nums}
+footer{border-top:1px solid #cabca8;margin-top:1.6rem;padding-top:1em}
+#status{color:#fcf7e3}
+@media(max-width:760px){
+  .content{grid-template-columns:1fr;gap:1.2rem;margin-top:1rem}
+  main{padding-top:1.1rem}
+  .bar{display:block;padding-bottom:.66em}
+  #stats{margin-top:.2em}
+  #list{height:210px}
+  #study{aspect-ratio:1.45}
+  .label{margin:.85em 0 .42em;flex-wrap:wrap;gap:.28em}
+  #story{margin-bottom:.45em}
+  .actions{gap:.45em}.actions button{font-size:14px}
+  .actions button:last-child{margin-right:0}
+}
+</style>
+<script type="importmap">{"imports":{"three":"/collection-ui/vendor/three.module.min.js"}}</script>
+</head>
+<body>
+<header><nav><a href="./">← 返回画卷</a><a href="./notes.html">解说与画记</a></nav></header>
+<main>
+<div class="bar"><h1>汴河百态</h1><div id="stats"></div></div>
+<div class="content">
+<section>
+<div id="study" role="img" aria-label="画中局部"><span id="status">正在铺展画卷…</span><i id="ring" hidden></i></div>
+<div aria-live="polite">
+<div class="label"><h2 id="role"></h2><small id="which"></small></div>
+<p id="story"></p>
+</div>
+<div class="actions">
+<button id="prev" aria-label="上一处">上一处</button>
+<button id="next" aria-label="下一处">下一处</button>
+<button id="compare" aria-pressed="false" title="原画上的细圈标出登记位置">原画定位</button>
+<button id="freeze" aria-pressed="false">定格</button>
+</div>
+</section>
+<aside>
+<div class="filters">
+<select id="kind" aria-label="按类别查找"><option value="">全部</option><option>人物</option><option>动物</option><option>舟船</option><option>草木</option><option>留静</option></select>
+<input type="search" id="term" aria-label="查找角色或动作" placeholder="找挑夫、骆驼、柳梢…">
+</div>
+<div id="count" class="count" aria-live="polite"></div>
+<div id="list" aria-label="画中景物"></div>
+</aside>
+</div>
+<footer>从右向左依画心原位编次。选择「原画定位」可按细圈找回人物原来的位置，行舟和驮队会走出圈外。可辨的局部各有动作，遇到遮挡，只剩衣角或轮廓难辨的地方会保留原笔。名称和动作是据画面设计的演绎，统计只对应本次标注。草木按相邻枝丛合记。</footer>
+</main>
+<script type="module" src="./study.js"></script>
+</body></html>
