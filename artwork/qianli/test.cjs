@@ -8,6 +8,7 @@ async function check(browser,mobile){
     deviceScaleFactor:mobile?2:1,hasTouch:mobile,isMobile:mobile,reducedMotion:'reduce'});
   page.on('pageerror',e=>errors.push(e.message));
   page.on('console',m=>{if(/Shader Error|WebGL: INVALID/.test(m.text()))errors.push(m.text())});
+  await page.addInitScript(()=>localStorage.setItem('qianli-cloth:premiere:v1:complete','1'));
   await page.goto(base,{waitUntil:'domcontentloaded'});
   const stage=page.locator('#stage'), canvas=stage.locator('canvas');
   const slide=page.locator('#scroll-position'), play=page.locator('#play-scroll');

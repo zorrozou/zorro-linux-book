@@ -15,15 +15,25 @@
   <meta property="og:site_name" content="视差手记">
   <link rel="stylesheet" href="/home-orbit/type/han-v1.css">
   <link rel="stylesheet" href="/collection-ui/collection.css?v=scroll1">
-  <link rel="stylesheet" href="./scroll.css?v=4">
+  <link rel="stylesheet" href="./scroll.css?v=5">
+  <script>
+    // Keep navigation out of the first paint, including a slow module fetch.
+    const key = 'qianli-cloth:premiere:v1:complete';
+    const seen = name => {try { return window[name].getItem(key) === '1' } catch { return false }};
+    if (!seen('localStorage') && !seen('sessionStorage')) document.documentElement.classList.add('premiere');
+  </script>
   <script type="importmap">{"imports":{"three":"/collection-ui/vendor/three.module.min.js"}}</script>
 </head>
 <body class="viewer" data-aspect="24.983750" data-format="handscroll">
 <header class="mast"><div class="mast-inner"><a class="signature" href="/"><i lang="en">Parallax</i><span>视差手记</span></a><nav aria-label="画展导航"><a href="/paintings/">画展目录</a><a href="/xishan-cloth/">下一幅 <span aria-hidden="true">→</span></a></nav></div></header>
 <main class="exhibition">
   <header class="work-head"><div><p class="kicker">绢本之上 · 北宋 / 王希孟</p><h1>千里江山图</h1></div>
-    <div class="links"><a class="wiki" target="_blank" rel="noopener noreferrer" href="https://zh.wikipedia.org/wiki/%E5%8D%83%E9%87%8C%E6%B1%9F%E5%B1%B1%E5%9B%BE">关于此画 ↗</a>
+    <div class="links">
+      <button id="replay" type="button" hidden>重温导览</button>
+      <a href="./notes.html">解说与题跋</a>
+      <a class="wiki" target="_blank" rel="noopener noreferrer" href="https://zh.wikipedia.org/wiki/%E5%8D%83%E9%87%8C%E6%B1%9F%E5%B1%B1%E5%9B%BE">关于此画 ↗</a>
       <a class="full-image" href="./assets/painting.jpg" target="_blank" rel="noopener">看原图 ↗</a></div></header>
+  <div class="film-title"><h1>千里江山图</h1><span id="chapter">北宋　王希孟</span></div>
   <div id="stage" aria-label="千里江山图展台" role="region">
     <img class="fallback" src="./assets/painting_mobile.jpg" alt="千里江山图全图">
     <span id="loading" role="status" hidden>正在铺展画卷…</span>
@@ -63,9 +73,23 @@
       </div>
     </div>
   </footer>
+  <div class="film-text">
+    <p id="speech"></p>
+    <div class="film-progress" aria-hidden="true"><i></i></div>
+  </div>
 </main>
+<div id="concert" hidden>
+  <p id="concert-status" role="status"></p>
+  <button type="button" id="begin">开始观展</button>
+</div>
+<audio id="soundtrack" preload="none" hidden></audio>
 <script type="module">
   const fallback = () => {
+    document.documentElement.classList.remove('premiere');
+    document.getElementById('concert').hidden = true;
+    document.getElementById('replay').hidden = true;
+    document.getElementById('stage').inert = false;
+    document.getElementById('stage').style.opacity = '';
     document.getElementById('stage').classList.remove('interactive');
     document.querySelector('.pan-tools').hidden = true;
     document.getElementById('loading').hidden = true;
@@ -75,6 +99,6 @@
   };
   window.addEventListener('art-unavailable', fallback);
   document.getElementById('loading').hidden = false;
-  import('./scroll.js?v=4').then(m => m.openScroll()).catch(e => {console.error(e);fallback()});
+  import('./scroll.js?v=5').then(m => m.openScroll()).catch(e => {console.error(e);window.dispatchEvent(new Event('art-unavailable'))});
 </script>
 </body></html>

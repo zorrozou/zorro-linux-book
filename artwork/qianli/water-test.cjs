@@ -20,6 +20,7 @@ const url=process.argv[2]||process.env.URL||'http://127.0.0.1:8692/qianli-cloth/
         .replace('return {request,source,','return {request,source,get loaded(){return fineOpacity===1},');
       await route.fulfill({response,body});
     });
+    await page.addInitScript(()=>localStorage.setItem('qianli-cloth:premiere:v1:complete','1'));
     await page.goto(url,{waitUntil:'domcontentloaded'});
     await page.waitForFunction(()=>window.test);
     assert.equal(omitted,4,'Could not isolate the background shader');

@@ -1,6 +1,18 @@
 # 千里江山图互动长卷
 
-展台独立于其他画展。所有景物坐标以网站的 16384 × 656 原图左上角为原点。点击「画中生趣」可退回无补绘、无风动、无天气的静态画面。启用系统的减少动态效果时，初始状态同时关闭展卷与景物动画。
+展台独立于其他画展。所有景物坐标以网站的 16384 × 656 原图左上角为原点。点击「画中生趣」可退回无补绘、无风动、无天气的静态画面。启用系统的减少动态效果时，首映按定帧切换，之后的互动模式默认关闭自动展卷与景物动画。
+
+## 首次有声导览
+
+首映时长 544.77 秒。新浏览器首次打开时先放映。浏览器限制有声自动播放时用「开始观展」解锁声音。切至后台会同步暂停。只有音轨自然结束才写入本机的 `qianli-cloth:premiere:v1:complete` 标记。存储不可用时尝试会话存储。重载未完成的展映会从头开始。回访可用「重温导览」完整重播。
+
+`program.js` 保存九章、38 段旁白和分句字幕的秒数。`premiere.js` 的镜头使用相对于各段旁白的秒数和原图坐标。画面、景物时钟和字幕都取自同一条 MP3 的播放位置。首映采用定时阵雨。普通展卷仍使用原来的天气与寻景逻辑。WebGL 不可用时，二维画布保留镜头、原画、烟雨和缩放。
+
+普通话旁白由本地 Qwen3-TTS 生成，音色来自文字设计。解说与参考资料见 `static/qianli-cloth/notes.html`。配乐《山水入弦》使用 NumPy 和 SciPy 合成，SoundFile 输出 32 kHz 立体声。下面的命令根据九章的起点及结束时间重建混音前的配乐 `strings.wav`。
+
+```sh
+python3 artwork/qianli/score.py 0 60.36 114.875 186.475 244.272 287.0 371.83 445.665 532.124 544.77
+```
 
 ## 数字底本
 
@@ -46,7 +58,7 @@ cp -R fine "$ART/../../static/qianli-cloth/assets/"
 
 ## 验证
 
-在仓库根目录用本地 HTTP 服务托管 static。安装 Playwright 及对应浏览器后运行下列测试。修改船、树、人物或遮挡后，再用 1、2、4、8 倍检查屋脊、桥栏、柳树、河岸及切片边界。
+在仓库根目录用本地 HTTP 服务托管 static。服务器需将 MP3 作为 audio/mpeg 返回并支持分段请求。安装 Playwright 及对应浏览器后运行下列测试。修改船、树、人物或遮挡后，再用 1、2、4、8 倍检查屋脊、桥栏、柳树、河岸及切片边界。
 
 ```sh
 node artwork/qianli/test.cjs http://127.0.0.1:8692/qianli-cloth/
@@ -54,4 +66,6 @@ WEBKIT=1 node artwork/qianli/test.cjs http://127.0.0.1:8692/qianli-cloth/
 node artwork/qianli/wind-test.cjs http://127.0.0.1:8692/qianli-cloth/
 node artwork/qianli/water-test.cjs http://127.0.0.1:8692/qianli-cloth/
 node artwork/qianli/tour-test.cjs http://127.0.0.1:8692/qianli-cloth/
+node artwork/qianli/premiere-test.cjs http://127.0.0.1:8692/qianli-cloth/
+WEBKIT=1 node artwork/qianli/premiere-test.cjs http://127.0.0.1:8692/qianli-cloth/
 ```

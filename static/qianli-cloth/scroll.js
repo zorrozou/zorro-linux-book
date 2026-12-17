@@ -1,8 +1,10 @@
-import {tour} from './tour.js?v=4';
+import {tour} from './tour.js?v=5';
 import {vesselAt} from './boats.js?v=4';
 import {atlas,W,H} from './atlas.js?v=4';
-import {climate} from './air.js?v=4';
-import {silk} from './silk.js?v=4';
+import {climate} from './air.js?v=5';
+import {premiere} from './premiere.js?v=1';
+import {takes} from './program.js?v=1';
+import {silk,paperView} from './silk.js?v=5';
 
 const byId=id=>document.getElementById(id);
 const clamp=(x,lo,hi)=>Math.max(lo,Math.min(x,hi));
@@ -18,9 +20,20 @@ export async function openScroll() {
   const motion=matchMedia('(prefers-reduced-motion: reduce)');
   const mobile=matchMedia('(pointer:coarse)').matches||innerWidth<760;
   const book=await atlas(mobile);
-  const display=silk(stage,mobile,book);
+  let display;
+  function flat() {
+    touch.hidden=true;
+    animate.textContent='烟雨';
+    display=paperView(stage,book);
+  }
+  try {
+    display=silk(stage,mobile,book,()=>{
+      try {flat();points.clear();stopPull();resize();hint()}
+      catch {window.dispatchEvent(new Event('art-unavailable'))}
+    });
+  } catch {flat()}
   const view={x:W,y:0,w:0,h:H,t:0,zoom:1,source:book.source};
-  const climateStep=climate(view);
+  let film, climateStep=climate(view);
   let aspect=2.6, auto, living, panTo, previous=0, played=false;
   const camera=tour(view,book,(zoom,x,y)=>focus(zoom,mid,{x,y}));
   panorama.ariaPressed=String(motion.matches);
@@ -46,7 +59,7 @@ export async function openScroll() {
   function hint() {
     const near=view.zoom>1;
     const label=Number(view.zoom.toFixed(1))+'×';
-    const key=label+near+(view.zoom>=8)+touch.ariaPressed;
+    const key=label+near+(view.zoom>=8)+touch.ariaPressed+display.flat;
     if(lastHint===key) return;
     lastHint=key;
     touch.disabled=near;
@@ -55,7 +68,7 @@ export async function openScroll() {
     reset.textContent=label;
     reset.setAttribute('aria-label','当前 '+reset.textContent+'，恢复原倍率');
     document.querySelector('.mouse-hint').textContent=near
-      ? '滚轮缩放，拖动细看，按 Esc 复位。':'滚动展卷，双击放大，拖拽绢面。';
+      ? '滚轮缩放，拖动细看，按 Esc 复位。':display.flat?'拖动展卷，双击放大。':'滚动展卷，双击放大，拖拽绢面。';
     document.querySelector('.touch-hint').textContent=near
       ? '单指移动，双指缩放，点倍率复位。':touch.ariaPressed==='true'
         ? '拖动感受绢面回弹，再点「拖拽绢面」可展卷。':'左右滑动展卷，双指或双击放大。';
@@ -106,7 +119,7 @@ export async function openScroll() {
     grip={mode:'pinch',zoom:view.zoom,distance:Math.max(.01,dist(a,b)),anchor:at(m)};
   }
   stage.addEventListener('pointerdown',e=>{
-    if (e.button!==0 || points.size>=2) return;
+    if (film?.active || e.button!==0 || points.size>=2) return;
     const p=local(e);
     autoScroll(false);
     stage.setPointerCapture(e.pointerId);
@@ -114,7 +127,7 @@ export async function openScroll() {
     if(points.size===2) {pinch();return}
     const finger=e.pointerType==='touch';
     tap={x:e.clientX,y:e.clientY,when:e.timeStamp};
-    begin(p,view.zoom>1 || (finger && touch.ariaPressed!=='true')?'pan':'cloth');
+    begin(p,display.flat || view.zoom>1 || (finger && touch.ariaPressed!=='true')?'pan':'cloth');
   });
   stage.addEventListener('pointermove',e=>{
     if(!points.has(e.pointerId)) return;
@@ -143,7 +156,7 @@ export async function openScroll() {
   for(const name of ['pointerup','pointercancel','lostpointercapture']) stage.addEventListener(name,end);
   stage.addEventListener('contextmenu',e=>e.preventDefault());
   stage.addEventListener('wheel', e=>{
-    if(e.ctrlKey || e.metaKey || points.size) return;
+    if(film?.active||e.ctrlKey || e.metaKey || points.size) return;
     e.preventDefault();
     const delta=(Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY)
       *(e.deltaMode===1?18:e.deltaMode===2?360:1);
@@ -179,11 +192,12 @@ export async function openScroll() {
     const moorings={ferry:11923,sails:13908,lake:8952};
     const origin=moorings[option.dataset.scene];
     if(origin) {
-      const point=living ? vesselAt(origin,view.t) : {x:origin,y};
+      const point=living && !display.flat ? vesselAt(origin,view.t) : {x:origin,y};
       focus(z,mid,{x:point.x,y:point.y-(z>4?12:48)});
     } else focus(z,mid,{x,y});
   }
   function fromLink() {
+    if(film?.active)return;
     visit([...jump.options].find(o=>o.dataset.scene===location.hash.slice(1)));
   }
   jump.onchange=()=>{
@@ -195,7 +209,7 @@ export async function openScroll() {
   larger.onclick=()=>{autoScroll(false);focus(view.zoom*2)};
   reset.onclick=()=>{autoScroll(false);focus(1)};
   window.addEventListener('keydown',e=>{
-    if(e.ctrlKey||e.metaKey||e.altKey||e.target===jump) return;
+    if(film?.active||e.ctrlKey||e.metaKey||e.altKey||e.target===jump) return;
     if(e.key==='Escape' && view.zoom>1) {autoScroll(false);focus(1);return}
     if(e.target!==stage) return;
     const {x,y,w,h,zoom}=view;
@@ -212,15 +226,18 @@ export async function openScroll() {
   function frame(now) {
     const dt=previous?Math.min(.25,(now-previous)/1000):0;
     previous=now;
-    if(living) view.t+=dt;
+    const showing=film.draw(aspect);
+    if(!showing && living) view.t+=dt;
     climateStep();
-    if(auto && !points.size) {
-      camera.step(dt,living && panorama.ariaPressed!=='true');
-    } else if(panTo!==null) {
-      move(panTo+(view.x-panTo)*Math.exp(-dt*13),view.y);
-      if(Math.abs(view.x-panTo)<.1) {move(panTo,view.y);panTo=null}
+    if(!showing) {
+      if(auto && !points.size) {
+        camera.step(dt,living && panorama.ariaPressed!=='true');
+      } else if(panTo!==null) {
+        move(panTo+(view.x-panTo)*Math.exp(-dt*13),view.y);
+        if(Math.abs(view.x-panTo)<.1) {move(panTo,view.y);panTo=null}
+      }
     }
-    display.render(view,dt,living);
+    display.render(view,dt,showing?!motion.matches:living);
     requestAnimationFrame(frame);
   }
   stage.classList.add('interactive');
@@ -228,8 +245,27 @@ export async function openScroll() {
   document.querySelector('.pan-tools').hidden=false;
   byId('loading').hidden=true;
   resize();
-  autoScroll(!motion.matches);paint(!motion.matches);
-  fromLink();
+  function explore(automatic) {
+    autoScroll(automatic && !motion.matches);
+    paint(!motion.matches);
+    fromLink();
+  }
+  film=premiere({stage,view,resize,motion,
+    place:point=>focus(point.z,mid,point),
+    start() {
+      stopPull();
+      points.clear();tap=lastTap=null;
+      autoScroll(false);
+      climateStep=climate(view,{from:takes[17][0]-2,to:takes[18][0]-.6,x:7806});
+    },
+    finish() {
+      // Carry the final composition and animation phase into free viewing.
+      climateStep=climate(view);
+      explore(false);
+      stage.focus({preventScroll:true});
+    }
+  });
+  if(!film.active)explore(true);
   window.addEventListener('hashchange',fromLink);
   new ResizeObserver(resize).observe(stage);
   frame(performance.now());

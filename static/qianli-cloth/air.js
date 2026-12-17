@@ -80,9 +80,15 @@ const valleys=[
   [3854,449,522,[[3774,555,431,61]]], [3065,435,393,[[2721,551,288,53]]],
   [1746,421,427,[[1501,382,343,108]]],
 ];
-export function climate(v) {
+export function climate(v,scheduled) {
   let next=105, start=-1000, duration=0, site=valleys[0], n=0;
   let cloudSpeed=0;
+  if(scheduled) {
+    start=scheduled.from;
+    duration=scheduled.to-start;
+    next=Infinity;
+    site=valleys.find(item=>item[0]===scheduled.x);
+  } else if(v.t>0) next=v.t+105;
   const center=elapsed=>site[0]+(elapsed-duration*.5)*cloudSpeed;
   function shower(x,y,t) {
     const age=t-start;

@@ -1,5 +1,5 @@
 import {W,H} from './atlas.js?v=4';
-import {litHearth} from './air.js?v=4';
+import {litHearth} from './air.js?v=5';
 import {vesselAt} from './boats.js?v=4';
 import {walkerAt,birdsActive} from './life.js?v=4';
 

@@ -24,6 +24,7 @@ const url=process.argv[2]||'http://127.0.0.1:8692/qianli-cloth/';
           frame(now);`);
       await r.fulfill({response,body});
     });
+    await page.addInitScript(()=>localStorage.setItem('qianli-cloth:premiere:v1:complete','1'));
     await page.goto(url,{waitUntil:'domcontentloaded'});
     await page.waitForFunction(()=>window.tick);
     const play=page.locator('#play-scroll'),pano=page.locator('#panorama');

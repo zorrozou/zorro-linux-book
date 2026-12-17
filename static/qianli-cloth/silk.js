@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import {createGroves} from './groves.js?v=4';
 import {ground, texture} from './atlas.js?v=4';
-import {smoke, rain} from './air.js?v=4';
+import {smoke, rain} from './air.js?v=5';
 import {boats} from './boats.js?v=4';
 import {life} from './life.js?v=4';
 
@@ -54,7 +54,7 @@ function springs(mesh,nx,ny) {
   return {start,pull,release,advance};
 }
 
-export function silk(stage, mobile, book) {
+export function silk(stage, mobile, book, onLost) {
   const renderer=new THREE.WebGLRenderer({alpha:true,antialias:false,powerPreference:'high-performance'});
   const canvas=renderer.domElement;
   canvas.setAttribute('aria-hidden','true');
@@ -111,9 +111,8 @@ export function silk(stage, mobile, book) {
   const cloth=springs(mesh,nx,ny);
   let changed=true, lost=false;
   canvas.addEventListener('webglcontextlost',event=>{
-    event.preventDefault();lost=true;window.dispatchEvent(new Event('art-unavailable'));
+    event.preventDefault();lost=true;onLost();
   });
-  canvas.addEventListener('webglcontextrestored',()=>location.reload());
   function resize() {
     const width=Math.max(1,stage.clientWidth),height=Math.max(1,stage.clientHeight);
     const aspect=Math.max(.83,Math.min(2.85,width/height));
@@ -160,4 +159,43 @@ export function silk(stage, mobile, book) {
     changed=false;
   }
   return {canvas,resize,render,cloth};
+}
+
+// A GPU reset must not restart the narration. Keep the camera, tiles, smoke
+// and shower running on the 2D canvas until the next visit.
+export function paperView(stage,book) {
+  const canvas=document.createElement('canvas');
+  canvas.setAttribute('aria-hidden','true');
+  stage.querySelector('canvas')?.remove();
+  stage.append(canvas);
+  const ctx=canvas.getContext('2d');
+  if(!ctx)throw Error('No canvas context');
+  let last='';
+  function resize() {
+    const w=Math.max(1,stage.clientWidth),h=Math.max(1,stage.clientHeight);
+    const ratio=Math.max(.83,Math.min(2.85,w/h));
+    const width=Math.max(1,Math.min(w,h*ratio)*.965);
+    canvas.style.width=width+'px';
+    canvas.style.height=width/ratio+'px';
+    canvas.width=Math.min(2048,Math.round(width*devicePixelRatio));
+    canvas.height=Math.round(canvas.width/ratio);
+    last='';
+    return ratio;
+  }
+  function render(v,dt,live) {
+    v.scale=canvas.width/v.w;
+    book.request(v);
+    const id=[v.x,v.y,v.w,book.revision,live].join('/');
+    if(!live && id===last)return;
+    last=id;
+    ctx.resetTransform();
+    book.source(ctx,v.x,v.y,v.w,v.h,0,0,canvas.width,canvas.height);
+    if(live) {
+      ctx.setTransform(canvas.width/v.w,0,0,canvas.height/v.h,0,0);
+      ctx.translate(-v.x,-v.y);
+      smoke(ctx,v);
+      rain(ctx,v);
+    }
+  }
+  return {canvas,resize,render,flat:true,cloth:{release(){}}};
 }
