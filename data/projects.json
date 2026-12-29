@@ -56,11 +56,11 @@
     "intro": "在浏览器里学习、观察与实验。",
     "projects": [
       {
-        "id": "vocab",
+        "id": "ceer",
         "name": "侧耳",
-        "keywords": "侧耳 词航 背单词 英语 单词 词汇 复习 FSRS vocab 跟读",
+        "keywords": "侧耳 词航 背单词 英语 单词 词汇 复习 FSRS ceer 跟读",
         "summary": "听见词意，用间隔复习记单词，逐句听读英语原著。",
-        "url": "/vocab/",
+        "url": "/ceer/",
         "action": "进入侧耳",
         "kind": "英语学习"
       },

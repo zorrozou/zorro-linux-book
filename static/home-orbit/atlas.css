@@ -131,7 +131,7 @@ html {
 }
 .quiet-link b,
 .story-follow b,
-.vocab-actions b,
+.ceer-actions b,
 .gallery-actions b,
 .story-list > li > a > b {
   font:
@@ -271,7 +271,7 @@ html {
   color: #76786c;
   flex: none;
 }
-.vocab-folio {
+.ceer-folio {
   position: relative;
   background: radial-gradient(
     ellipse at 77% 48%,
@@ -282,7 +282,7 @@ html {
   color: #f6f0e2;
   overflow: hidden;
 }
-.vocab-folio:after {
+.ceer-folio:after {
   content: "";
   position: absolute;
   top: 0;
@@ -291,52 +291,52 @@ html {
   height: 1px;
   background: linear-gradient(90deg, transparent, #f2ba5480, transparent);
 }
-.vocab-spread {
+.ceer-spread {
   display: grid;
   align-items: center;
   grid-template-columns: minmax(0, 0.78fr) minmax(0, 1.22fr);
   gap: clamp(38px, 5vw, 84px);
   padding-block: clamp(48px, 5.4vw, 88px);
 }
-.vocab-copy {
+.ceer-copy {
   position: relative;
   z-index: 1;
 }
-.vocab-copy .rubric,
+.ceer-copy .rubric,
 .gallery-copy .rubric {
   color: #ddbd96;
 }
-.vocab-copy .rubric i,
+.ceer-copy .rubric i,
 .gallery-copy .rubric i {
   background: #74847260;
   max-width: 95px;
 }
-.vocab-copy .rubric:before,
+.ceer-copy .rubric:before,
 .gallery-copy .rubric:before {
   background: #c99865;
 }
-.vocab-copy h2 {
+.ceer-copy h2 {
   font: 500 clamp(68px, 6.4vw, 102px)/1.18 var(--serif);
   margin: 18px 0 12px;
   letter-spacing: 0.04em;
 }
-.vocab-copy h2 span {
+.ceer-copy h2 span {
   color: #d8ad78;
   font-family: var(--display);
   font-weight: 400;
 }
-.vocab-copy h3 {
+.ceer-copy h3 {
   font: 500 clamp(21px, 1.85vw, 32px)/1.4 var(--serif);
   margin: 0 0 12px;
 }
-.vocab-copy p,
+.ceer-copy p,
 .gallery-copy p {
   max-width: 28em;
   font: 14px/1.95 var(--sans);
   color: #d2d5c7;
   margin: 0;
 }
-.vocab-actions,
+.ceer-actions,
 .gallery-actions {
   display: flex;
   flex-wrap: wrap;
@@ -344,7 +344,7 @@ html {
   gap: 22px;
   margin: 23px 0 0;
 }
-.vocab-actions .quiet-link:hover,
+.ceer-actions .quiet-link:hover,
 .gallery-actions .quiet-link:hover {
   color: #e2bd8d;
 }
@@ -519,14 +519,14 @@ html {
   .hero .sight {
     display: none;
   }
-  .vocab-spread {
+  .ceer-spread {
     grid-template-columns: 0.82fr 1.18fr;
     gap: 30px;
   }
-  .vocab-copy h3 {
+  .ceer-copy h3 {
     font-size: 23px;
   }
-  .vocab-copy p {
+  .ceer-copy p {
     font-size: 13px;
   }
   .story-list li a {
@@ -546,14 +546,14 @@ html {
   .reading-spread .lead-print img {
     aspect-ratio: 2.12;
   }
-  .vocab-spread {
+  .ceer-spread {
     grid-template-columns: 1fr;
     gap: 23px;
   }
-  .vocab-copy p {
+  .ceer-copy p {
     max-width: 38em;
   }
-  .vocab-copy h2 {
+  .ceer-copy h2 {
     margin: 14px 0 6px;
   }
   .lab-prints {
@@ -629,16 +629,16 @@ html {
   .story-list h4 {
     margin-top: 4px;
   }
-  .vocab-spread {
+  .ceer-spread {
     padding-block: 35px 39px;
   }
-  .vocab-copy h2 {
+  .ceer-copy h2 {
     font-size: 62px;
   }
-  .vocab-copy h3 {
+  .ceer-copy h3 {
     font-size: 22px;
   }
-  .vocab-actions,
+  .ceer-actions,
   .gallery-actions {
     gap: 17px;
     margin-top: 16px;

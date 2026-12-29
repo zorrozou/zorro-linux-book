@@ -11,7 +11,7 @@ import time
 
 sources = Path(__file__).resolve().parent
 conf = Path("/etc/nginx/conf.d")
-tls = conf / "vocab-ip-https.conf"
+tls = conf / "ceer-ip-https.conf"
 plain = conf / "parallax-ip-http.conf"
 site = Path("/etc/nginx/sites-enabled/default").resolve()
 snippet = Path("/etc/nginx/snippets/parallax-ip-entry.conf")
@@ -81,18 +81,18 @@ def verify():
         app = ip if host == "175.27.210.206" else domain
         for path in ("/", "/posts/?topic=test", "/solar-system/", "/home-orbit/type/han-v1.css"):
             probe(source + path, 308, domain + path)
-        probe(source + "/vocab/?next=read", 308, app + "/vocab/?next=read")
-        probe(source + "/vocab/api/https-route-check", 308, app + "/vocab/api/https-route-check", "POST")
+        probe(source + "/ceer/?next=read", 308, app + "/ceer/?next=read")
+        probe(source + "/ceer/api/https-route-check", 308, app + "/ceer/api/https-route-check", "POST")
         probe(source + "/.well-known/acme-challenge/https-route-check-missing", 404)
     probe(ip + "/posts/?topic=test", 308, domain + "/posts/?topic=test")
     for source in (domain, ip):
-        probe(source + "/vocab/", 200)
+        probe(source + "/ceer/", 200)
         probe(source + "/home-orbit/type/han-v1.css", 200)
     probe(domain + "/", 200)
 
 
 def install():
-    if not Path("/etc/nginx/snippets/parallax-vocab.conf").is_file():
+    if not Path("/etc/nginx/snippets/parallax-ceer.conf").is_file():
         raise SystemExit("Install the main domain vocabulary route first")
     original = tls.read_text()
     if original.count("server_name 175.27.210.206;") != 1 or "listen 443 ssl" not in original:
@@ -100,7 +100,7 @@ def install():
     if include in original:
         updated = original
     else:
-        block = re.compile(r"(?ms)^    location /vocab/ \{\n.*?^    \}\n    location / \{\n.*?^    \}$")
+        block = re.compile(r"(?ms)^    location /ceer/ \{\n.*?^    \}\n    location / \{\n.*?^    \}$")
         matches = list(block.finditer(original))
         if len(matches) != 1 or original.count("    location ") != 2 or "proxy_pass http://127.0.0.1:8000/;" not in matches[0][0] or "proxy_pass http://127.0.0.1:80;" not in matches[0][0]:
             raise SystemExit("Review the existing IP routing before replacing it")

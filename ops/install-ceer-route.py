@@ -8,8 +8,8 @@ import subprocess
 import tempfile
 
 config = Path("/etc/nginx/sites-enabled/default").resolve()
-snippet = Path("/etc/nginx/snippets/parallax-vocab.conf")
-source = Path(__file__).with_name("vocab-location.conf").read_bytes()
+snippet = Path("/etc/nginx/snippets/parallax-ceer.conf")
+source = Path(__file__).with_name("ceer-location.conf").read_bytes()
 directive = f"    include {snippet};"
 original = config.read_bytes()
 text = original.decode()
@@ -23,7 +23,7 @@ if len(blocks) != 1:
 match = blocks[0]
 block = match[0]
 if directive not in block:
-    if re.search(r"(?m)^\s*location\s+(?:[=^~]+\s+)?/vocab(?:/|\s)", block):
+    if re.search(r"(?m)^\s*location\s+(?:[=^~]+\s+)?/ceer(?:/|\s)", block):
         raise SystemExit("Review the existing vocabulary route before replacing it")
     block = block[:-1] + directive + "\n}"
 updated = (text[:match.start()] + block + text[match.end():]).encode()
@@ -32,7 +32,7 @@ if updated == original and previous == source:
     print("Vocabulary route already installed")
     raise SystemExit(0)
 
-backup = Path("/var/backups/parallax-site") / ("vocab-route-" + datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%dT%H%M%S%fZ"))
+backup = Path("/var/backups/parallax-site") / ("ceer-route-" + datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%dT%H%M%S%fZ"))
 backup.mkdir(mode=0o700, parents=True)
 shutil.copy2(config, backup / "default")
 if previous is not None:
@@ -61,7 +61,7 @@ try:
     subprocess.run(["curl", "--noproxy", "*", "--fail", "--silent", "--show-error",
                     "--max-time", "12", "--retry", "3", "--retry-all-errors",
                     "--resolve", "zorrozou.online:443:127.0.0.1", "-o", "/dev/null",
-                    "https://zorrozou.online/vocab/studio.css"], check=True)
+                    "https://zorrozou.online/ceer/studio.css"], check=True)
 except BaseException:
     replace(config, original)
     if previous is None:

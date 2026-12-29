@@ -26,5 +26,5 @@
 </head><body class="interior" id="top"><a class="skip" href="#main">跳到正文</a>
 {{ partial "shared/mast.html" . }}<main id="main">{{ block "main" . }}{{ end }}</main>
 {{ partial "shared/footer.html" . }}
-{{ partial "home-orbit/finder.html" (dict "posts" (partial "posts-real.html" .) "vocab" site.Params.vocabURL) }}
+{{ partial "home-orbit/finder.html" (dict "posts" (partial "posts-real.html" .) "ceer" site.Params.ceerURL) }}
 </body></html>

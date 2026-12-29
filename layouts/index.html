@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="zh-CN">
 {{- $posts := (where (where site.RegularPages "Section" "posts") "Params.categories" "ne" nil).ByDate.Reverse -}}
-{{- $vocab := site.Params.vocabURL -}}
+{{- $ceer := site.Params.ceerURL -}}
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   {{ partial "shared/seo.html" (dict "page" . "title" "视差手记 · Parallax" "description" "视差手记（Parallax）是穷佐罗的技术手记和个人作品集。在索隐读 Linux 内核与 AI 工程，在侧耳练英语，走进躬行的互动实验与游目的数字书画，在应手找工具和源码。") }}
@@ -26,7 +26,7 @@
       <div class="cover-kicker"><span></span>穷佐罗 / ZORRO</div>
       <h1 id="cover-title" aria-label="视差手记，Parallax"><span class="name-cn">视差手记</span><i class="name-en" lang="en">Parallax</i></h1>
       <p class="motto">{{ site.Params.motto }}。</p>
-      <div class="cover-actions"><a class="read-button" href="#writing">翻阅手记 <span aria-hidden="true">↓</span></a><a class="lab-link" href="{{ $vocab }}">打开侧耳 <span aria-hidden="true">↗</span></a></div>
+      <div class="cover-actions"><a class="read-button" href="#writing">翻阅手记 <span aria-hidden="true">↓</span></a><a class="lab-link" href="{{ $ceer }}">打开侧耳 <span aria-hidden="true">↗</span></a></div>
     </div>
     <a class="sight" href="{{ "solar-system/" | relURL }}?region=earth" aria-label="进入太阳系观测台，观察地月系统"><i aria-hidden="true"></i><span>地月系统</span><em lang="en">Earth–Moon</em></a>
     <div class="film-strip"><div class="film-caption"><i aria-hidden="true"></i><b lang="en">ORBITAL FILM</b><span class="caption-rule"></span><span>地球自转 · 晨光</span></div>
@@ -35,11 +35,11 @@
   </div>
 </section>
 {{ partial "home-orbit/writing.html" (dict "posts" $posts) }}
-{{ partial "home-orbit/vocab.html" (dict "url" $vocab) }}
+{{ partial "home-orbit/ceer.html" (dict "url" $ceer) }}
 {{ partial "home-orbit/lab.html" . }}
 {{ partial "home-orbit/gallery.html" . }}
 {{ partial "shared/project-strip.html" . }}
 </main>
 {{ partial "shared/footer.html" . }}
-{{ partial "home-orbit/finder.html" (dict "posts" $posts "vocab" $vocab) }}
+{{ partial "home-orbit/finder.html" (dict "posts" $posts "ceer" $ceer) }}
 </body></html>
