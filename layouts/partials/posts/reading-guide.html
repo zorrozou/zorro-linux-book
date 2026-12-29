@@ -1,0 +1,18 @@
+{{- $id := index (split .page.File.ContentBaseName "-") 0 -}}
+{{- with index site.Data.readingguides $id }}
+  <aside class="reading-guide" aria-labelledby="reading-question">
+    <h2 id="reading-question">{{ .title }}</h2>
+    <p>{{ .text }}</p>
+    {{- with index site.Data.searchupdates (urls.Parse $.page.RelPermalink).Path }}
+    <small>导读更新于 <time datetime="{{ . }}">{{ . }}</time></small>
+    {{- end }}
+    <nav aria-label="重点章节">
+      {{- $targets := slice -}}
+      {{- range $.headings }}{{ $targets = $targets | append (index . 2) }}{{ end -}}
+      {{- range .links }}
+        {{- if not (in $targets .id) }}{{ errorf "Missing chapter %s#%s in reading guide" $.page.RelPermalink .id }}{{ end }}
+        <a href="#{{ .id }}">{{ .label }} <span aria-hidden="true">↓</span></a>
+      {{- end }}
+    </nav>
+  </aside>
+{{- end }}

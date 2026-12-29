@@ -1,3 +1,4 @@
+{{ define "page-head" }}{{ partial "posts/reading-styles.html" . }}{{ end }}
 {{ define "main" }}
 {{ $real := where .Pages "Params.categories" "ne" nil }}
 {{ $bySeries := eq .Data.Plural "series" }}
@@ -9,11 +10,12 @@
     <div class="press-mast-copy">
     <p class="press-path">{{ with site.GetPage "/posts" }}<a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a>{{ end }}<span aria-hidden="true">/</span><a href="{{ .Parent.RelPermalink }}">全部{{ $kind }}</a></p>
     <div class="press-title-line"><h1>{{ .LinkTitle }}</h1><span>{{ len $real }} 篇手记</span></div>
-    {{ with .Description }}<p class="press-deck">{{ . }}</p>{{ end }}
+    {{ with partial "shared/topic.html" . }}<p class="press-deck">{{ . }}</p>{{ end }}
     </div>
     {{ range first 1 $ordered }}<a class="press-mast-art press-term-lead" href="{{ .RelPermalink }}">{{ partial "posts/art.html" (dict "page" . "variant" "feature") }}<span>{{ .LinkTitle }} ↗</span></a>{{ end }}
   </div></header>
   <div class="wrap press-register">
+    {{ partial "posts/reading-paths.html" (printf "%s/%s" .Data.Plural (.Data.Term | lower)) }}
     {{ if $bySeries }}
       <section class="press-year press-series-index"><h2>阅读顺序</h2>{{ partial "posts/entries.html" $ordered }}</section>
       {{ with .OutputFormats.Get "rss" }}<a class="press-back" href="{{ .RelPermalink }}">订阅此系列（RSS） ↗</a>{{ end }}

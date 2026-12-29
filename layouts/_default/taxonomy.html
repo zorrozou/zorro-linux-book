@@ -1,3 +1,4 @@
+{{ define "page-head" }}{{ partial "posts/reading-styles.html" . }}{{ end }}
 {{ define "main" }}
 {{ $names := dict "categories" "按主题阅读" "tags" "按标签阅读" "series" "文章系列" }}
 <section class="press-taxonomy">
@@ -11,7 +12,12 @@
     <ul class="press-tax-grid{{ if eq .Data.Plural "categories" }} press-illustrated-topics{{ else if eq .Data.Plural "series" }} press-series-grid{{ end }}">
       {{ range .Data.Terms.Alphabetical }}{{ $real := where .Pages "Params.categories" "ne" nil }}{{ if len $real }}
         {{ $count = add $count 1 }}
-        <li><a href="{{ .Page.RelPermalink }}">{{ if eq $.Data.Plural "categories" }}{{ range first 1 $real.ByDate.Reverse }}{{ partial "posts/art.html" (dict "page" . "variant" "card") }}{{ end }}{{ end }}<strong>{{ .Page.LinkTitle }}</strong>{{ if eq $.Data.Plural "series" }}<p>{{ .Page.Description }}</p>{{ end }}<span>{{ len $real }} 篇 <i aria-hidden="true">↗</i></span></a></li>
+        <li><a href="{{ .Page.RelPermalink }}">
+          {{ if eq $.Data.Plural "categories" }}{{ range first 1 $real.ByDate.Reverse }}{{ partial "posts/art.html" (dict "page" . "variant" "card") }}{{ end }}{{ end }}
+          <strong>{{ .Page.LinkTitle }}</strong>
+          {{ if ne $.Data.Plural "tags" }}{{ with partial "shared/topic.html" .Page }}<p>{{ . }}</p>{{ end }}{{ end }}
+          <span>{{ len $real }} 篇 <i aria-hidden="true">↗</i></span>
+        </a></li>
       {{ end }}{{ end }}
     </ul>
     {{ if eq $count 0 }}<p class="press-no-series">目前尚未收录系列文章。<a href="{{ "categories/" | relURL }}">浏览现有主题 ↗</a></p>{{ end }}

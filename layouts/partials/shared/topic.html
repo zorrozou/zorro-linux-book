@@ -1,0 +1,2 @@
+{{- $entry := index site.Data.seo (urls.Parse .RelPermalink).Path -}}
+{{- return (or .Description $entry.description "") -}}

@@ -1,0 +1,66 @@
+{{ define "page-head" }}
+<link rel="stylesheet" href="{{ "calligraphy/gallery.css" | relURL }}?v=art-preview2">
+<link rel="stylesheet" href="{{ "calligraphy/appreciation.css" | relURL }}?v=1">
+{{ end }}
+
+{{ define "main" }}
+{{ $slug := .File.ContentBaseName }}
+{{ $work := index (where site.Data.calligraphy "slug" $slug) 0 }}
+{{ $preview := printf "calligraphy/previews/%s" $work.preview | relURL }}
+{{ $reader := (site.GetPage "/calligraphy/preview").RelPermalink }}
+{{ $opening := printf "%s#%s/%d" $reader $slug .Params.opening }}
+{{ $pdf := printf "calligraphy/originals/%s.pdf" $slug | relURL }}
+<article class="wrap journal-interior calligraphy-gallery rubbing">
+  <header class="inner-mast">
+    <div>
+      <a class="calligraphy-parent" href="{{ (site.GetPage "/calligraphy").RelPermalink }}#{{ $slug }}">返回楷书名帖</a>
+      <p class="calligraphy-credit">{{ $work.dynasty }} · {{ .Params.era }} · 楷书</p>
+      <h1 class="inner-title"><span>{{ $work.author }}</span>{{ $work.title }}</h1>
+      <p class="inner-deck">{{ .Params.intro }}</p>
+      <div class="calligraphy-links">
+        <a href="{{ $reader }}#{{ $slug }}/1">从头翻阅 · {{ $work.pages }} 页</a>
+        <a href="{{ $pdf }}" download="{{ $work.filename }}" rel="nofollow">下载 PDF · {{ partial "calligraphy/file-size.html" $work.bytes }}</a>
+      </div>
+    </div>
+    <figure>
+      <a href="{{ $opening }}" aria-label="翻到第 {{ .Params.opening }} 页看原帖">
+        <img src="{{ $preview }}" width="{{ $work.width }}" height="{{ $work.height }}" alt="{{ .Params.alt }}" fetchpriority="high">
+      </a>
+      <figcaption><a href="{{ $opening }}">翻到第 {{ .Params.opening }} 页 ↗</a></figcaption>
+    </figure>
+  </header>
+  <div class="rubbing-body">
+    <nav class="rubbing-stops" aria-label="选页导览">
+      <h2>选页导览</h2>
+      {{ range .Params.stops }}
+      <a href="{{ $reader }}#{{ $slug }}/{{ .page }}"><span>第 {{ .page }} 页</span>{{ .label }}</a>
+      {{ end }}
+    </nav>
+    <div class="rubbing-prose">{{ .Content }}</div>
+  </div>
+  <section class="rubbing-practice" aria-labelledby="practice">
+    <h2 id="practice">对帖临写</h2>
+    <div class="rubbing-pair">
+      {{ range .Params.glyphs }}
+      <section>
+        <a href="{{ $opening }}" aria-label="回到第 {{ $.Params.opening }} 页看“{{ .character }}”字">
+          <svg role="img" aria-label="“{{ .character }}”字拓片局部" viewBox="{{ .box }}">
+            <image href="{{ $preview }}" width="{{ $work.width }}" height="{{ $work.height }}" />
+          </svg>
+        </a>
+        <div>
+          <h3>{{ .character }} · {{ .heading }}</h3>
+          <p>{{ .note }}</p>
+        </div>
+      </section>
+      {{ end }}
+    </div>
+  </section>
+  <nav class="calligraphy-links" aria-label="继续读帖">
+    <a href="{{ $opening }}">回到第 {{ .Params.opening }} 页看原帖</a>
+    {{ range where .CurrentSection.RegularPages "Layout" "appreciation" }}
+      {{ if ne $.RelPermalink .RelPermalink }}<a href="{{ .RelPermalink }}">{{ .Title }} →</a>{{ end }}
+    {{ end }}
+  </nav>
+</article>
+{{ end }}

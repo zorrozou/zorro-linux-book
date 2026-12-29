@@ -1,6 +1,7 @@
 <section class="folio writing-folio" id="writing" aria-labelledby="writing-title"><div class="wrap">
   <div class="rubric"><span>技术手记</span><i aria-hidden="true"></i></div>
   <div class="folio-heading"><h2 id="writing-title">索隐</h2><a class="quiet-link" href="{{ "posts/" | relURL }}">全部 {{ len .posts }} 篇文章 <b aria-hidden="true">↗</b></a></div>
+  <p class="writing-intro">我是<a href="/about/">穷佐罗</a>，一名 Linux 内核工程师。这里记录我怎样从一次故障、一段源码或一组实验里找到答案。</p>
   <div class="reading-spread">
     {{- $lead := index .posts 0 -}}
     {{ with $lead }}

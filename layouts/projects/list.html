@@ -10,6 +10,7 @@
       <div class="project-cards">{{ range .projects }}{{ $repo := .repo }}
         <article id="{{ .id }}" class="project-card"><small>{{ .kind }}</small><h3>{{ .name }}</h3><p>{{ .summary }}</p>
         {{ if or .repo .url .reads }}<div class="project-links">
+          {{ with site.GetPage (printf "/projects/%s" .id) }}<a href="{{ .RelPermalink }}">使用与验证指南 →</a>{{ end }}
           {{ if .url }}<a href="{{ .url }}">{{ .action }} ↗</a>{{ end }}
           {{ with .repo }}<a href="https://github.com/zorrozou/{{ . }}">GitHub 源码 ↗</a>{{ end }}
           {{ range .reads }}{{ with site.GetPage (printf "/posts/%s" .) }}<a href="{{ .RelPermalink }}">{{ .LinkTitle }} →</a>{{ end }}{{ end }}

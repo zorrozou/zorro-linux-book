@@ -1,6 +1,6 @@
 import {folios} from './folios.js?v=bian2';
 import {duration,sections,takes,lines} from './program.js?v=bian2';
-import {W,H} from './atlas.js?v=bian2';
+import {W,H} from './atlas.js?v=bian3';
 
 const key='qingming-cloth:premiere:v1:complete';
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
@@ -139,7 +139,7 @@ const captionAt=(data,t)=>{
   return data[lo-1]?.[1]||'';
 };
 
-export function premiere({stage,view,resize,place,start,finish,motion}) {
+export function premiere({stage,view,resize,place,start,finish,motion,mobile}) {
   const root=document.documentElement, audio=byId('soundtrack'), gate=byId('concert');
   const status=byId('concert-status'),begin=byId('begin'),replay=byId('replay');
   const speech=byId('speech'),chapter=byId('chapter'),meter=document.querySelector('.film-progress i');
@@ -199,12 +199,13 @@ export function premiere({stage,view,resize,place,start,finish,motion}) {
     stage.inert=true;
     start();
     resize();
-    leaves.load();
+    if(!mobile)leaves.load();
     audio.src='./assets/bian-journey.mp3?v=bian2';
     play();
   }
   audio.addEventListener('playing',()=>{
     if(!active||failed||document.hidden){audio.pause();return}
+    if(mobile && !started)leaves.load();
     started=true;waiting=false;gate.hidden=true;
   });
   // A headset's next/seek command must not fast-forward the premiere.
@@ -253,6 +254,7 @@ export function premiere({stage,view,resize,place,start,finish,motion}) {
   replay.onclick=open;
   if(root.classList.contains('premiere'))open();
   function draw(aspect) {
+    view.awaitingPlay=active && !started;
     if(!active)return false;
     if(started && !failed && !audio.seeking && audio.readyState>=2)elapsed=audio.currentTime;
     const t=elapsed;

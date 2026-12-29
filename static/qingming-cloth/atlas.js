@@ -33,7 +33,7 @@ function reveal() {
 }
 
 export async function atlas(mobile) {
-  const [base] = await Promise.all([read(mobile ? './assets/painting_mobile.jpg' : './assets/painting.jpg'),loadJoints()]);
+  const [base] = await Promise.all([read(mobile ? './assets/painting_mobile.jpg' : './assets/painting.jpg'),mobile ? null : loadJoints()]);
   let original=base, revision=0, haveFull=!mobile, loading=false, target=0;
   const decoded = new Map(), pending = new Set(), failure = new Map();
   let queue=[];
@@ -59,8 +59,13 @@ export async function atlas(mobile) {
   let detail=false, midOpacity=0;
   const midReveal=reveal();
   function request(view) {
+    // While the browser is asking for a tap, the mobile scan covers frame zero.
+    // Free exploration and autoplay both enter the normal request path immediately.
+    if (mobile && view.awaitingPlay) return;
     if (!haveFull && !loading) {
       loading=true;
+      // Refresh the background mask and moving strokes in the same frame.
+      loadJoints().then(()=>revision++);
       read('./assets/painting.jpg').then(img=>{original=img;revision++;haveFull=true}).catch(()=>{});
     }
     const useDetail=view.zoom>1.15 && view.scale>1.05;

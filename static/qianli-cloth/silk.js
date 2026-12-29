@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import {createGroves} from './groves.js?v=4';
-import {ground, texture} from './atlas.js?v=4';
+import {ground, texture} from './atlas.js?v=7';
 import {smoke, rain} from './air.js?v=5';
 import {boats} from './boats.js?v=4';
 import {life} from './life.js?v=6';

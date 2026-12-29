@@ -13,5 +13,5 @@
 {{- end -}}
 {{- $categories := delimit ($page.Params.categories | default slice) " " -}}
 {{- $tags := delimit ($page.Params.tags | default slice) " " -}}
-{{- $metadata := delimit (slice $page.Title $categories $tags (default "" $page.Params.summary) $page.Description) " " -}}
+{{- $metadata := delimit (slice $page.Title $categories $tags (partial "posts/description.html" $page)) " " -}}
 {{- return (dict "metadata" $metadata "text" (printf "%s %s" $metadata (delimit $titles " ")) "sections" $sections) -}}

@@ -124,6 +124,9 @@ export async function atlas(mobile) {
   let detail=false,sharp=false, midOpacity=0, fineOpacity=0;
   const midReveal=reveal(), fineReveal=reveal();
   function request(view) {
+    // While the browser is asking for a tap, the mobile scan covers frame zero.
+    // Free exploration and autoplay both enter the normal request path immediately.
+    if (mobile && view.awaitingPlay) return;
     if (!haveFull && !loading) {
       loading=true;
       read('./assets/painting.jpg').then(img=>{original=img;revision++;haveFull=true}).catch(()=>{});

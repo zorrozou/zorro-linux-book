@@ -1,5 +1,5 @@
 import {duration,sections,takes,lines} from './program.js?v=2';
-import {W,H} from './atlas.js?v=4';
+import {W,H} from './atlas.js?v=7';
 
 const key='qianli-cloth:premiere:v1:complete';
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
@@ -242,6 +242,7 @@ export function premiere({stage,view,resize,place,start,finish,motion}) {
   replay.onclick=open;
   if(root.classList.contains('premiere'))open();
   function draw(aspect) {
+    view.awaitingPlay=active && !started;
     if(!active)return false;
     if(started && !failed && !audio.seeking && audio.readyState>=2)elapsed=audio.currentTime;
     const t=elapsed;

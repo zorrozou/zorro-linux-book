@@ -127,8 +127,8 @@
   display:flex;justify-content:center;align-items:center;gap:1.4em;
   font:400 clamp(13px,1.6vh,18px)/1.5 var(--serif);letter-spacing:.22em;color:#d6bf93;
 }
-.film-title h1 {font:500 1.22em/1.35 var(--serif);letter-spacing:.28em;margin:0;color:#efe7d3}
-.film-title h1::after {content:"";border-right:1px solid #a6885f85;margin-left:1.15em}
+.film-title .film-name {font:500 1.22em/1.35 var(--serif);letter-spacing:.28em;margin:0;color:#efe7d3}
+.film-title .film-name::after {content:"";border-right:1px solid #a6885f85;margin-left:1.15em}
 .premiere .film-text {display:grid;place-items:center;position:relative}
 #speech {
   margin:0 auto;max-width:min(94vw,35em);text-align:center;text-wrap:balance;

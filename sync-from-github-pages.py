@@ -266,6 +266,19 @@ def publish(version):
         stage.rename(PUBLIC)
 
 
+def notify_search():
+    # A search engine outage must never undo or delay a completed switch.
+    try:
+        result = subprocess.run([sys.executable, "-I", str(HUGO_DIR / "ops/search_notify.py")],
+                                cwd=HUGO_DIR, capture_output=True, text=True, timeout=100)
+        if result.returncode:
+            log("搜索通知暂未完成，下次同步重试", error=True)
+        else:
+            log("搜索通知 " + "，".join(result.stdout.splitlines()))
+    except (OSError, subprocess.TimeoutExpired):
+        log("搜索通知暂不可用，下次同步重试", error=True)
+
+
 def main():
     DEPLOY.mkdir(exist_ok=True)
     with (DEPLOY / "lock").open("a") as lock:
@@ -287,6 +300,7 @@ def main():
             except (OSError, ValueError, ET.ParseError) as exc:
                 log(f"线上文件校验未通过，重新构建。{exc}", error=True)
             else:
+                notify_search()
                 if import_error:
                     raise import_error
                 log(f"站点已是最新版本 {revision[:12]}")
@@ -294,6 +308,7 @@ def main():
         log(f"开始构建 {revision[:12]}")
         publish(version)
         log(f"已发布主站 {revision[:12]}")
+        notify_search()
         if import_error:
             raise import_error
         log("同步完成")

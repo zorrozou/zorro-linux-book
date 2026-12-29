@@ -1,0 +1,66 @@
+posts:
+  title: 专题导读
+  links:
+    - {path: /categories/文件系统, title: 文件系统, hint: 误删恢复与 NFS 性能}
+    - {path: /categories/性能调优, title: 性能调优, hint: 从 CPU 调度到磁盘 I/O}
+    - {path: /series/cgroup, title: Cgroup 资源管理, hint: 对照 v2 与 v1 实验}
+    - {path: /series/tcp, title: Linux TCP, hint: 跟着抓包看连接与吞吐}
+
+categories/文件系统:
+  title: 从一次故障读起
+  links:
+    - {path: /posts/030-ext4, title: ext4 文件误删, hint: 从目录项找回 inode 号，再追踪文件原来占用的数据块。}
+    - {path: /posts/040-xfs, title: XFS 索引变化, hint: 用 xfs_db 对照文件删除前后，哪些字段被清空，哪些索引还在？}
+    - {path: /posts/018-nfs-storage-performance-optimization, title: NFS 访问变慢, hint: 分开测试读写和目录遍历，区分磁盘瓶颈与网络往返开销。}
+
+categories/性能调优:
+  title: 按现象查找实验
+  links:
+    - {path: /posts/015-linux-eevdf-scheduler, title: 任务迟迟轮不到 CPU, hint: 跟进 EEVDF 选择下一个任务时检查的条件。}
+    - {path: /posts/017-linuxnei-cun-zhong-de-cache-zhen-de-neng-bei-hui-shou-yao-ff1f, title: 内存里的缓存居高不下, hint: 对照施加内存压力前后的统计，分辨哪些缓存可以回收。}
+    - {path: /posts/032-linux-softraid-lvm-performance, title: 磁盘阵列吞吐不理想, hint: 对照软 RAID 和 LVM 的布局，比较带宽、时延与 IOPS。}
+
+categories/进程间通信:
+  title: 两个进程怎样配合？
+  links:
+    - {path: /posts/011-linuxde-jin-cheng-jian-tong-xin-guan-dao, title: 传一串字节, hint: 从父子进程的读写端入手，比较匿名管道和 FIFO。}
+    - {path: /posts/016-linuxjin-cheng-jian-tong-4fe1-gong-xiang-nei-cun, title: 共享一片内存, hint: 看两个进程如何映射和读取同一块数据。}
+    - {path: /posts/010-linuxde-jin-cheng-jian-tong-4fe1-xin-hao-liang, title: 协调访问顺序, hint: 用信号量控制进程何时等待、何时可以继续。}
+
+categories/ai与工程实践:
+  title: 从具体工作到职业选择
+  links:
+    - {path: /posts/043-ai-coding-subagent-review-2026, title: 怎样拆分批量任务？, hint: 对照七款编程工具在同一场景下的分工与表现。}
+    - {path: /posts/044-claude-code-context-engineering, title: 模型需要哪些上下文？, hint: 从 Claude Code 的改动看环境、接口和按需加载。}
+    - {path: /posts/045-ai-era-programmer, title: 工具在变，程序员呢？, hint: 从“君子不器”谈职业标签和长期的学习习惯。}
+
+categories/cgroup:
+  companion: {path: /series/cgroup, title: 按系列读 Cgroup，从 v2 统一层级开始}
+categories/tcp协议:
+  companion: {path: /series/tcp, title: 按系列读 Linux TCP，从三次握手开始}
+categories/shell编程:
+  companion: {path: /series/shell, title: 按系列读 Shell，从 Bash 语法开始}
+
+series/cgroup:
+  title: 对照两代控制器
+  companion: {path: /categories/cgroup, title: 按发表年份查找 Cgroup 文章}
+  links:
+    - {path: /posts/042-详解Cgroup V2, title: 先认清层级, hint: 在 v2 下创建子组，检查哪些控制器可以分配给下一级。}
+    - {path: /posts/001-cgroup_linux_cpu_control_group, title: 再对照 CPU, hint: 回到 v1 的实验，区分绑核、限时和竞争时的权重。}
+    - {path: /posts/002-cgroup-linuxde-io-zi-yuan-ge-li, title: 最后比较 I/O, hint: 对照 v1 中不同写入方式的限速结果，再回看 v2 的缓冲写实验。}
+
+series/tcp:
+  title: 抓包时看什么？
+  companion: {path: /categories/tcp协议, title: 按发表年份查找 TCP 文章}
+  links:
+    - {path: /posts/036-tcp_three_way_handshake, title: 建立连接, hint: 对照 SYN 和 ACK 的顺序，看看服务端何时把连接放进队列。}
+    - {path: /posts/038-TCP_Wavehand, title: 关闭连接, hint: 从第一条 FIN 判断谁先关闭，再看双方状态如何变化。}
+    - {path: /posts/037-tcp_slowstart, title: 传输数据, hint: 新连接刚开始能发多少数据？跟着确认报文观察窗口增长。}
+
+series/shell:
+  title: 脚本结果和预期不同？
+  companion: {path: /categories/shell编程, title: 按发表年份查找 Shell 文章}
+  links:
+    - {path: /posts/023-shellbian-cheng-zhi-te-shu-fu-hao, title: 参数被拆开, hint: 对照引号和转义的例子，检查命令最终收到了哪些参数。}
+    - {path: /posts/026-shellbian-cheng-zhi-zhi-xing-huan-jing, title: 变量没生效, hint: 区分当前 Shell 和子进程，看看赋值发生在哪个环境。}
+    - {path: /posts/020-sedming-ling-jin-jie, title: 替换跨了行, hint: 跟踪 sed 的模式空间与保留空间，看看前一行去了哪里。}

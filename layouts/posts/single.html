@@ -1,3 +1,4 @@
+{{ define "page-head" }}{{ partial "posts/reading-styles.html" . }}{{ end }}
 {{ define "main" }}
 {{ $body := partial "posts/render-body.html" . }}
 {{ $headings := findRESubmatch `(?s)<h([234])\b[^>]* id="([^"]+)"[^>]*>(.*?)</h[234]>` $body }}
@@ -8,8 +9,8 @@
       <div class="press-mast-copy">
         <p class="press-path">{{ with .CurrentSection }}<a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a>{{ end }}{{ with $cat }}<span aria-hidden="true">/</span><a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a>{{ end }}</p>
         <h1>{{ .Title }}</h1>
-        {{ with .Params.summary }}<p class="press-deck">{{ . }}</p>{{ end }}
-        <div class="press-credits"><span>穷佐罗 <i lang="en">Zorro</i></span>
+        {{ with partial "posts/description.html" . }}<p class="press-deck">{{ . }}</p>{{ end }}
+        <div class="press-credits"><a rel="author" href="{{ "about/" | relURL }}">穷佐罗 <i lang="en">Zorro</i></a>
           <time datetime="{{ .Date.Format "2006-01-02" }}">{{ partial "posts/date-label.html" . }} {{ .Date.Format "2006.01.02" }}</time>
           {{ with .Params.legacyDate }}<time datetime="{{ time.Format "2006-01-02" . }}">旧博客收录 {{ time.Format "2006.01.02" . }}</time>{{ end }}
           {{ with len $headings }}<a href="#article-contents">本文目录 <span aria-hidden="true">↓</span></a>{{ end }}</div>
@@ -20,10 +21,17 @@
   <div class="wrap press-story-body{{ if not $headings }} no-toc{{ end }}">
     {{ if $headings }}<aside class="reader-rail" id="article-contents"><details class="reader-toc" open><summary>本文目录</summary><nav aria-label="文章章节"><ol>{{ range $headings }}<li data-level="h{{ index . 1 }}"><a href="#{{ index . 2 }}">{{ index . 3 | plainify }}</a></li>{{ end }}</ol></nav></details></aside>{{ end }}
     <div class="reader-column">
+      {{ partial "posts/reading-guide.html" (dict "page" . "headings" $headings) }}
       <div class="reader-prose">{{ $body | safeHTML }}</div>
       {{ with .GetTerms "tags" }}<nav class="press-story-tags" aria-label="本文标签">{{ range . }}<a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a>{{ end }}</nav>{{ end }}
       {{ $slug := .File.ContentBaseName }}{{ $related := slice }}{{ range site.Data.projects }}{{ range .projects }}{{ if and .reads (in .reads $slug) }}{{ $related = $related | append . }}{{ end }}{{ end }}{{ end }}
-      {{ if $related }}<aside class="article-tools"><h2>相关工具</h2>{{ range $related }}<a href="{{ "projects/" | relURL }}#{{ .id }}">{{ .name }} →</a>{{ end }}</aside>{{ end }}
+      {{ if $related }}<aside class="article-tools"><h2>相关工具</h2>
+        {{ range $related }}
+          {{ $url := printf "projects/#%s" .id }}
+          {{ with site.GetPage (printf "/projects/%s" .id) }}{{ $url = .RelPermalink }}{{ end }}
+          <a href="{{ $url | relURL }}">{{ .name }} →</a>
+        {{ end }}
+      </aside>{{ end }}
       {{ with .GetTerms "series" }}
         {{ partial "posts/series-navigation.html" (dict "term" (index . 0) "current" $) }}
       {{ else }}

@@ -15,3 +15,16 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+.art-page .art-guides {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .45em 1.6em;
+  font-size: clamp(15px, 1.25vw, 18px);
+}
+.art-guides a {
+  text-decoration: underline;
+  text-underline-offset: .35em;
+  text-decoration-thickness: 1px;
+  text-decoration-color: currentColor;
+}

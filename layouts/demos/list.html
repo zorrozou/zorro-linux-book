@@ -1,8 +1,8 @@
 {{ define "main" }}
 {{ $experiments := slice
-(dict "slug" "solar-system/" "thumb" "home-orbit/media/orbits.webp" "name" "太阳系观测台" "en" "Solar System Observatory" "description" "选择观测时刻，从日心全景飞到卫星近旁，观察轨道、地影与行星环。")
-(dict "slug" "earth-sun-seasons/" "thumb" "home-orbit/media/seasons.webp" "name" "地球与四季" "en" "Earth & Seasons" "description" "转动视角、推移日期，从地轴倾斜与太阳直射点的移动理解四季。")
-(dict "slug" "chemical-bleaching/" "thumb" "home-orbit/media/chemistry.webp" "name" "化学漂白实验" "en" "Bleaching Lab" "description" "观察漂白剂如何改变溶液的颜色，放大到分子尺度，比较不同的反应过程。")
+(dict "slug" "solar-system/" "thumb" "home-orbit/media/orbits.webp" "name" "太阳系观测台" "en" "Solar System Observatory" "description" "水星和火星谁先绕太阳一周？选定观测时刻，加快时间，比较它们的公转。")
+(dict "slug" "earth-sun-seasons/" "thumb" "home-orbit/media/seasons.webp" "name" "地球与四季" "en" "Earth & Seasons" "description" "同一座城市的夏天为什么日照更长？推移日期，对照太阳直射点和昼长。")
+(dict "slug" "chemical-bleaching/" "thumb" "home-orbit/media/chemistry.webp" "name" "化学漂白实验" "en" "Bleaching Lab" "description" "颜色消失后还能回来吗？放大到分子尺度，对照四种漂白反应。")
 }}
 <section class="wrap journal-interior lab-page">
   <header class="inner-mast"><p class="edition-label">互动实验</p><h1 class="inner-title">{{ .Title }}</h1><p class="inner-deck">转动、拖拽、改变时间，在浏览器里亲手做一次实验。</p></header>

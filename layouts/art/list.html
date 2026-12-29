@@ -1,5 +1,5 @@
 {{ define "page-head" }}
-<link rel="stylesheet" href="{{ "art/exhibits.css" | relURL }}">
+<link rel="stylesheet" href="{{ "art/exhibits.css" | relURL }}?v=261229">
 {{ end }}
 
 {{ define "main" }}
@@ -7,6 +7,7 @@
   <header class="inner-mast">
     <h1 class="inner-title">{{ .Title }}</h1>
     <p class="inner-deck">{{ .Description }}</p>
+    <p class="inner-deck art-guides"><a href="/qianli-cloth/notes.html">千里江山图 · 解说与题跋</a><a href="/qingming-cloth/notes.html">清明上河图 · 画记与收藏史</a></p>
   </header>
   <ul class="lab-grid art-exhibits" aria-label="展览">
     <li>

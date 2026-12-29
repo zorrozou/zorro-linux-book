@@ -1,5 +1,5 @@
-import {atlas,W,H} from './atlas.js?v=bian2';
-import {silk,paperView} from './silk.js?v=bian2';
+import {atlas,W,H} from './atlas.js?v=bian3';
+import {silk,paperView} from './silk.js?v=bian3';
 import {climate} from './air.js?v=bian2';
 import {catalogue,region} from './index-data.js';
 import {startTime} from './gestures.js';

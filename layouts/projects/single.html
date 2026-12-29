@@ -1,0 +1,22 @@
+{{ define "main" }}
+<article class="wrap journal-interior reading-page">
+  <header class="reader-mast">
+    <div class="reader-topline"><a href="/projects/#{{ .File.ContentBaseName }}">← 应手 · 工具与源码</a><a href="/categories/文件系统/">文件系统手记</a></div>
+    <h1 class="reader-title" style="text-wrap:balance">{{ .Title }}</h1><p class="reader-deck">{{ .Description }}</p>
+  </header>
+  <div class="reader-layout">
+    <aside class="reader-rail"><details class="reader-toc" open><summary>本文目录</summary>{{ .TableOfContents }}</details></aside>
+    <div class="reader-column"><div class="reader-prose">
+      {{ .Content }}
+      {{ $id := .File.ContentBaseName }}
+      <h2>源码与实验记录</h2><ul>
+      {{ range site.Data.projects }}{{ range where .projects "id" $id }}
+      <li><a href="https://github.com/zorrozou/{{ .repo }}{{ .start.guide }}">{{ .name }} 构建说明与参数</a></li>
+      {{ range .reads }}{{ with site.GetPage (printf "/posts/%s" .) }}<li><a href="{{ .RelPermalink }}">{{ .Title }}</a></li>{{ end }}{{ end }}
+      {{ end }}{{ end }}
+      {{ range .CurrentSection.RegularPages }}{{ if ne .File.ContentBaseName $id }}<li><a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a></li>{{ end }}{{ end }}
+      </ul>
+    </div></div>
+  </div>
+</article>
+{{ end }}

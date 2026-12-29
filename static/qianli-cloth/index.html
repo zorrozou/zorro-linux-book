@@ -4,18 +4,64 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#181c19">
-  <title>千里江山图 · 视差手记</title>
-  <meta name="description" content="徐徐展开王希孟的青绿山水，在卷中看舟桥、楼阁与层层远山。">
+  <title>千里江山图高清互动展卷与有声导览｜北宋王希孟 · 视差手记</title>
+  <meta name="description" content="跟随九段解说展开北宋王希孟的《千里江山图》，放大看山间瀑布、溪边水车与江上渔舟。另附蔡京、溥光题跋和收藏印记。">
   <link rel="canonical" href="https://zorrozou.online/qianli-cloth/">
-  <meta property="og:title" content="千里江山图 · 视差手记">
-  <meta property="og:description" content="徐徐展开王希孟的青绿山水，在卷中看舟桥、楼阁与层层远山。">
+  <meta property="og:title" content="千里江山图高清互动展卷与有声导览｜北宋王希孟 · 视差手记">
+  <meta property="og:description" content="跟随九段解说展开北宋王希孟的《千里江山图》，放大看山间瀑布、溪边水车与江上渔舟。另附蔡京、溥光题跋和收藏印记。">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://zorrozou.online/qianli-cloth/">
   <meta property="og:image" content="https://zorrozou.online/paintings/assets/thumb_qianli.jpg">
   <meta property="og:site_name" content="视差手记">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebPage",
+  "url": "https://zorrozou.online/qianli-cloth/",
+  "name": "千里江山图高清互动展卷与有声导览｜北宋王希孟",
+  "description": "跟随九段解说展开北宋王希孟的《千里江山图》，放大看山间瀑布、溪边水车与江上渔舟。另附蔡京、溥光题跋和收藏印记。",
+  "inLanguage": "zh-CN",
+  "image": "https://zorrozou.online/paintings/assets/thumb_qianli.jpg",
+  "breadcrumb": {
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {
+        "@type": "ListItem",
+        "position": 1,
+        "name": "首页",
+        "item": "https://zorrozou.online/"
+      },
+      {
+        "@type": "ListItem",
+        "position": 2,
+        "name": "宋元名画展",
+        "item": "https://zorrozou.online/paintings/"
+      },
+      {
+        "@type": "ListItem",
+        "position": 3,
+        "name": "千里江山图",
+        "item": "https://zorrozou.online/qianli-cloth/"
+      }
+    ]
+  },
+  "mainEntity": {
+    "@type": "Painting",
+    "@id": "https://zorrozou.online/qianli-cloth/#painting",
+    "name": "千里江山图",
+    "creator": {
+      "@type": "Person",
+      "name": "王希孟"
+    },
+    "artMedium": "绢本青绿设色",
+    "image": "https://zorrozou.online/paintings/assets/thumb_qianli.jpg",
+    "url": "https://zorrozou.online/qianli-cloth/"
+  }
+}
+  </script>
   <link rel="stylesheet" href="/home-orbit/type/han-v1.css">
   <link rel="stylesheet" href="/collection-ui/collection.css?v=scroll1">
-  <link rel="stylesheet" href="./scroll.css?v=5">
+  <link rel="stylesheet" href="./scroll.css?v=7">
   <script>
     // Keep navigation out of the first paint, including a slow module fetch.
     const key = 'qianli-cloth:premiere:v1:complete';
@@ -33,9 +79,9 @@
       <a href="./notes.html">解说与题跋</a>
       <a class="wiki" target="_blank" rel="noopener noreferrer" href="https://zh.wikipedia.org/wiki/%E5%8D%83%E9%87%8C%E6%B1%9F%E5%B1%B1%E5%9B%BE">关于此画 ↗</a>
       <a class="full-image" href="./assets/painting.jpg" target="_blank" rel="noopener">看原图 ↗</a></div></header>
-  <div class="film-title"><h1>千里江山图</h1><span id="chapter">北宋　王希孟</span></div>
+  <div class="film-title"><span class="film-name" role="heading" aria-level="1">千里江山图</span><span id="chapter">北宋　王希孟</span></div>
   <div id="stage" aria-label="千里江山图展台" role="region">
-    <img class="fallback" src="./assets/painting_mobile.jpg" alt="千里江山图全图">
+    <img class="fallback" src="./assets/painting_mobile.jpg" alt="《千里江山图》全图，层叠的青绿群山之间，江面有舟，溪边有水车">
     <span id="loading" role="status" hidden>正在铺展画卷…</span>
     <div id="error" role="status" hidden></div>
   </div>
@@ -103,6 +149,6 @@
   };
   window.addEventListener('art-unavailable', fallback);
   document.getElementById('loading').hidden = false;
-  import('./scroll.js?v=6').then(m => m.openScroll()).catch(e => {console.error(e);window.dispatchEvent(new Event('art-unavailable'))});
+  import('./scroll.js?v=7').then(m => m.openScroll()).catch(e => {console.error(e);window.dispatchEvent(new Event('art-unavailable'))});
 </script>
 </body></html>

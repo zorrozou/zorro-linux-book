@@ -43,5 +43,10 @@
     </figure>
     <p class="calligraphy-format" data-page-error role="status" hidden>当前页加载失败，可重新加载页面或打开完整 PDF。</p>
   </article>
+  <nav class="calligraphy-links" aria-label="楷书鉴赏与临写">
+    {{ range where .CurrentSection.RegularPages "Layout" "appreciation" }}
+      <a href="{{ .RelPermalink }}">{{ .Title }}</a>
+    {{ end }}
+  </nav>
 </section>
 {{ end }}

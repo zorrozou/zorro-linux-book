@@ -1,9 +1,9 @@
-import {tour} from './tour.js?v=bian2';
-import {atlas,W,H} from './atlas.js?v=bian2';
+import {tour} from './tour.js?v=bian3';
+import {atlas,W,H} from './atlas.js?v=bian3';
 import {climate} from './air.js?v=bian2';
-import {premiere} from './premiere.js?v=bian2';
+import {premiere} from './premiere.js?v=bian3';
 import {takes} from './program.js?v=bian2';
-import {silk,paperView} from './silk.js?v=bian2';
+import {silk,paperView} from './silk.js?v=bian3';
 
 const byId=id=>document.getElementById(id);
 const clamp=(x,lo,hi)=>Math.max(lo,Math.min(x,hi));
@@ -244,7 +244,7 @@ export async function openScroll() {
     paint(!motion.matches);
     fromLink();
   }
-  film=premiere({stage,view,resize,motion,
+  film=premiere({stage,view,resize,motion,mobile,
     place:point=>focus(point.z,mid,point),
     start() {
       stopPull();

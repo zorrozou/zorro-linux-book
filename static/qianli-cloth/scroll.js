@@ -1,10 +1,10 @@
-import {tour} from './tour.js?v=6';
+import {tour} from './tour.js?v=7';
 import {vesselAt} from './boats.js?v=4';
-import {atlas,W,H} from './atlas.js?v=4';
+import {atlas,W,H} from './atlas.js?v=7';
 import {climate} from './air.js?v=5';
-import {premiere} from './premiere.js?v=2';
+import {premiere} from './premiere.js?v=7';
 import {takes} from './program.js?v=2';
-import {silk,paperView} from './silk.js?v=6';
+import {silk,paperView} from './silk.js?v=7';
 
 const byId=id=>document.getElementById(id);
 const clamp=(x,lo,hi)=>Math.max(lo,Math.min(x,hi));

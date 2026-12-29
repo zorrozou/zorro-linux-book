@@ -1,0 +1,19 @@
+{{- with index site.Data.readingpaths . }}
+<nav class="reading-paths" aria-label="{{ .title | default "按系列阅读" }}">
+  {{ with .title }}<h2>{{ . }}</h2>{{ end }}
+  {{ with .links }}
+    <div class="reading-links">
+      {{ range . }}
+        {{ $page := site.GetPage .path }}
+        {{ if not $page }}{{ errorf "Missing reading path %s" .path }}{{ end }}
+        <a href="{{ $page.RelPermalink }}"><strong>{{ .title }} <i aria-hidden="true">↗</i></strong><span>{{ .hint }}</span></a>
+      {{ end }}
+    </div>
+  {{ end }}
+  {{ with .companion }}
+    {{ $page := site.GetPage .path }}
+    {{ if not $page }}{{ errorf "Missing reading path %s" .path }}{{ end }}
+    <a class="reading-companion" href="{{ $page.RelPermalink }}">{{ .title }} <span aria-hidden="true">→</span></a>
+  {{ end }}
+</nav>
+{{- end }}

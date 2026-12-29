@@ -36,3 +36,13 @@
 将 `ops/parallax-blog-sync-retry.conf` 安装到 `/etc/systemd/system/parallax-blog-sync.service.d/retry.conf`，执行 `sudo systemctl daemon-reload`。失败后每隔十分钟重试，两小时内最多启动三次。可通过 `journalctl -u parallax-blog-sync.service -p err` 和 `/var/log/sync-blog.log` 查看错误。
 
 主域、www 和 blog 共用 Certbot 的 parallax-web 证书。www 和 blog 的 HTTPS 入口永久跳转至主域并保留路径和查询参数。ACME 验证仍由独立的 HTTP webroot 提供。运行 `sudo certbot renew --cert-name parallax-web --dry-run --run-deploy-hooks` 验证续期与 Nginx 重载。
+
+## 搜索入口与更新通知
+
+分类与标签的导读保存在 `data/seo.json`，专题路径在 `data/readingpaths.yaml`。重点文章的章节链接由 `data/readingguides.json` 提供，正文锚点改变后需同步检查。文章初发、旧站收录、导读修订分别标注。页面内容有实质更新时，按规范路径维护 `data/searchupdates.json` 的日期。不要用构建日刷新所有条目。
+
+主站发布成功后，`ops/search_notify.py` 从站点地图读取公开地址，验证自指规范链接，并检查四个独立部署应用的线上入口。更新摘要只计入可读内容、标题、链接和结构化数据等，排除临时脚本标识。IndexNow 的公开校验文件位于站点根目录。移出地图的旧地址只有确认返回 404 或 410 后才通知删除。各平台已受理记录分别存在服务器 `.deploy/search-*.json`，下次同步会重试未受理的更新。
+
+百度自动提交默认关闭。站点管理员完成验证并确认 API 配额后，才可将该 HTTPS 主站的专属令牌放入服务器 `/var/lib/parallax-blog-sync/baidu-token`，仅允许运行同步服务的用户读取。令牌不得进入版本库或站点目录。Google 通过 robots.txt 和站点地图发现公开地址。各平台的收录结果需在对应站长工具中核对。
+
+在项目根目录运行 `python3 -B ops/test_search_notify.py` 可离线测试去重、重试、地址限制和删除判断。

@@ -18,12 +18,16 @@
 ```sh
 node artwork/qingming/tiles.cjs /path/to/Alongtheriver_QingMing.jpg
 node artwork/qingming/parts.cjs /path/to/Alongtheriver_QingMing.jpg
+node artwork/qingming/guide-images.cjs
 node artwork/qingming/serve.cjs
 ```
 
-测试时使用另一终端，默认访问本地 8786 端口。可通过第一个参数改为其他以斜杠结尾的展台网址。
+画记里的虹桥、十六处印迹和张著跋预览由 `guide-images.cjs` 从原有切片和题跋照片生成。移动端等到有声导览播放后再加载高清图和动作图，重访自由展卷时直接加载。
+
+测试时使用另一终端，默认访问本地 8786 端口。可通过第一个参数改为其他以斜杠结尾的展台网址。`entry-test.cjs` 同时检查画展目录、两卷画记和移动端加载顺序，参数使用站点根网址。
 
 ```sh
+node artwork/qingming/entry-test.cjs
 node artwork/qingming/cast-test.cjs
 node artwork/qingming/guide-test.cjs
 node artwork/qingming/branches-test.cjs

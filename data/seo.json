@@ -1,0 +1,200 @@
+{
+  "/": {
+    "title": "视差手记 Parallax｜穷佐罗的 Linux 内核笔记与交互作品"
+  },
+  "/about/": {
+    "description": "穷佐罗（Zorro）是视差手记的作者，专注 Linux 内核、操作系统性能优化与容器技术。在这里阅读他的代表文章、浏览开源工具和互动作品。",
+    "title": "穷佐罗 Zorro｜Linux 内核工程师与视差手记作者"
+  },
+  "/art/": {
+    "title": "宋元名画与楷书名帖在线展览｜游目 · 视差手记"
+  },
+  "/calligraphy/": {
+    "title": "楷书名帖在线阅读，九成宫醴泉铭与多宝塔碑等｜视差手记"
+  },
+  "/categories/": {
+    "description": "从文件系统、性能调优、进程间通信、Cgroup、TCP、Shell 和 AI 工程实践中选一个方向，按主题查找实验与源码。"
+  },
+  "/categories/ai与工程实践/": {
+    "description": "记录开发工具和真实任务中的 AI 实验，讨论怎样分派重复工作、安排上下文，以及工程师应当保留哪些判断。",
+    "title": "AI与工程实践 实践与实验记录｜视差手记"
+  },
+  "/categories/cgroup/": {
+    "description": "按资源查找 Linux Cgroup 实验，比较 CPU 权重与配额，追踪内存占用，了解块设备 I/O 限速与网络流量控制。",
+    "title": "Cgroup 实践与实验记录｜视差手记"
+  },
+  "/categories/shell编程/": {
+    "description": "按任务查找 Bash 和 Shell 示例。查文件、改文本、理解变量展开和命令执行时，从对应的操作入手。",
+    "title": "Shell编程 实践与实验记录｜视差手记"
+  },
+  "/categories/tcp协议/": {
+    "description": "连接为什么建不起来，吞吐为何上不去？按问题查找 TCP 抓包记录、状态转换、慢启动和套接字缓存的分析。",
+    "title": "TCP协议 实践与实验记录｜视差手记"
+  },
+  "/categories/性能调优/": {
+    "description": "从 CPU 排队、内存回收和存储吞吐三个方向排查瓶颈。对照 EEVDF、缓存、RAID 和 Ceph 实验，辨别不同层次的性能问题。",
+    "title": "Linux 性能调优，CPU 调度、内存和存储实验｜视差手记"
+  },
+  "/categories/文件系统/": {
+    "description": "本地磁盘上的文件怎样找到？从 ext4 和 XFS 的 inode、目录项与数据块看恢复线索。跨地域访问变慢时，再读 NFS 的网络实验。",
+    "title": "Linux 文件系统实战，ext4、XFS 与 NFS｜视差手记"
+  },
+  "/categories/进程间通信/": {
+    "description": "文件锁、信号量、共享内存、消息队列和管道分别解决什么问题？通过 Linux 下的 C 语言示例比较数据交换与进程同步。",
+    "title": "进程间通信 实践与实验记录｜视差手记"
+  },
+  "/demos/": {
+    "title": "太阳系、地球四季与化学漂白互动实验｜躬行 · 视差手记"
+  },
+  "/posts/": {
+    "title": "Linux 内核、文件系统与性能调优实战｜索隐 · 视差手记"
+  },
+  "/posts/001-cgroup_linux_cpu_control_group/": {
+    "title": "Linux Cgroup v1 CPU 隔离实测，比较绑核、配额与权重｜视差手记"
+  },
+  "/posts/002-cgroup-linuxde-io-zi-yuan-ge-li/": {
+    "title": "Cgroup v1 的块 I/O 隔离，带宽、权重与 IOPS 实测｜视差手记"
+  },
+  "/posts/005-cgroup_linux_memory_control_group/": {
+    "title": "Linux Cgroup v1 怎样统计、限制和回收内存｜视差手记"
+  },
+  "/posts/006-cgroup_linux_network_control_group/": {
+    "title": "Cgroup v1 网络隔离实验，从 qdisc 到 HTB 带宽整形｜视差手记"
+  },
+  "/posts/007-findming-ling-xiang-jie/": {
+    "title": "Linux find 命令详解，按名称、时间与属性筛选文件｜视差手记"
+  },
+  "/posts/008-linuxde-io-diao-du/": {
+    "title": "Linux 传统 I/O 调度与 CFQ，机械磁盘如何减少寻道｜视差手记"
+  },
+  "/posts/009-linuxde-jin-cheng-jian-tong-4fe1-wen-jian-he-wen-jian-suo/": {
+    "title": "Linux 进程间通信，文件锁的接口与行为对比｜视差手记"
+  },
+  "/posts/010-linuxde-jin-cheng-jian-tong-4fe1-xin-hao-liang/": {
+    "title": "Linux 信号量实战，怎样协调多个进程访问共享资源｜视差手记"
+  },
+  "/posts/011-linuxde-jin-cheng-jian-tong-xin-guan-dao/": {
+    "title": "Linux 管道与 FIFO，读写端和 fork 继承的 C 语言示例｜视差手记"
+  },
+  "/posts/012-linuxde-jin-cheng-jian-tong-xin-xiao-xi-dui-lie/": {
+    "title": "Linux 消息队列实战，创建、收发与状态查询｜视差手记"
+  },
+  "/posts/013-linuxde-jin-cheng-you-xian-ji/": {
+    "title": "Linux 进程优先级，怎样读懂 nice 与调度策略｜视差手记"
+  },
+  "/posts/014-linuxde_nei_cun_hui_shou_he_jiao_huan/": {
+    "title": "Linux 内存回收与交换，页缓存和匿名页如何处理｜视差手记"
+  },
+  "/posts/015-linux-eevdf-scheduler/": {
+    "title": "Linux EEVDF 调度算法，沿 pick_eevdf 读懂资格与截止时间｜视差手记"
+  },
+  "/posts/016-linuxjin-cheng-jian-tong-4fe1-gong-xiang-nei-cun/": {
+    "title": "Linux 进程间通信，共享内存映射与同步示例｜视差手记"
+  },
+  "/posts/017-linuxnei-cun-zhong-de-cache-zhen-de-neng-bei-hui-shou-yao-ff1f/": {
+    "title": "Linux Cache 哪些能回收？用内存压力实验验证｜视差手记"
+  },
+  "/posts/018-nfs-storage-performance-optimization/": {
+    "title": "跨地域 NFS 性能调优，排查小块读写与目录遍历瓶颈｜视差手记"
+  },
+  "/posts/020-sedming-ling-jin-jie/": {
+    "title": "sed 进阶，从替换和地址匹配到跨行处理｜视差手记"
+  },
+  "/posts/030-ext4/": {
+    "title": "ext4 数据恢复实战，从目录项和 inode 追踪被删文件｜视差手记"
+  },
+  "/posts/032-linux-softraid-lvm-performance/": {
+    "title": "Linux 软件 RAID 与 LVM 性能调优，布局如何影响吞吐与时延｜视差手记"
+  },
+  "/posts/033-socket缓存究竟如何影响tcp的性能/": {
+    "title": "Linux Socket 缓冲区与 TCP 吞吐，参数和实验对照｜视差手记"
+  },
+  "/posts/034-ceph_storage_performance_tuning/": {
+    "title": "Ceph 性能调优实战，如何定位 RADOS 压测瓶颈｜视差手记"
+  },
+  "/posts/036-tcp_three_way_handshake/": {
+    "title": "TCP 为什么要三次握手？结合抓包与 Linux 源码分析｜视差手记"
+  },
+  "/posts/037-tcp_slowstart/": {
+    "title": "Linux TCP 慢启动抓包实验，窗口如何影响吞吐｜视差手记"
+  },
+  "/posts/038-tcp_wavehand/": {
+    "title": "TCP 四次挥手，结合抓包理解 Linux 连接关闭过程｜视差手记"
+  },
+  "/posts/040-xfs/": {
+    "title": "XFS 文件系统结构详解，分配组、inode 与目录项源码分析｜视差手记"
+  },
+  "/posts/042-详解cgroup-v2/": {
+    "title": "Linux Cgroup v2 实战，统一层级、控制器与 CPU 配额｜视差手记"
+  },
+  "/projects/": {
+    "title": "Linux 文件系统工具与开源项目｜应手 · 视差手记"
+  },
+  "/series/": {
+    "description": "按学习顺序读技术手记。沿 Cgroup、Linux TCP 和 Shell 三条路线，从概念走到实验与源码。"
+  },
+  "/series/cgroup/": {
+    "title": "Linux Cgroup v1 与 v2 实验指南｜CPU、内存、I/O 和网络"
+  },
+  "/series/shell/": {
+    "title": "Bash 与 Shell 实战，从语法到 find 和 sed"
+  },
+  "/series/tcp/": {
+    "title": "Linux TCP 抓包与源码，握手、挥手、慢启动和缓存"
+  },
+  "/tags/": {
+    "description": "按工具、技术概念和职业话题检索手记，从 Claude Code、上下文工程，到程序员在 AI 时代的成长。"
+  },
+  "/tags/ai-agent/": {
+    "description": "从批量工单到编程助手，观察智能体如何拆分任务、利用上下文，并决定何时调用脚本。",
+    "title": "AI Agent 相关文章｜视差手记"
+  },
+  "/tags/ai/": {
+    "description": "AI 改变了程序员日常工作中的哪些判断？从亲身实践谈工具、职业选择与学习方向。",
+    "title": "AI 相关文章｜视差手记"
+  },
+  "/tags/anthropic/": {
+    "description": "以 Anthropic 的 Claude Code 为例，讨论编程助手的指令设计与上下文取舍。",
+    "title": "Anthropic 相关文章｜视差手记"
+  },
+  "/tags/claude-code/": {
+    "description": "阅读 Claude Code 的提示词设计与多智能体实践，比较工具在批量任务中的分工方式。",
+    "title": "Claude Code 相关文章｜视差手记"
+  },
+  "/tags/codebuddy/": {
+    "description": "在七款编程工具的对比中查看 CodeBuddy 的任务拆分能力，以及子任务和脚本各自适合的工作。",
+    "title": "CodeBuddy 相关文章｜视差手记"
+  },
+  "/tags/openclaw/": {
+    "description": "从批处理案例看 OpenClaw 与其他智能体工具如何协作，哪些操作适合交给确定性脚本。",
+    "title": "OpenClaw 相关文章｜视差手记"
+  },
+  "/tags/prompt-engineering/": {
+    "description": "提示词越写越长时，哪些规则值得留下？结合编程工具的系统提示词，讨论指令精简和按需提供信息。",
+    "title": "Prompt Engineering 相关文章｜视差手记"
+  },
+  "/tags/sub-agent/": {
+    "description": "什么时候值得启用子智能体？沿一组批量任务，分析主任务、独立判断和脚本之间的边界。",
+    "title": "Sub-Agent 相关文章｜视差手记"
+  },
+  "/tags/上下文工程/": {
+    "description": "在有限的上下文中，怎样安排常驻规则和按需信息？以 Claude Code 的指令设计为线索。",
+    "title": "上下文工程 相关文章｜视差手记"
+  },
+  "/tags/君子不器/": {
+    "description": "把「君子不器」放在程序员的职业环境中重读，讨论工具变化时如何认识自己的能力与选择。",
+    "title": "君子不器 相关文章｜视差手记"
+  },
+  "/tags/程序员/": {
+    "description": "从工程师的工作现场出发，谈 AI 如何改变写代码、解决问题和规划职业的方式。",
+    "title": "程序员 相关文章｜视差手记"
+  },
+  "/tags/职业思考/": {
+    "description": "当熟练使用的工具不断改变，如何选择值得长期积累的能力？读一位 Linux 工程师的职业随笔。",
+    "title": "职业思考 相关文章｜视差手记"
+  },
+  "/tags/自我成长/": {
+    "description": "在技术更迭中保留学习和判断的主动性，从程序员的具体经历思考如何突破单一技能的限制。",
+    "title": "自我成长 相关文章｜视差手记"
+  }
+}
