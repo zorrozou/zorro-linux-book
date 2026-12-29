@@ -1,4 +1,4 @@
-"""Install the vocabulary reverse proxy in the HTTPS block for zorrozou.online."""
+"""Install the Ceer reverse proxy in the HTTPS block for zorrozou.online."""
 import datetime
 import os
 from pathlib import Path
@@ -24,12 +24,12 @@ match = blocks[0]
 block = match[0]
 if directive not in block:
     if re.search(r"(?m)^\s*location\s+(?:[=^~]+\s+)?/ceer(?:/|\s)", block):
-        raise SystemExit("Review the existing vocabulary route before replacing it")
+        raise SystemExit("Review the existing Ceer route before replacing it")
     block = block[:-1] + directive + "\n}"
 updated = (text[:match.start()] + block + text[match.end():]).encode()
 previous = snippet.read_bytes() if snippet.exists() else None
 if updated == original and previous == source:
-    print("Vocabulary route already installed")
+    print("Ceer route already installed")
     raise SystemExit(0)
 
 backup = Path("/var/backups/parallax-site") / ("ceer-route-" + datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%dT%H%M%S%fZ"))
@@ -70,4 +70,4 @@ except BaseException:
         replace(snippet, previous)
     reload()
     raise
-print("Installed vocabulary route. Backup", backup)
+print("Installed Ceer route. Backup", backup)

@@ -93,7 +93,7 @@ def verify():
 
 def install():
     if not Path("/etc/nginx/snippets/parallax-ceer.conf").is_file():
-        raise SystemExit("Install the main domain vocabulary route first")
+        raise SystemExit("Install the main domain Ceer route first")
     original = tls.read_text()
     if original.count("server_name 175.27.210.206;") != 1 or "listen 443 ssl" not in original:
         raise SystemExit("Unexpected IP HTTPS virtual host")
