@@ -127,6 +127,9 @@
   "/posts/042-详解cgroup-v2/": {
     "title": "Linux Cgroup v2 实战，统一层级、控制器与 CPU 配额｜视差手记"
   },
+  "/posts/046-poor-zorro/": {
+    "title": "穷佐罗，仿《孔乙己》写 AI 时代手写代码的程序员｜视差手记"
+  },
   "/projects/": {
     "title": "Linux 文件系统工具与开源项目｜应手 · 视差手记"
   },
